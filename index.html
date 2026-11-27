@@ -966,6 +966,21 @@
         inventory: 'zero_inventory_v1'
     };
 
+    function storageGet(key, fallback = null) {
+        try {
+            const val = localStorage.getItem(key);
+            return val === null ? fallback : val;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch {}
+    }
+
     const CATEGORIES = [
         { id: 'ammo',        label: 'Lőszer',              chip: 'LŐSZER',    chipCls: 'mag' },
         { id: 'shotgun',     label: 'Sörétes lőszer',      chip: 'SÖRÉTES',   chipCls: 'mag' },
@@ -1146,7 +1161,7 @@
 
     function loadProfiles() {
         try {
-            const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.profiles) || '[]');
+            const p = JSON.parse(storageGet(STORAGE_KEYS.profiles, '[]'));
             state.recorderProfiles = Array.isArray(p) ? p : [];
         } catch { state.recorderProfiles = []; }
     }
@@ -1155,7 +1170,7 @@
         const clean = name.trim().toUpperCase();
         if (!clean) return;
         state.recorderProfiles = [clean, ...state.recorderProfiles.filter(x => x !== clean)].slice(0, 4);
-        localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(state.recorderProfiles));
+        storageSet(STORAGE_KEYS.profiles, JSON.stringify(state.recorderProfiles));
         renderRecorderChips();
     }
 
@@ -1172,7 +1187,7 @@
         rec.value = name;
         rec.classList.remove('invalid');
         state.recorder = name;
-        localStorage.setItem(STORAGE_KEYS.recorder, name);
+        storageSet(STORAGE_KEYS.recorder, name);
         renderRecorderChips();
         render();
     }
@@ -1517,17 +1532,15 @@
     }
 
     function saveInventoryState() {
-        try {
-            localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify({
-                items: state.invItems,
-                note: state.invNote
-            }));
-        } catch {}
+        storageSet(STORAGE_KEYS.inventory, JSON.stringify({
+            items: state.invItems,
+            note: state.invNote
+        }));
     }
 
     function loadInventoryState() {
         try {
-            const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.inventory) || '{}');
+            const raw = JSON.parse(storageGet(STORAGE_KEYS.inventory, '{}'));
             if (Array.isArray(raw.items)) state.invItems = raw.items;
             if (typeof raw.note === 'string') {
                 state.invNote = raw.note;
@@ -1648,15 +1661,9 @@
             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
             return `• ${x.qty} db ${x.cal} (${x.rar}) — ${money(x.qty * unitSell)}`;
         });
-        const noteLine = state.invNote.trim() ? `Megjegyzés: ${state.invNote.trim()}
-` : '';
+        const noteLine = state.invNote.trim() ? `Megjegyzés: ${state.invNote.trim()}\n` : '';
         await navigator.clipboard.writeText(
-            `ZERO Leltár
-${lines.join('
-')}
-${noteLine}Gyári önköltség: ${money(t.factoryCost)}
-Becsült haszon: +${money(t.profit)}
-Leltár összérték: ${money(t.totalValue)}`
+            `ZERO Leltár\n${lines.join('\n')}\n${noteLine}Gyári önköltség: ${money(t.factoryCost)}\nBecsült haszon: +${money(t.profit)}\nLeltár összérték: ${money(t.totalValue)}`
         );
         setFeedback('Leltár összesítő vágólapra másolva.', 'var(--ok)');
     }
@@ -1713,12 +1720,8 @@ Leltár összérték: ${money(t.totalValue)}`
         if (!state.cart.length) { setFeedback('Nincs tétel a kosárban az árajánlathoz.', 'var(--warn)'); return; }
         const t = getSaleTotals();
         const lines = state.cart.map(x => `• ${x.qty} db ${x.cal} (${x.rar}) — ${money(x.qty * x.sell)}`);
-        const discLine = t.discPct ? `Kedvezmény: -${t.discPct}%
-` : '';
-        await navigator.clipboard.writeText(`Árajánlat
-${lines.join('
-')}
-${discLine}Végösszeg: ${money(t.total)}`);
+        const discLine = t.discPct ? `Kedvezmény: -${t.discPct}%\n` : '';
+        await navigator.clipboard.writeText(`Árajánlat\n${lines.join('\n')}\n${discLine}Végösszeg: ${money(t.total)}`);
         setFeedback('Vevői árajánlat vágólapra másolva.', 'var(--ok)');
     }
 
@@ -1745,8 +1748,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
             fields = [
                 { name: 'Partner', value: t.discPct ? `${state.partnerName} (-${t.discPct}%)` : state.partnerName, inline: true },
                 { name: 'Bevétel', value: `**+${money(t.total)}**`, inline: true },
-                { name: 'Tételek', value: state.cart.length ? state.cart.map(x => `• **${x.qty} db** ${x.cal} (${x.rar})`).join('
-') : '*Nincs tétel*', inline: false },
+                { name: 'Tételek', value: state.cart.length ? state.cart.map(x => `• **${x.qty} db** ${x.cal} (${x.rar})`).join('\n') : '*Nincs tétel*', inline: false },
                 { name: 'Önköltség', value: costDisplay, inline: true },
                 { name: 'Tiszta haszon', value: `**${t.profit >= 0 ? '+' : ''}${money(t.profit)}**`, inline: true }
             ];
@@ -1770,8 +1772,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
                         ? state.invItems.map(x => {
                             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
                             return `• **${x.qty} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell)}\``;
-                        }).join('
-')
+                        }).join('\n')
                         : '*Nincs tétel*',
                     inline: false
                 },
@@ -1806,8 +1807,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
 
     function formatPreviewValue(name, raw) {
         const clean = raw.replace(/\*\*/g, '').replace(/`/g, '');
-        if (name !== 'Tételek') return escapeHtml(clean).replace(/
-/g, '<br>');
+        if (name !== 'Tételek') return escapeHtml(clean).replace(/\n/g, '<br>');
         const list = state.tab === 'inventory' ? state.invItems : state.cart;
         if (!list.length) return escapeHtml(clean);
         return list.map(x => {
@@ -1820,13 +1820,13 @@ ${discLine}Végösszeg: ${money(t.total)}`);
 
     function loadSessionStats() {
         try {
-            const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || '{}');
+            const s = JSON.parse(storageGet(STORAGE_KEYS.session, '{}'));
             state.session = { income: Number(s.income) || 0, expense: Number(s.expense) || 0, profit: Number(s.profit) || 0 };
         } catch { state.session = { income: 0, expense: 0, profit: 0 }; }
     }
 
     function saveAndRenderSessionStats() {
-        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
+        storageSet(STORAGE_KEYS.session, JSON.stringify(state.session));
         const net = state.session.income - state.session.expense;
         document.getElementById('stIncome').textContent = '+' + money(state.session.income);
         document.getElementById('stExpense').textContent = '-' + money(state.session.expense);
@@ -1873,11 +1873,11 @@ ${discLine}Végösszeg: ${money(t.total)}`);
     }
 
     function getPendingOrders() {
-        try { const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.pending) || '[]'); return Array.isArray(p) ? p : []; }
+        try { const p = JSON.parse(storageGet(STORAGE_KEYS.pending, '[]')); return Array.isArray(p) ? p : []; }
         catch { return []; }
     }
 
-    function savePendingOrders(orders) { localStorage.setItem(STORAGE_KEYS.pending, JSON.stringify(orders)); }
+    function savePendingOrders(orders) { storageSet(STORAGE_KEYS.pending, JSON.stringify(orders)); }
 
     function saveCurrentSaleToPending() {
         const t = getSaleTotals();
@@ -1953,7 +1953,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
 
     function pushRecentLog(embed) {
         try {
-            const prev = JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
+            const prev = JSON.parse(storageGet(STORAGE_KEYS.recent, '[]'));
             const list = Array.isArray(prev) ? prev : [];
             const amtField = embed.fields.find(f => f.name === 'Bevétel' || f.name === 'Leltár érték');
             const partnerField = embed.fields.find(f => f.name === 'Partner');
@@ -1965,7 +1965,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
                 amount: amtField ? amtField.value.replace(/\*\*/g, '') : '',
                 isGold: isInv
             });
-            localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(list.slice(0, 5)));
+            storageSet(STORAGE_KEYS.recent, JSON.stringify(list.slice(0, 5)));
         } catch {}
         renderRecentLogs();
     }
@@ -1973,7 +1973,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
     function renderRecentLogs() {
         const listEl = document.getElementById('recentList');
         let list = [];
-        try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]'); if (Array.isArray(parsed)) list = parsed; } catch {}
+        try { const parsed = JSON.parse(storageGet(STORAGE_KEYS.recent, '[]')); if (Array.isArray(parsed)) list = parsed; } catch {}
         document.getElementById('recentCount').textContent = `${list.length} db`;
         if (!list.length) { listEl.innerHTML = '<div class="empty-note">Még nincs elküldött tétel.</div>'; return; }
         listEl.innerHTML = list.map(r => `
@@ -2004,7 +2004,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
         if (state.tab === 'inventory' && !state.invItems.length) { setFeedback('Adj hozzá legalább egy tételt a leltárhoz!', 'var(--err)'); return; }
 
         state.recorder = recorder;
-        localStorage.setItem(STORAGE_KEYS.recorder, recorder);
+        storageSet(STORAGE_KEYS.recorder, recorder);
         rememberProfile(recorder);
 
         const payload = buildPayload();
@@ -2086,7 +2086,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
         saveAndRenderSessionStats();
 
         const rec = document.getElementById('recorder');
-        state.recorder = localStorage.getItem(STORAGE_KEYS.recorder) || '';
+        state.recorder = storageGet(STORAGE_KEYS.recorder, '') || '';
         rec.value = state.recorder;
         if (state.recorder) rememberProfile(state.recorder);
         else renderRecorderChips();
@@ -2094,7 +2094,7 @@ ${discLine}Végösszeg: ${money(t.total)}`);
         rec.addEventListener('input', () => {
             rec.classList.remove('invalid');
             state.recorder = rec.value;
-            localStorage.setItem(STORAGE_KEYS.recorder, rec.value.trim());
+            storageSet(STORAGE_KEYS.recorder, rec.value.trim());
             renderRecorderChips();
             render();
         });
