@@ -723,6 +723,8 @@
         .toast{pointer-events:auto;background:#0f172a;border:1px solid var(--border-hi);border-left:4px solid var(--c,var(--text-dim));border-radius:9px;padding:10px 12px;font-size:.82rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:toastIn .2s ease-out}
         @keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
         .action-row{position:sticky;bottom:0;z-index:20;margin:0 -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,19,31,.8),var(--panel) 30%);backdrop-filter:blur(8px);border-top:1px solid var(--border);border-radius:0 0 12px 12px}
+        [hidden]{display:none!important}
+        .sum-line.sub{font-size:.7rem;font-weight:600;align-items:center;min-height:0}
         .sum-line{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;color:var(--text-dim);font-weight:700}
         .sum-line strong{font-family:var(--mono);font-size:1.02rem;color:#fff;font-variant-numeric:tabular-nums}
         .rar-btn .rp{display:block;font:600 .62rem var(--mono);opacity:.8;margin-top:1px;color:var(--text-dim)}
@@ -1028,7 +1030,7 @@
             </div>
         </div>
 
-        <div class="action-row"><div class="sum-line"><span id="stickyLabel">Kosár: üres</span><strong id="stickyTotal">0 $</strong></div>
+        <div class="action-row"><div class="sum-line"><span id="stickyLabel">Kosár: üres</span><strong id="stickyTotal">0 $</strong></div><div class="sum-line sub"><span id="todayLine" hidden></span><button type="button" class="btn-ghost btn-xs" id="btnRepeat" hidden>↻ Utolsó eladás újra</button></div>
             <button type="button" class="btn-submit" id="btnSend" onclick="send()" title="Gyorsbillentyű: Ctrl+Enter">Küldés Discordra</button>
             <button type="button" class="btn-queue-save" id="btnSaveUnsent" onclick="saveToUnsentQueue(false)">Mentés várólistára</button>
         </div>
@@ -1043,13 +1045,13 @@
                     <span class="sec-sub" id="unsentCount">0 db</span>
                     <button type="button" class="btn-ghost btn-xs" onclick="exportUnsentJson()" title="Várólista mentése a Letöltések mappába">Export</button>
                     <button type="button" class="btn-ghost btn-xs" onclick="smartImportFromDownloads()" title="Letöltések mappából JSON behúzása (már importáltakat kihagyja)">Import</button>
-                    <button type="button" class="btn-ghost btn-xs" id="btnDirImportDelete" onclick="importAndDeleteFromDownloadsDir()" title="Letöltések mappa kiválasztása: automatikus behúzás + JSON törlés">Mappa + Törlés</button>
+                    <button type="button" class="btn-ghost btn-xs" id="btnDirImportDelete" onclick="importAndDeleteFiles()" title="Fájlok kiválasztása a Letöltésekből: behúzás + a feldolgozott JSON törlése (mappa nem kell)">Import + Törlés</button>
                     <input type="file" id="unsentImportInput" accept="application/json,.json" multiple class="hidden" onchange="importUnsentJson(event)">
                     <button type="button" class="btn-ghost btn-xs hidden" id="btnFlushUnsent" onclick="flushUnsentQueue()">Összes küldése</button>
                 </div>
             </div>
             <div class="local-warn-note">
-                ⚠️ Csak <strong>ebben a böngészőben</strong> (<code>localStorage</code>) tárolódik! Más böngészőben vagy eszközön használd az <strong>Export</strong> / <strong>Import</strong> gombokat — az Import alapból a <strong>Letöltések</strong> mappában nyílik, naplózza a már behúzott tételeket (nem duplikál), a <strong>Mappa + Törlés</strong> pedig törli is a felhasznált JSON fájlokat.
+                ⚠️ Csak <strong>ebben a böngészőben</strong> (<code>localStorage</code>) tárolódik! Más böngészőben vagy eszközön használd az <strong>Export</strong> / <strong>Import</strong> gombokat — az Import alapból a <strong>Letöltések</strong> mappában nyílik, naplózza a már behúzott tételeket (nem duplikál), a <strong>Import + Törlés</strong> pedig törli is a felhasznált JSON fájlokat.
             </div>
             <div class="stack-list" id="unsentList"></div>
         </div>
@@ -1087,7 +1089,7 @@
 
 
 <script>
-    const BOT_API_URL = 'https://provincial-river-worlds-however.trycloudflare.com';
+    const BOT_API_URL = 'https://rice-surname-responding-thursday.trycloudflare.com';
     const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
     const fetchT = (url, opts = {}, ms = 12000) => {
         const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -2806,6 +2808,7 @@
                 state.botOnline = true;
                 state.lastSentAt = Date.now();
                 if (!isEditing) state.sendClientId = '';
+                try { window.__afterSend && window.__afterSend(isEditing); } catch {}
                 setFeedback(
                     isEditing
                         ? 'Discord üzenet helyben frissítve!'
@@ -2853,7 +2856,7 @@
         loadProfiles();
         loadInventoryState();
 
-        if (typeof window.showDirectoryPicker !== 'function') {
+        if (typeof window.showOpenFilePicker !== 'function') {
             const btnDir = document.getElementById('btnDirImportDelete');
             if (btnDir) btnDir.classList.add('hidden');
         }
@@ -3004,6 +3007,73 @@
     document.body.appendChild(a); a.select();
     try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); } a.remove();
   }) } });
+
+  /* Import + Törlés: mappa nélkül, a Letöltésekből kijelölt fájlokkal (Chrome/Edge) */
+  window.importAndDeleteFiles = async () => {
+    if (typeof window.showOpenFilePicker !== 'function') { setFeedback('Ez a böngésző nem támogatja — használd az Import gombot.', 'var(--warn)'); return smartImportFromDownloads(); }
+    try {
+      const handles = await window.showOpenFilePicker({ id: 'zero-kassza-downloads', startIn: 'downloads', multiple: true,
+        types: [{ description: 'ZERO Kassza JSON várólista', accept: { 'application/json': ['.json'] } }] });
+      if (!handles.length) return;
+      const current = getUnsentQueue(), imported = getImportedIdsSet(), newIds = [], removable = [];
+      let added = 0, skipped = 0;
+      for (const h of handles) {
+        const res = mergeParsedJsonIntoUnsent(await (await h.getFile()).text(), current, imported);
+        if (res.invalid) continue;
+        added += res.added; skipped += res.skipped; newIds.push(...res.newIds);
+        /* csak a saját exportfájlt töröljük, és csak ha tényleg tételek voltak benne */
+        if (/^zero-kassza-varolista-.*\.json$/i.test(h.name) && res.added + res.skipped > 0) removable.push(h);
+      }
+      if (added) { saveUnsentQueue(current); markIdsAsImported(newIds); }
+      let deleted = 0;
+      for (const h of removable) {
+        try {
+          if (typeof h.remove !== 'function') break;
+          if (await h.requestPermission({ mode: 'readwrite' }) !== 'granted') continue;
+          await h.remove(); deleted++;
+        } catch {}
+      }
+      const rest = removable.length - deleted;
+      setFeedback(`${added} új tétel behúzva, ${skipped} duplikátum kihagyva, ${deleted} fájl törölve.` + (rest ? ` ${rest} fájlt töröld kézzel a Letöltésekből.` : ''), rest ? 'var(--warn)' : 'var(--ok)');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      setFeedback('Nem sikerült a fájlok beolvasása.', 'var(--err)');
+    }
+  };
+
+  /* ===== v4: utolsó eladás újra, napi számláló, elírás-védelem ===== */
+  const BIG_TOTAL = 1000000, BIG_QTY = 10000;   /* ennél nagyobb tételnél küldés előtt rákérdez */
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  window.__afterSend = isEditing => {
+    if (isEditing || state.tab !== 'sale' || !state.cart.length) return;
+    const t = load('zero_today', null), cur = t && t.d === today() ? t : { d: today(), total: 0, n: 0 };
+    cur.total += getSaleTotals().total; cur.n++;
+    storageSet('zero_today', JSON.stringify(cur));
+    storageSet('zero_last_sale', JSON.stringify({ cart: state.cart, role: state.partnerRole, name: state.partnerName, status: state.status, mat: state.materialMode }));
+    if (navigator.vibrate) navigator.vibrate(40);
+  };
+  function paintExtra() {
+    const t = load('zero_today', null), on = t && t.d === today() && t.n > 0;
+    $('todayLine').hidden = !on;
+    if (on) $('todayLine').textContent = `Ma általam elküldve: ${money(t.total)} · ${t.n} eladás`;
+    $('btnRepeat').hidden = !(load('zero_last_sale', null) && state.tab === 'sale' && !state.cart.length && !state.editEntryId);
+  }
+  const _r2 = window.render; window.render = () => { _r2(); paintExtra(); };
+  $('btnRepeat').onclick = () => {
+    const l = load('zero_last_sale', null); if (!l) return;
+    state.cart = l.cart.filter(x => x && PRICES[x.cat] && RARITIES.includes(x.rar) && x.qty > 0);
+    setMaterialMode(l.mat === 'own' ? 'own' : 'bought'); selectPartner(l.role, l.name); selectStatus(l.status === 'pending' ? 'pending' : 'paid');
+    renderCart(); render(); toast('Előző eladás betöltve — ellenőrizd, majd küldheted.', 'var(--accent)');
+  };
+  const _send = window.send;
+  window.send = async () => {
+    if (state.tab === 'sale' && !state.editEntryId) {
+      const big = state.cart.find(x => x.qty >= BIG_QTY), tot = getSaleTotals().total;
+      if ((big || tot >= BIG_TOTAL) && !confirm(`Szokatlanul nagy tétel: ${money(tot)}${big ? ` (${big.qty} db)` : ''}.\n\nBiztosan elküldöd?`)) return;
+    }
+    return _send();
+  };
 
   window.addEventListener('online', () => checkBotHealth(true));
   window.addEventListener('offline', () => { state.botOnline = false; setLiveIndicator('offline', 'OFFLINE'); });
