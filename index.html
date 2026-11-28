@@ -54,8 +54,8 @@
             background:
                 linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-                radial-gradient(1000px 460px at 10% -12%, rgba(59, 130, 246, 0.1), transparent 60%),
-                radial-gradient(800px 420px at 92% 0%, rgba(16, 185, 129, 0.07), transparent 55%),
+                radial-gradient(1000px 460px at 10% -12%, rgba(59, 130, 246, 0.12), transparent 60%),
+                radial-gradient(800px 420px at 92% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
                 var(--bg);
             background-size: 32px 32px, 32px 32px, auto, auto, auto;
             color: var(--text);
@@ -70,7 +70,7 @@
 
         .shell {
             width: 100%;
-            max-width: 1260px;
+            max-width: 1280px;
             display: grid;
             grid-template-columns: 1.24fr 0.76fr;
             gap: 18px;
@@ -99,7 +99,7 @@
         }
 
         .brand { display: flex; align-items: center; gap: 12px; }
-        .zero-logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.24)); }
+        .zero-logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.26)); }
         .brand-stack { display: flex; flex-direction: column; gap: 3px; }
         .brand-text { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .brand h1 { font-size: 1.22rem; font-weight: 900; letter-spacing: 1.1px; }
@@ -201,6 +201,22 @@
         .rec-chip:hover, .rec-chip.active { background: var(--accent-bg); border-color: var(--accent-bd); color: #fff; }
         @media (max-width: 600px) { .rec-box { width: 100%; } }
 
+        /* Átlátszó, háttér nélküli taktikai SVG ikonok */
+        .item-svg {
+            width: 24px;
+            height: 20px;
+            flex-shrink: 0;
+            background: transparent;
+            display: inline-block;
+            vertical-align: middle;
+            filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.14));
+        }
+
+        .item-svg-sm {
+            width: 20px;
+            height: 16px;
+        }
+
         .drawer {
             grid-column: 1 / -1;
             background: var(--bg-elev);
@@ -223,6 +239,7 @@
         .price-table td.pick-cell { cursor: pointer; border-radius: 5px; }
         .price-table td.pick-cell:hover { background: var(--surface-hover); color: #fff; }
         .price-table td:first-child { font-family: var(--sans); font-weight: 700; color: var(--text); }
+        .price-cat-cell { display: inline-flex; align-items: center; gap: 7px; }
 
         .nav-tabs {
             display: grid;
@@ -307,7 +324,7 @@
         }
 
         .dd-trigger:hover, .dd.open .dd-trigger { border-color: var(--accent); background: var(--surface); }
-        .dd-trigger-main { display: flex; align-items: center; gap: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dd-trigger-main { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .dd-arrow { color: var(--text-dim); font-size: 0.72rem; flex-shrink: 0; }
         .dd.open .dd-arrow { transform: rotate(180deg); }
 
@@ -322,7 +339,7 @@
             border-radius: 9px;
             padding: 5px;
             box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
-            max-height: 270px;
+            max-height: 280px;
             overflow-y: auto;
             display: none;
         }
@@ -347,6 +364,7 @@
             margin-bottom: 2px;
         }
 
+        .dd-opt-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .dd-opt:hover { background: var(--surface-hover); color: var(--text); }
         .dd-opt.selected { background: var(--accent-bg); border-color: var(--accent-bd); color: #fff; font-weight: 700; }
 
@@ -614,8 +632,8 @@
         .order-name { font-weight: 700; color: #fff; }
         .order-val { font-family: var(--mono); font-weight: 800; color: var(--warn); }
         .order-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 6px; }
-        .order-lines { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; color: #cbd5e1; font-size: 0.75rem; }
-        .order-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .order-lines { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; color: #cbd5e1; font-size: 0.75rem; }
+        .order-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .order-btns { display: flex; gap: 6px; }
 
         .unsent-card {
@@ -734,7 +752,7 @@
             <div class="block hl-blue">
                 <div class="sec-head">
                     <span class="sec-title">2. Kategória &amp; Kaliber / Típus</span>
-                    <span class="sec-sub">Pontos típus-jelöléssel</span>
+                    <span class="sec-sub">Átlátszó kaliber-ikonokkal</span>
                 </div>
                 <div class="row-2">
                     <div>
@@ -858,7 +876,10 @@
             </div>
 
             <div class="block hl-green" style="margin-bottom:10px;">
-                <div class="sec-head"><span class="sec-title">7. Elszámolás</span></div>
+                <div class="sec-head">
+                    <span class="sec-title">7. Elszámolás</span>
+                    <button type="button" class="btn-ghost" onclick="copyReportText()">Üzenet másolása</button>
+                </div>
                 <div class="t-row"><span>Önköltség</span><span id="sCost">0 $</span></div>
                 <div class="t-row"><span>Kedvezmény</span><span id="sDisc">0 $</span></div>
                 <div class="t-row t-profit"><span>Tiszta haszon</span><span id="sProfit">0 $</span></div>
@@ -1019,7 +1040,7 @@
 </div>
 
 <script>
-    const BOT_API_URL = 'https://rice-surname-responding-thursday.trycloudflare.com';
+    const BOT_API_URL = 'https://java-accompanied-kids-walker.trycloudflare.com';
     const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
     const FALLBACK_WEBHOOK_URL = '';
 
@@ -1110,6 +1131,76 @@
         ]
     };
 
+    /* Átlátszó (háttér nélküli) egyedi SVG ikonok kategóriához és kaliberhez igazítva */
+    function getItemSvg(cat, cal = '', small = false) {
+        const cls = small ? 'item-svg item-svg-sm' : 'item-svg';
+        const lowerCal = String(cal).toLowerCase();
+        const isDrum = lowerCal.includes('dobtár') || lowerCal.includes('dob');
+        const isLoaded = cat === 'fullPistol' || cat === 'fullBig';
+
+        let stroke = '#cbd5e1';
+        let accent = '#93c5fd';
+        if (lowerCal.includes('5.56')) { stroke = '#93c5fd'; accent = '#3b82f6'; }
+        else if (lowerCal.includes('7.62×51') || cat === 'fullBig') { stroke = '#fcd34d'; accent = '#f59e0b'; }
+        else if (lowerCal.includes('7.62×39')) { stroke = '#6ee7b7'; accent = '#10b981'; }
+        else if (lowerCal.includes('.44') || lowerCal.includes('desert')) { stroke = '#d8b4fe'; accent = '#a855f7'; }
+
+        if (cat === 'shotgun') {
+            return `
+                <svg class="${cls}" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="6" y="7" width="13" height="10" rx="1.5" stroke="${stroke}" stroke-width="1.6"/>
+                    <path d="M6 10.5H19" stroke="${accent}" stroke-width="1.3"/>
+                    <path d="M19 8.5L22.5 10V14L19 15.5" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M7.5 7V5.5H17.5V7" stroke="${accent}" stroke-width="1.3"/>
+                </svg>`;
+        }
+
+        if (cat === 'ammo') {
+            return `
+                <svg class="${cls}" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M9 19V9.5C9 6.5 11.5 3.5 13 3.5C14.5 3.5 17 6.5 17 9.5V19H9Z" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M10.5 7.5C11.5 5.2 12.5 4.2 13 4.2C13.5 4.2 14.5 5.2 15.5 7.5" stroke="${accent}" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M8.2 19H17.8" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>`;
+        }
+
+        if (isDrum) {
+            return `
+                <svg class="${cls}" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="14" cy="12" r="7.5" stroke="${stroke}" stroke-width="1.6"/>
+                    <circle cx="14" cy="12" r="3" stroke="${accent}" stroke-width="1.4"/>
+                    <path d="M18.5 6.5L22 4.5" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
+                    ${isLoaded ? `<circle cx="23.2" cy="3.8" r="1.5" fill="#10b981"/>` : ''}
+                </svg>`;
+        }
+
+        if (cat === 'emptyPistol' || cat === 'fullPistol') {
+            return `
+                <svg class="${cls}" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M9 4H18L16.5 18.5H8L9 4Z" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+                    ${isLoaded ? `
+                        <path d="M11 7.5H16.2" stroke="${accent}" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M10.5 11H15.8" stroke="${accent}" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M10 14.5H15.3" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+                    ` : `
+                        <path d="M11.5 8.5L14.5 11.5M14.5 8.5L11.5 11.5" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/>
+                    `}
+                </svg>`;
+        }
+
+        return `
+            <svg class="${cls}" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M8.5 3.5H18.5L15.5 19H6.5L8.5 3.5Z" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+                ${isLoaded ? `
+                    <path d="M10.2 7H17.2" stroke="${accent}" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M9.6 10.5H16.5" stroke="${accent}" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M9 14H15.8" stroke="#10b981" stroke-width="1.4" stroke-linecap="round"/>
+                ` : `
+                    <path d="M11 9.5H14.5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+                `}
+            </svg>`;
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
 
     const state = {
@@ -1152,13 +1243,6 @@
         return `<span class="rar-tag c-${r}">${escapeHtml(r)}</span>`;
     };
     const getCaliberMeta = (catId, calName) => (CALIBERS[catId] || []).find(x => x.name === calName) || { name: calName, chip: '', cls: 'mag' };
-
-    function makeVoucherCode() {
-        const d = new Date();
-        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-        const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
-        return `ZERO-${ymd}-${rnd}`;
-    }
 
     function setLiveIndicator(mode, label) {
         const pill = document.getElementById('livePill');
@@ -1338,7 +1422,7 @@
                 const p = PRICES[cat.id][r];
                 return `<td class="pick-cell" onclick="pickFromPriceList('${cat.id}', '${r}')">${p.sell.toLocaleString('hu-HU')} $ <span style="color:var(--text-muted)">(${p.cost})</span></td>`;
             }).join('');
-            return `<tr><td>${escapeHtml(cat.label)}</td>${cells}</tr>`;
+            return `<tr><td><span class="price-cat-cell">${getItemSvg(cat.id, '', true)}<span>${escapeHtml(cat.label)}</span></span></td>${cells}</tr>`;
         }).join('') || `<tr><td colspan="${rarities.length + 1}" class="empty-note">Nincs találat a szűrőre.</td></tr>`;
     }
 
@@ -1384,10 +1468,11 @@
 
     function renderCategoryDropdown() {
         const catObj = CATEGORIES.find(c => c.id === state.category) || CATEGORIES[0];
-        document.getElementById('ddCategoryLabel').innerHTML = `<span>${escapeHtml(catObj.label)}</span><span class="spec-chip ${catObj.chipCls}">${escapeHtml(catObj.chip)}</span>`;
+        document.getElementById('ddCategoryLabel').innerHTML = `${getItemSvg(catObj.id, state.caliber)}<span>${escapeHtml(catObj.label)}</span><span class="spec-chip ${catObj.chipCls}">${escapeHtml(catObj.chip)}</span>`;
         document.getElementById('ddCategoryMenu').innerHTML = CATEGORIES.map(c => `
             <button type="button" class="dd-opt ${c.id === state.category ? 'selected' : ''}" onclick="selectCategory('${c.id}')">
-                <span>${escapeHtml(c.label)}</span><span class="spec-chip ${c.chipCls}">${escapeHtml(c.chip)}</span>
+                <span class="dd-opt-left">${getItemSvg(c.id, '')}<span>${escapeHtml(c.label)}</span></span>
+                <span class="spec-chip ${c.chipCls}">${escapeHtml(c.chip)}</span>
             </button>
         `).join('');
     }
@@ -1396,10 +1481,11 @@
         const list = CALIBERS[state.category] || [];
         if (!list.some(x => x.name === state.caliber)) state.caliber = list[0].name;
         const activeMeta = getCaliberMeta(state.category, state.caliber);
-        document.getElementById('ddCaliberLabel').innerHTML = `<span>${escapeHtml(activeMeta.name)}</span><span class="spec-chip ${activeMeta.cls}">${escapeHtml(activeMeta.chip)}</span>`;
+        document.getElementById('ddCaliberLabel').innerHTML = `${getItemSvg(state.category, activeMeta.name)}<span>${escapeHtml(activeMeta.name)}</span><span class="spec-chip ${activeMeta.cls}">${escapeHtml(activeMeta.chip)}</span>`;
         document.getElementById('ddCaliberMenu').innerHTML = list.map(item => `
             <button type="button" class="dd-opt ${item.name === state.caliber ? 'selected' : ''}" onclick='selectCaliber(${JSON.stringify(item.name)})'>
-                <span>${escapeHtml(item.name)}</span><span class="spec-chip ${item.cls}">${escapeHtml(item.chip)}</span>
+                <span class="dd-opt-left">${getItemSvg(state.category, item.name)}<span>${escapeHtml(item.name)}</span></span>
+                <span class="spec-chip ${item.cls}">${escapeHtml(item.chip)}</span>
             </button>
         `).join('');
     }
@@ -1416,7 +1502,7 @@
         closeAllDropdowns();
     }
 
-    function selectCaliber(cal) { state.caliber = cal; renderCaliberDropdown(); closeAllDropdowns(); }
+    function selectCaliber(cal) { state.caliber = cal; renderCaliberDropdown(); renderCategoryDropdown(); closeAllDropdowns(); }
     function syncRarityButtons() { document.querySelectorAll('#rarityGrid .rar-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.rar === state.rarity)); }
     function selectRarity(rar) { state.rarity = safeRarity(rar); syncRarityButtons(); updateAddButtonPreview(); }
 
@@ -1544,6 +1630,7 @@
             return `
                 <div class="cart-item">
                     <div class="cart-info">
+                        ${getItemSvg(x.cat, x.cal, true)}
                         <strong>${x.qty} db</strong>
                         <span>${escapeHtml(x.cal)}</span>
                         ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''}
@@ -1564,10 +1651,11 @@
     /* ================= LELTÁR (INVENTORY) LOGIKA ================= */
     function renderInvCategoryDropdown() {
         const catObj = CATEGORIES.find(c => c.id === state.invCategory) || CATEGORIES[0];
-        document.getElementById('ddInvCategoryLabel').innerHTML = `<span>${escapeHtml(catObj.label)}</span><span class="spec-chip ${catObj.chipCls}">${escapeHtml(catObj.chip)}</span>`;
+        document.getElementById('ddInvCategoryLabel').innerHTML = `${getItemSvg(catObj.id, state.invCaliber)}<span>${escapeHtml(catObj.label)}</span><span class="spec-chip ${catObj.chipCls}">${escapeHtml(catObj.chip)}</span>`;
         document.getElementById('ddInvCategoryMenu').innerHTML = CATEGORIES.map(c => `
             <button type="button" class="dd-opt ${c.id === state.invCategory ? 'selected' : ''}" onclick="selectInvCategory('${c.id}')">
-                <span>${escapeHtml(c.label)}</span><span class="spec-chip ${c.chipCls}">${escapeHtml(c.chip)}</span>
+                <span class="dd-opt-left">${getItemSvg(c.id, '')}<span>${escapeHtml(c.label)}</span></span>
+                <span class="spec-chip ${c.chipCls}">${escapeHtml(c.chip)}</span>
             </button>
         `).join('');
     }
@@ -1576,10 +1664,11 @@
         const list = CALIBERS[state.invCategory] || [];
         if (!list.some(x => x.name === state.invCaliber)) state.invCaliber = list[0].name;
         const activeMeta = getCaliberMeta(state.invCategory, state.invCaliber);
-        document.getElementById('ddInvCaliberLabel').innerHTML = `<span>${escapeHtml(activeMeta.name)}</span><span class="spec-chip ${activeMeta.cls}">${escapeHtml(activeMeta.chip)}</span>`;
+        document.getElementById('ddInvCaliberLabel').innerHTML = `${getItemSvg(state.invCategory, activeMeta.name)}<span>${escapeHtml(activeMeta.name)}</span><span class="spec-chip ${activeMeta.cls}">${escapeHtml(activeMeta.chip)}</span>`;
         document.getElementById('ddInvCaliberMenu').innerHTML = list.map(item => `
             <button type="button" class="dd-opt ${item.name === state.invCaliber ? 'selected' : ''}" onclick='selectInvCaliber(${JSON.stringify(item.name)})'>
-                <span>${escapeHtml(item.name)}</span><span class="spec-chip ${item.cls}">${escapeHtml(item.chip)}</span>
+                <span class="dd-opt-left">${getItemSvg(state.invCategory, item.name)}<span>${escapeHtml(item.name)}</span></span>
+                <span class="spec-chip ${item.cls}">${escapeHtml(item.chip)}</span>
             </button>
         `).join('');
     }
@@ -1596,7 +1685,7 @@
         closeAllDropdowns();
     }
 
-    function selectInvCaliber(cal) { state.invCaliber = cal; renderInvCaliberDropdown(); closeAllDropdowns(); }
+    function selectInvCaliber(cal) { state.invCaliber = cal; renderInvCaliberDropdown(); renderInvCategoryDropdown(); closeAllDropdowns(); }
     function syncInvRarityButtons() { document.querySelectorAll('#invRarityGrid .rar-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.rar === state.invRarity)); }
     function selectInvRarity(rar) { state.invRarity = safeRarity(rar); syncInvRarityButtons(); updateInvAddPreview(); }
 
@@ -1697,6 +1786,7 @@
             return `
                 <div class="cart-item">
                     <div class="cart-info">
+                        ${getItemSvg(x.cat, x.cal, true)}
                         <strong>${x.qty} db</strong>
                         <span>${escapeHtml(x.cal)}</span>
                         ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''}
@@ -1796,11 +1886,28 @@
         setFeedback('Vevői árajánlat vágólapra másolva.', 'var(--ok)');
     }
 
+    async function copyReportText() {
+        if (!state.cart.length) { setFeedback('Nincs tétel a kosárban a másoláshoz.', 'var(--warn)'); return; }
+        const t = getSaleTotals();
+        const rec = (document.getElementById('recorder')?.value || state.recorder || '—').trim().toUpperCase();
+        const statusText = state.status === 'pending' ? 'Függőben / Tartozás' : 'Kész (kasszában)';
+        const lines = state.cart.map(x => `• ${x.qty} db ${x.cal} (${x.rar})`);
+        const discPart = t.discPct ? ` (-${t.discPct}%)` : '';
+        const noteLine = state.saleNote.trim() ? `\nMegjegyzés: ${state.saleNote.trim()}` : '';
+        const text =
+            `Rögzítette: ${rec}\n` +
+            `Partner: ${state.partnerName}${discPart}\n` +
+            `Státusz: ${statusText}\n` +
+            `${lines.join('\n')}\n` +
+            `Végösszeg: ${money(t.total)}${noteLine}`;
+        await navigator.clipboard.writeText(text);
+        setFeedback('Elszámolási üzenet vágólapra másolva.', 'var(--ok)');
+    }
+
     function buildPayloadFromSnapshot(snap) {
         const rawRecorder = (snap.recorder || '').trim();
         const upperRecorder = rawRecorder ? rawRecorder.toUpperCase() : '—';
-        const voucher = snap.voucher || makeVoucherCode();
-        const description = `👤 **Rögzítette:** \`${upperRecorder}\` · \`${voucher}\``;
+        const description = `👤 **Rögzítette:** \`${upperRecorder}\``;
 
         let color = 0x10b981, title = '', fields = [];
         const items = Array.isArray(snap.cart) ? snap.cart : [];
@@ -1864,7 +1971,7 @@
         }
 
         const embed = { color, title, description, fields, timestamp: new Date().toISOString() };
-        const entry = { ...snap, recorder: upperRecorder, voucher };
+        const entry = { ...snap, recorder: upperRecorder };
         return {
             username: 'ZERO Kassza',
             embeds: [embed],
@@ -1914,7 +2021,7 @@
             const meta = getCaliberMeta(x.cat, x.cal);
             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
             const valSuffix = state.tab === 'inventory' ? `<span style="color:#fde047;font-family:var(--mono);font-size:0.72rem;">— ${money(x.qty * unitSell)}</span>` : '';
-            return `<div class="order-line">• <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''} ${rarityTagHtml(x.rar)} ${valSuffix}</div>`;
+            return `<div class="order-line">${getItemSvg(x.cat, x.cal, true)} • <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''} ${rarityTagHtml(x.rar)} ${valSuffix}</div>`;
         }).join('');
     }
 
@@ -1960,7 +2067,6 @@
 
         const snap = {
             id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            voucher: makeVoucherCode(),
             createdAt: new Date().toLocaleString('hu-HU'),
             recorder: recorder.toUpperCase(),
             tab: state.tab,
@@ -2082,7 +2188,7 @@
                     state.session.profit += (total - rawCost);
                     saveAndRenderSessionStats();
                 }
-                setFeedback(`Kiküldve Discordra: ${item.voucher || item.partnerName}`, 'var(--ok)');
+                setFeedback(`Kiküldve Discordra: ${item.partnerName || 'Leltár'}`, 'var(--ok)');
                 return true;
             } else {
                 state.botOnline = false;
@@ -2126,7 +2232,7 @@
         }
 
         listEl.innerHTML = q.map(o => {
-            const lines = (o.cart || []).map(x => `<div class="order-line">• <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${rarityTagHtml(x.rar)}</div>`).join('');
+            const lines = (o.cart || []).map(x => `<div class="order-line">${getItemSvg(x.cat, x.cal, true)} • <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${rarityTagHtml(x.rar)}</div>`).join('');
             const label = o.tab === 'inventory' ? 'Leltár' : (o.partnerName || 'Sima vevő');
             return `
                 <div class="unsent-card">
@@ -2134,7 +2240,7 @@
                         <span class="unsent-badge">MÉG NINCS BEKÜLDVE</span>
                         <span class="unsent-val">${money(o.total || 0)}</span>
                     </div>
-                    <div class="order-meta"><strong>${escapeHtml(label)}</strong> · ${escapeHtml(o.voucher || '')} · ${escapeHtml(o.recorder || '—')} · ${escapeHtml(o.createdAt || '')}${o.saleNote ? ' · ' + escapeHtml(o.saleNote) : ''}</div>
+                    <div class="order-meta"><strong>${escapeHtml(label)}</strong> · ${escapeHtml(o.recorder || '—')} · ${escapeHtml(o.createdAt || '')}${o.saleNote ? ' · ' + escapeHtml(o.saleNote) : ''}</div>
                     <div class="order-lines">${lines}</div>
                     <div class="order-btns">
                         <button type="button" class="btn-q-send" onclick="sendUnsentItemNow('${o.id}')">Küldés most</button>
@@ -2264,7 +2370,7 @@
         document.getElementById('pendingCount').textContent = `${orders.length} mentett`;
         if (!orders.length) { listEl.innerHTML = '<div class="empty-note">Nincs helyben mentett függő tétel.</div>'; return; }
         listEl.innerHTML = orders.map(o => {
-            const lines = (o.items || []).map(x => `<div class="order-line">• <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${rarityTagHtml(x.rar)}</div>`).join('');
+            const lines = (o.items || []).map(x => `<div class="order-line">${getItemSvg(x.cat, x.cal, true)} • <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${rarityTagHtml(x.rar)}</div>`).join('');
             return `
                 <div class="order-card">
                     <div class="order-top"><span class="order-name">${escapeHtml(o.partnerName || 'Sima vevő')}</span><span class="order-val">${money(o.total || 0)}</span></div>
