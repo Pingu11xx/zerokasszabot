@@ -701,7 +701,7 @@
                     <span class="brand-sub">Lőszergyár</span>
                     <span class="edit-badge hidden" id="editBadge">SZERKESZTÉS MÓD</span>
                     <span class="live-pill" id="livePill" onclick="checkBotHealth(true)" title="Kattints az állapot frissítéséhez">
-                        <span class="live-dot"></span><span id="liveText">READY</span>
+                        <span class="live-dot"></span><span id="liveText">ELÉRHETŐ</span>
                     </span>
                 </div>
                 <div class="brand-motto">Kaliberre szabva, nem a véletlenre bízva.</div>
@@ -1271,7 +1271,7 @@
             }).catch(() => fetch(base, { method: 'GET', signal: ctrl.signal }));
             clearTimeout(timer);
             state.botOnline = Boolean(res && res.ok);
-            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'READY' : 'BOT OFFLINE');
+            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT CSICSIKÁL');
             if (showToast) {
                 setFeedback(
                     state.botOnline ? 'Bot API elérhető, azonnali küldés aktív.' : 'Bot jelenleg nem elérhető — piros várólista ajánlott.',
