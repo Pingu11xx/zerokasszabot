@@ -2,388 +2,594 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZERO // Kassza</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#080c14">
+    <title>ZERO // KASSZA — Lőszergyár</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #080b10;
-            --panel: #0d131d;
-            --card: #121a27;
-            --surface: #172132;
-            --hover: #1d293e;
-            --border: rgba(148, 163, 184, 0.16);
-            --border-hi: rgba(148, 163, 184, 0.30);
-            --text: #f3f6fa;
-            --text-dim: #9aa7b8;
-            --text-muted: #6e7b8d;
+            --bg: #080c14;
+            --panel: #0d131f;
+            --card: #121a2a;
+            --surface: #162033;
+            --hover: #1c2942;
+            --border: #23304a;
+            --border-hi: #34476c;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --text-muted: #8191ab;
             --accent: #3b82f6;
-            --accent-bg: rgba(59, 130, 246, 0.14);
-            --accent-bd: rgba(59, 130, 246, 0.42);
+            --accent-bg: rgba(59, 130, 246, 0.16);
             --ok: #10b981;
             --ok-bg: rgba(16, 185, 129, 0.14);
-            --ok-bd: rgba(16, 185, 129, 0.38);
+            --ok-bd: rgba(16, 185, 129, 0.42);
             --warn: #f59e0b;
             --warn-bg: rgba(245, 158, 11, 0.14);
-            --warn-bd: rgba(245, 158, 11, 0.42);
+            --warn-bd: rgba(245, 158, 11, 0.45);
+            --err: #ef4444;
+            --err-bg: rgba(239, 68, 68, 0.14);
+            --err-bd: rgba(239, 68, 68, 0.45);
             --gold: #eab308;
             --gold-bg: rgba(234, 179, 8, 0.14);
             --gold-bd: rgba(234, 179, 8, 0.45);
-            --err: #ef4444;
-            --err-bg: rgba(239, 68, 68, 0.14);
-            --err-bd: rgba(239, 68, 68, 0.42);
-            --r-Common: #cbd5e1;
-            --r-Uncommon: #34d399;
-            --r-Rare: #60a5fa;
-            --r-Epic: #c084fc;
-            --r-Legendary: #fb923c;
-            --r-Mythic: #f87171;
-            --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.4; padding: 14px; }
+        body {
+            background: radial-gradient(circle at top center, #0f172a 0%, var(--bg) 68%);
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 14px;
+            line-height: 1.4;
+        }
 
-        .shell { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: minmax(430px, 1.08fr) minmax(350px, 0.92fr); gap: 14px; align-items: start; }
-        .topbar { grid-column: 1 / -1; }
-        .drawer { grid-column: 1 / -1; }
-        @media (max-width: 1024px) { .shell { grid-template-columns: 1fr; } }
+        .shell {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 410px;
+            gap: 14px;
+            align-items: start;
+        }
+        @media (max-width: 1080px) { .shell { grid-template-columns: 1fr; } }
 
-        .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .zero-logo { width: 42px; height: 42px; flex-shrink: 0; }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .topbar {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; }
+        .zero-logo { width: 38px; height: 38px; flex-shrink: 0; }
         .brand-stack { display: flex; flex-direction: column; gap: 2px; }
         .brand-text { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.4px; }
-        .brand-sub { font-size: 0.68rem; font-family: var(--mono); color: var(--accent); background: var(--accent-bg); border: 1px solid var(--accent-bd); padding: 2px 7px; border-radius: 4px; font-weight: 700; }
-        .brand-motto { font-size: 0.72rem; color: var(--text-dim); font-style: italic; letter-spacing: 0.15px; }
+        .brand-text h1 { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.6px; color: #fff; }
+        .brand-sub { font-size: 0.72rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-motto { font-size: 0.72rem; color: var(--text-muted); }
 
-        .live-pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 0.67rem; font-weight: 700; color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-bd); padding: 2px 7px; border-radius: 99px; cursor: pointer; }
-        .live-pill.busy { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
-        .live-pill.offline { color: var(--err); background: var(--err-bg); border-color: var(--err-bd); }
-        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-        .edit-badge { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; color: #111827; background: var(--warn); padding: 2px 8px; border-radius: 4px; }
-
-        .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .rec-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-        .rec-box input { width: 220px; }
-        .rec-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-        .rec-chip { background: var(--card); border: 1px solid var(--border); color: var(--text-dim); font-family: var(--mono); font-size: 0.67rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; cursor: pointer; }
-        .rec-chip:hover { border-color: var(--border-hi); color: var(--text); }
-        .rec-chip.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
-
-        .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px; margin-bottom: 12px; }
-        .nav-tab { background: transparent; border: 1px solid transparent; color: var(--text-dim); padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.25px; cursor: pointer; }
-        .nav-tab:hover { color: var(--text); background: var(--surface); }
-        .nav-tab.active { background: var(--accent-bg); border-color: var(--accent-bd); color: #fff; }
-        .nav-tab[data-tab="inventory"].active { background: var(--gold-bg); border-color: var(--gold-bd); color: #fde047; }
-
-        .btn-pricelist { background: var(--card); border: 1px solid var(--border-hi); color: var(--text); padding: 8px 13px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-        .btn-pricelist:hover { background: var(--surface); border-color: var(--accent); }
-        .btn-pricelist.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
-
-        .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 4px 9px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer; }
-        .btn-ghost:hover { color: var(--text); border-color: var(--border-hi); background: var(--surface); }
-        .btn-xs { padding: 3px 7px; font-size: 0.69rem; }
-
-        .drawer { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 10px; padding: 14px; }
-        .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-        .drawer-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-dim); }
-        .drawer-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .drawer-search { width: 220px; padding: 5px 10px !important; font-size: 0.78rem !important; }
-        .drawer-note { font-size: 0.73rem; color: var(--text-muted); }
-        .price-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-        .price-table th, .price-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
-        .price-table th { background: var(--card); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
-        .price-table td { font-family: var(--mono); font-size: 0.75rem; }
-        .price-table td.pick-cell { cursor: pointer; }
-        .price-table td.pick-cell:hover { background: var(--accent-bg); color: #fff; }
-        .price-cat-cell { display: inline-flex; align-items: center; gap: 7px; font-family: var(--sans); font-weight: 600; }
-
-        .block { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--border-hi); border-radius: 8px; padding: 11px 12px; margin-bottom: 10px; }
-        .block.hl-blue { border-left-color: var(--accent); background: linear-gradient(90deg, rgba(59, 130, 246, 0.06) 0%, var(--card) 45%); }
-        .block.hl-green { border-left-color: var(--ok); background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, var(--card) 45%); }
-        .block.hl-warn { border-left-color: var(--warn); background: linear-gradient(90deg, rgba(245, 158, 11, 0.06) 0%, var(--card) 45%); }
-        .block.hl-gold { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(234, 179, 8, 0.07) 0%, var(--card) 45%); }
-        .block.hl-err { border-left-color: var(--err); background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, var(--card) 45%); }
-
-        .local-warn-note {
-            margin-bottom: 8px;
-            padding: 6px 8px;
-            border-radius: 6px;
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #fecaca;
-            font-size: 0.71rem;
-            line-height: 1.35;
-        }
-        .local-warn-note code {
+        .edit-badge {
             font-family: var(--mono);
-            font-size: 0.69rem;
-            background: rgba(0, 0, 0, 0.35);
-            padding: 1px 4px;
-            border-radius: 3px;
-            color: #fca5a5;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #fde047;
+            background: var(--gold-bg);
+            border: 1px solid var(--gold-bd);
+            padding: 2px 7px;
+            border-radius: 5px;
         }
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--ok-bg);
+            border: 1px solid var(--ok-bd);
+            color: #6ee7b7;
+            cursor: pointer;
+        }
+        .live-pill.busy { background: var(--warn-bg); border-color: var(--warn-bd); color: #fcd34d; }
+        .live-pill.offline { background: var(--err-bg); border-color: var(--err-bd); color: #fca5a5; }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-        .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .sec-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text); }
-        .sec-sub { font-size: 0.72rem; color: var(--text-muted); }
+        .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .btn-pricelist {
+            background: var(--surface);
+            border: 1px solid var(--border-hi);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+        }
+        .btn-pricelist:hover, .btn-pricelist.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
 
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        @media (max-width: 620px) { .row-2 { grid-template-columns: 1fr; } }
+        .rec-box { display: flex; flex-direction: column; gap: 5px; min-width: 225px; }
+        .rec-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+        .rec-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .rec-chip:hover { border-color: var(--border-hi); color: #fff; }
+        .rec-chip.active { background: var(--accent-bg); border-color: var(--accent); color: #93c5fd; }
 
         input[type="text"], input[type="number"] {
             width: 100%;
-            background: var(--surface);
+            background: var(--card);
             border: 1px solid var(--border);
-            color: var(--text);
-            border-radius: 7px;
+            border-radius: 8px;
             padding: 8px 10px;
-            font-size: 0.86rem;
-            font-family: var(--sans);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
             outline: none;
         }
-        input:focus { border-color: var(--accent); }
-        input.invalid { border-color: var(--err) !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22); }
         input[type="number"] { font-family: var(--mono); font-weight: 700; }
+        input:focus { border-color: var(--accent); }
+        input.invalid { border-color: var(--err); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25); }
+
+        .drawer {
+            grid-column: 1 / -1;
+            background: var(--panel);
+            border: 1px solid var(--border-hi);
+            border-radius: 12px;
+            padding: 12px 14px;
+            overflow-x: auto;
+        }
+        .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .drawer-title { font-size: 0.78rem; font-weight: 800; color: #93c5fd; letter-spacing: 0.4px; }
+        .drawer-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .drawer-search { max-width: 280px; padding: 6px 9px !important; font-size: 0.76rem !important; }
+        .drawer-note { font-size: 0.7rem; color: var(--text-muted); }
+
+        .price-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+        .price-table th, .price-table td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; white-space: nowrap; }
+        .price-table th { color: var(--text-dim); font-size: 0.71rem; text-transform: uppercase; }
+        .price-cat-cell { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+        .pick-cell { font-family: var(--mono); cursor: pointer; border-radius: 5px; }
+        .pick-cell:hover { background: var(--hover); color: #fff; }
+
+        .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .nav-tab {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .nav-tab:hover { border-color: var(--border-hi); color: #fff; }
+        .nav-tab.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+
+        .block {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .block.hl-blue { border-left: 3px solid var(--accent); }
+        .block.hl-green { border-left: 3px solid var(--ok); }
+        .block.hl-warn { border-left: 3px solid var(--warn); }
+        .block.hl-gold { border-left: 3px solid var(--gold); }
+        .block.hl-err { border-left: 3px solid var(--err); }
+
+        .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+        .sec-title { font-size: 0.75rem; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.45px; }
+        .sec-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
 
         .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        .seg-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 7px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; }
-        .seg-btn:hover { color: var(--text); border-color: var(--border-hi); }
+        .seg-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .seg-btn:hover { border-color: var(--border-hi); color: #fff; }
         .seg-btn.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 680px) { .row-2 { grid-template-columns: 1fr; } }
 
         .dd { position: relative; }
         .dd-trigger {
             width: 100%;
             background: var(--surface);
             border: 1px solid var(--border);
-            color: var(--text);
-            border-radius: 7px;
+            border-radius: 8px;
             padding: 8px 10px;
-            font-size: 0.84rem;
-            font-weight: 600;
+            color: var(--text);
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             gap: 8px;
+            font-size: 0.81rem;
+            font-weight: 700;
             cursor: pointer;
-            text-align: left;
         }
-        .dd-trigger:hover { border-color: var(--border-hi); background: var(--hover); }
-        .dd.open .dd-trigger { border-color: var(--accent); }
-        .dd-trigger-main { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
-        .dd-trigger-main > span:not(.spec-chip) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .dd-arrow { font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
-        .dd.open .dd-arrow { transform: rotate(180deg); color: var(--accent); }
-
+        .dd-trigger:hover { border-color: var(--border-hi); }
+        .dd-trigger-main { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+        .dd-trigger-main span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dd-arrow { font-size: 0.68rem; color: var(--text-muted); flex-shrink: 0; }
         .dd-menu {
-            display: none;
             position: absolute;
             top: calc(100% + 4px);
             left: 0;
             right: 0;
-            z-index: 60;
-            background: var(--panel);
-            border: 1px solid var(--accent-bd);
+            z-index: 40;
+            background: #0f172a;
+            border: 1px solid var(--border-hi);
             border-radius: 8px;
             padding: 4px;
+            display: none;
+            flex-direction: column;
+            gap: 3px;
             max-height: 250px;
             overflow-y: auto;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
         }
-        .dd.open .dd-menu { display: block; }
+        .dd.open .dd-menu { display: flex; }
         .dd-opt {
-            width: 100%;
             background: transparent;
-            border: none;
-            color: var(--text);
+            border: 1px solid transparent;
             border-radius: 6px;
-            padding: 7px 9px;
-            font-size: 0.82rem;
+            padding: 7px 8px;
+            color: var(--text);
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
             cursor: pointer;
             text-align: left;
         }
-        .dd-opt:hover { background: var(--surface); }
-        .dd-opt.selected { background: var(--accent-bg); color: #fff; font-weight: 700; }
-        .dd-opt-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .dd-opt:hover { background: var(--hover); }
+        .dd-opt.selected { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+        .dd-opt-left { display: inline-flex; align-items: center; gap: 7px; }
 
-        .item-svg { width: 22px; height: 18px; flex-shrink: 0; display: block; }
-        .item-svg-sm { width: 18px; height: 14px; }
+        .item-svg { width: 22px; height: 18px; flex-shrink: 0; }
+        .item-svg-sm { width: 17px; height: 14px; flex-shrink: 0; }
 
-        .spec-chip { font-family: var(--mono); font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; border: 1px solid transparent; white-space: nowrap; flex-shrink: 0; }
-        .spec-chip.mag { color: #cbd5e1; background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.25); }
-        .spec-chip.nato556 { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.35); }
-        .spec-chip.ak762 { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.35); }
-        .spec-chip.nato762 { color: #fcd34d; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.38); }
-        .spec-chip.mag44 { color: #d8b4fe; background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.38); }
+        .spec-chip {
+            font-family: var(--mono);
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 4px;
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            white-space: nowrap;
+        }
+        .spec-chip.nato556 { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+        .spec-chip.nato762 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+        .spec-chip.ak762 { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+        .spec-chip.mag44 { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
 
-        .rar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .rar-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 7px 6px; border-radius: 7px; font-size: 0.77rem; font-weight: 700; cursor: pointer; text-align: center; }
-        .rar-btn:hover { border-color: var(--border-hi); color: var(--text); }
-        .rar-btn.active { background: var(--surface); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+        .rar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .rar-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .rar-btn:hover { border-color: var(--border-hi); }
+        .rar-btn.active { background: var(--hover); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
 
-        .c-Common { color: var(--r-Common); }
-        .c-Uncommon { color: var(--r-Uncommon); }
-        .c-Rare { color: var(--r-Rare); }
-        .c-Epic { color: var(--r-Epic); }
-        .c-Legendary { color: var(--r-Legendary); }
-        .c-Mythic { color: var(--r-Mythic); }
+        .c-Common { color: #cbd5e1; }
+        .c-Uncommon { color: #4ade80; }
+        .c-Rare { color: #60a5fa; }
+        .c-Epic { color: #c084fc; }
+        .c-Legendary { color: #facc15; }
+        .c-Mythic { color: #f87171; }
 
-        .rar-tag { font-family: var(--mono); font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid currentColor; display: inline-block; line-height: 1.3; }
+        .rar-tag {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid currentColor;
+            background: rgba(15, 23, 42, 0.75);
+        }
 
-        .qty-bar { display: flex; gap: 5px; margin-top: 6px; }
-        .qty-btn { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 5px 0; font-family: var(--mono); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
-        .qty-btn:hover { background: var(--hover); color: var(--text); border-color: var(--accent); }
+        .qty-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+        .qty-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 6px;
+            padding: 5px;
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .qty-btn:hover { border-color: var(--accent); color: #fff; }
 
         .btn-add {
             width: 100%;
-            background: var(--surface);
-            border: 1px solid var(--accent-bd);
-            color: var(--text);
-            padding: 9px 12px;
-            border-radius: 8px;
-            font-size: 0.83rem;
-            font-weight: 700;
-            cursor: pointer;
+            background: linear-gradient(90deg, #1d4ed8, #2563eb);
+            border: 1px solid #60a5fa;
+            color: #fff;
+            border-radius: 9px;
+            padding: 10px 14px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .btn-add:hover { background: var(--accent-bg); border-color: var(--accent); }
-        .btn-add-price { font-family: var(--mono); font-size: 0.8rem; color: var(--ok); font-weight: 800; }
-        .btn-add-price.gold { color: #fde047; }
-
-        .cart-box { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
-        .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; font-size: 0.81rem; }
-        .cart-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-        .cart-ctrl { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-        .cart-sum { font-family: var(--mono); font-weight: 700; color: var(--ok); min-width: 76px; text-align: right; font-size: 0.8rem; }
-
-        .src-pill { font-family: var(--mono); font-size: 0.65rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; color: var(--text-dim); background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); }
-        .src-pill.own { color: #93c5fd; background: var(--accent-bg); border-color: var(--accent-bd); }
-
-        .step-btn { width: 24px; height: 24px; border-radius: 5px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .step-btn:hover { border-color: var(--accent); background: var(--accent-bg); }
-        .step-btn.rm:hover { border-color: var(--err); background: var(--err-bg); color: #fca5a5; }
-        .empty-note { color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 10px 6px; }
-
-        .p-grp { font-size: 0.69rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 8px 0 5px; }
-        .p-grp:first-child { margin-top: 0; }
-        .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.79rem; font-weight: 600; text-align: left; }
-        .p-card.span-2 { grid-column: 1 / -1; }
-        .p-card:hover { border-color: var(--border-hi); background: var(--hover); }
-        .p-card.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
-        .p-tag { font-family: var(--mono); font-size: 0.67rem; font-weight: 700; color: var(--ok); white-space: nowrap; }
-
-        .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .st-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 9px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; }
-        .st-btn.paid-on { background: var(--ok-bg); border-color: var(--ok); color: #6ee7b7; }
-        .st-btn.pend-on { background: var(--warn-bg); border-color: var(--warn); color: #fcd34d; }
-
-        .t-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; padding: 4px 0; color: var(--text-dim); }
-        .t-row span:last-child { font-family: var(--mono); font-weight: 700; color: var(--text); }
-        .t-profit span:last-child { color: var(--ok); }
-        .t-gold { border-top: 1px solid var(--border-hi); padding-top: 9px; margin: 8px 0 0; color: #fde047; font-size: 1.02rem; font-weight: 800; }
-        .t-gold span:last-child { color: #fde047; }
-
-        .t-grand { border-top: 1px solid var(--border-hi); padding-top: 9px; margin: 8px 0 0; color: var(--text); font-size: 1.05rem; font-weight: 800; }
-        .t-grand span:last-child { color: var(--ok); }
-
-        .quote-bar {
-            margin-top: 9px;
-            padding: 8px 10px;
-            border-radius: 7px;
-            background: var(--accent-bg);
-            border: 1px solid var(--accent-bd);
-            font-size: 0.78rem;
-            color: #dbeafe;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .quote-bar.tier-hit { background: var(--ok-bg); border-color: var(--ok-bd); color: #d1fae5; }
-        .quote-bar strong { color: #fff; font-family: var(--mono); }
-
-        .btn-copy {
-            background: var(--surface);
-            border: 1px solid var(--border-hi);
-            color: var(--text);
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 0.73rem;
+            font-size: 0.84rem;
             font-weight: 800;
             cursor: pointer;
-            white-space: nowrap;
         }
+        .btn-add:hover { filter: brightness(1.08); }
+        .btn-add-price { font-family: var(--mono); font-size: 0.82rem; color: #93c5fd; }
+        .btn-add-price.gold { color: #fde047; }
 
         .undo-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            background: var(--surface);
-            border: 1px solid var(--accent-bd);
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-bd);
+            color: #fde68a;
             border-radius: 8px;
-            padding: 8px 12px;
+            padding: 7px 10px;
             margin-bottom: 10px;
-            font-size: 0.78rem;
-            color: #dbeafe;
+            font-size: 0.77rem;
+            font-weight: 600;
         }
-
-        .btn-undo { background: var(--accent); border: none; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
-
-        .action-row { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 8px; }
-        @media (max-width: 620px) { .action-row { grid-template-columns: 1fr; } }
-
-        .btn-submit {
-            width: 100%;
-            background: var(--accent);
-            border: none;
+        .btn-undo {
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid var(--warn-bd);
             color: #fff;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.9rem;
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
             font-weight: 800;
-            letter-spacing: 0.2px;
             cursor: pointer;
         }
 
-        .btn-submit.inv-mode { background: var(--gold); color: #111827; }
-        .btn-submit.editing { background: var(--warn); color: #111827; }
-        .btn-submit:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+        .cart-box { display: flex; flex-direction: column; gap: 6px; }
+        .empty-note { font-size: 0.76rem; color: var(--text-muted); padding: 6px 2px; }
+        .cart-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .cart-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.79rem; }
+        .src-pill {
+            font-family: var(--mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--text-dim);
+        }
+        .src-pill.own { background: var(--ok-bg); color: #6ee7b7; }
+        .cart-ctrl { display: flex; align-items: center; gap: 5px; }
+        .step-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 5px;
+            width: 24px;
+            height: 24px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .step-btn:hover { border-color: var(--border-hi); }
+        .step-btn.rm { color: #fca5a5; border-color: var(--err-bd); }
+        .cart-sum { font-family: var(--mono); font-size: 0.79rem; font-weight: 800; color: var(--ok); min-width: 76px; text-align: right; }
 
+        /* 5. VEVŐ / PARTNER — EREDETI EGYOSZLOPOS KÁRTYASTÍLUS */
+        .p-grp {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+            margin: 10px 0 6px;
+        }
+        .p-grp:first-child { margin-top: 0; }
+        .p-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+        .p-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px 11px;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-align: left;
+            transition: border-color 0.14s ease, background 0.14s ease;
+        }
+        .p-card:hover { border-color: var(--border-hi); background: var(--hover); }
+        .p-card.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+        .p-tag {
+            font-family: var(--mono);
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: var(--ok);
+            white-space: nowrap;
+        }
+
+        .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .st-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .st-btn.paid-on { background: var(--ok-bg); border-color: var(--ok); color: #6ee7b7; }
+        .st-btn.pend-on { background: var(--warn-bg); border-color: var(--warn); color: #fcd34d; }
+
+        .t-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            padding: 4px 0;
+            color: var(--text-dim);
+            border-bottom: 1px dashed rgba(52, 71, 108, 0.45);
+        }
+        .t-row span:last-child { font-family: var(--mono); font-weight: 700; color: var(--text); }
+        .t-row.t-profit span:last-child { color: #6ee7b7; }
+        .t-row.t-grand { border-bottom: none; padding-top: 7px; font-size: 0.96rem; font-weight: 900; color: #fff; }
+        .t-row.t-grand span:last-child { color: var(--ok); font-size: 1.04rem; }
+        .t-row.t-gold { border-bottom: none; padding-top: 7px; font-size: 0.96rem; font-weight: 900; color: #fff; }
+        .t-row.t-gold span:last-child { color: #fde047; font-size: 1.04rem; }
+
+        .quote-bar {
+            margin-top: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 7px 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+        .quote-bar.tier-hit { border-color: var(--ok-bd); background: var(--ok-bg); color: #d1fae5; }
+        .btn-copy {
+            background: var(--card);
+            border: 1px solid var(--border-hi);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-copy:hover { border-color: var(--accent); color: #fff; }
+
+        .btn-ghost {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-ghost:hover { border-color: var(--border-hi); color: #fff; }
+        .btn-xs { padding: 3px 7px; font-size: 0.69rem; }
+
+        .action-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+        .btn-submit {
+            background: linear-gradient(90deg, #059669, #10b981);
+            border: 1px solid #34d399;
+            color: #fff;
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-size: 0.88rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .btn-submit.inv-mode { background: linear-gradient(90deg, #ca8a04, #eab308); border-color: #fde047; color: #090d16; }
+        .btn-submit.editing { background: linear-gradient(90deg, #2563eb, #3b82f6); border-color: #93c5fd; }
+        .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
         .btn-queue-save {
-            width: 100%;
-            background: var(--err-bg);
+            background: var(--surface);
             border: 1px solid var(--err-bd);
             color: #fca5a5;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.82rem;
+            border-radius: 9px;
+            padding: 11px 12px;
+            font-size: 0.8rem;
             font-weight: 800;
             cursor: pointer;
         }
+        .btn-queue-save:hover { background: var(--err-bg); }
 
-        .btn-queue-save:hover { background: rgba(239, 68, 68, 0.22); color: #fff; }
+        .feedback { min-height: 20px; margin-top: 7px; font-size: 0.77rem; font-weight: 700; }
 
-        .feedback { margin-top: 8px; min-height: 18px; text-align: center; font-size: 0.81rem; font-weight: 700; }
+        .local-warn-note {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 7px;
+            padding: 7px 9px;
+            font-size: 0.72rem;
+            color: #fecaca;
+            margin-bottom: 8px;
+        }
+        .local-warn-note code {
+            font-family: var(--mono);
+            background: rgba(15, 23, 42, 0.8);
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
 
-        .discord-card { background: #2b2d31; border-left: 4px solid var(--ok); border-radius: 6px; padding: 12px 14px; color: #dbdee1; font-size: 0.84rem; }
-        .dc-title { font-weight: 700; color: #fff; font-size: 0.95rem; margin-bottom: 6px; }
-        .dc-desc { background: rgba(255, 255, 255, 0.05); color: #f3f4f6; font-size: 0.8rem; padding: 6px 8px; border-radius: 5px; margin-bottom: 10px; }
+        .discord-card {
+            background: #1e222b;
+            border-left: 4px solid var(--ok);
+            border-radius: 6px;
+            padding: 11px 12px;
+            color: #dbdee1;
+        }
+        .dc-title { font-size: 0.92rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+        .dc-desc { font-size: 0.78rem; color: #b5bac1; background: rgba(0,0,0,0.22); padding: 6px 8px; border-radius: 5px; margin-bottom: 10px; }
         .dc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .dc-field.full { grid-column: 1 / -1; }
         .dc-k { font-size: 0.71rem; font-weight: 700; color: #fff; margin-bottom: 1px; }
@@ -407,7 +613,6 @@
             padding: 10px;
             font-size: 0.79rem;
         }
-
         .unsent-badge {
             font-family: var(--mono);
             font-size: 0.67rem;
@@ -418,7 +623,6 @@
             padding: 2px 6px;
             border-radius: 4px;
         }
-
         .unsent-val { font-family: var(--mono); font-weight: 800; color: #fca5a5; }
         .btn-q-send {
             flex: 1;
@@ -441,6 +645,88 @@
         .log-amt { font-family: var(--mono); font-weight: 700; }
 
         .hidden { display: none !important; }
+
+
+        /* Kedvezmény címkék: kapszulák, nem zöld szöveg */
+        .p-tag {
+            color: #93c5fd;
+            background: rgba(59,130,246,.14);
+            border: 1px solid rgba(59,130,246,.22);
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: .7rem;
+        }
+        .p-tag.tag-plain { color: #cbd5e1; background: rgba(148,163,184,.14); border-color: rgba(148,163,184,.22); }
+        .p-tag.fix-pink { color: #f472b6; background: rgba(236,72,153,.14); border-color: rgba(236,72,153,.28); }
+        .p-tag.fix-gold { color: #fde047; background: rgba(234,179,8,.14); border-color: rgba(234,179,8,.30); }
+        /* ===== v2 finomítások ===== */
+        ::selection { background: rgba(234,179,8,.35); color: #fff; }
+        * { scrollbar-width: thin; scrollbar-color: var(--border-hi) transparent; }
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        button { transition: transform .12s, background .15s, border-color .15s, box-shadow .15s, filter .15s; }
+        button:active:not(:disabled) { transform: translateY(1px) scale(.992); }
+
+        /* ÁRLISTA: újra sárgás */
+        .btn-pricelist {
+            background: linear-gradient(180deg, rgba(234,179,8,.20), rgba(234,179,8,.09));
+            border: 1px solid var(--gold-bd);
+            color: #fde047;
+            padding: 9px 16px;
+            font-size: .8rem;
+            letter-spacing: .8px;
+            box-shadow: 0 0 0 1px rgba(234,179,8,.08), 0 4px 14px rgba(234,179,8,.12);
+        }
+        .btn-pricelist:hover, .btn-pricelist.active {
+            background: linear-gradient(180deg, rgba(234,179,8,.36), rgba(234,179,8,.18));
+            border-color: #facc15; color: #fff;
+            box-shadow: 0 0 0 1px rgba(250,204,21,.3), 0 6px 20px rgba(234,179,8,.28);
+        }
+
+        /* Tétel hozzáadása: ugyanaz a stílus, mint a Vevő / Partner kártyák */
+        .btn-add {
+            background: var(--accent-bg);
+            border: 1px solid var(--accent);
+            border-radius: 7px;
+            padding: 8px 11px;
+            font-size: .86rem;
+            font-weight: 700;
+            color: #fff;
+            gap: 10px;
+            box-shadow: none;
+        }
+        .btn-add:hover { filter: none; background: var(--hover); border-color: #60a5fa; }
+        .btn-add-price {
+            font-family: var(--mono);
+            font-size: 1rem; font-weight: 800; color: #fff;
+            font-variant-numeric: tabular-nums; white-space: nowrap;
+            background: rgba(59,130,246,.28);
+            border: 1px solid rgba(96,165,250,.55);
+            border-radius: 5px;
+            padding: 3px 9px;
+        }
+        .btn-add-price.gold { color: #fef08a; background: rgba(234,179,8,.22); border-color: var(--gold-bd); }
+        .btn-add:has(.btn-add-price.gold) { background: var(--gold-bg); border-color: var(--gold-bd); }
+        .btn-add:has(.btn-add-price.gold):hover { background: rgba(234,179,8,.22); border-color: var(--gold); }
+        .btn-add-price.bump { animation: bump .35s ease-out; }
+        @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+        /* számok mindenhol egyenletes szélességgel */
+        .rec-chip, .qty-btn, .btn-add-price, input[type=number] { font-variant-numeric: tabular-nums; }
+        .rec-chip:hover, .qty-btn:hover { background: var(--hover); }
+        .panel { transition: border-color .2s; }
+        .panel:hover { border-color: var(--border-hi); }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+        @media (max-width: 520px) { .btn-add-price { font-size: 1rem; padding: 4px 9px; } .btn-pricelist { padding: 8px 12px; } }
+    
+        /* ===== v3: UX / elérhetőség ===== */
+        .toast-wrap{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;width:min(92vw,440px);pointer-events:none}
+        .toast{pointer-events:auto;background:#0f172a;border:1px solid var(--border-hi);border-left:4px solid var(--c,var(--text-dim));border-radius:9px;padding:10px 12px;font-size:.82rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:toastIn .2s ease-out}
+        @keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
+        .action-row{position:sticky;bottom:0;z-index:20;margin:0 -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,19,31,.8),var(--panel) 30%);backdrop-filter:blur(8px);border-top:1px solid var(--border);border-radius:0 0 12px 12px}
+        .sum-line{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;color:var(--text-dim);font-weight:700}
+        .sum-line strong{font-family:var(--mono);font-size:1.02rem;color:#fff;font-variant-numeric:tabular-nums}
+        .rar-btn .rp{display:block;font:600 .62rem var(--mono);opacity:.8;margin-top:1px;color:var(--text-dim)}
+        @media (pointer:coarse){.step-btn{width:38px;height:38px}.qty-btn,.rec-chip,.seg-btn,.st-btn,.rar-btn,.p-card{min-height:40px}.btn-ghost,.btn-del,.btn-q-send,.btn-imp{min-height:38px}}
     </style>
 </head>
 <body>
@@ -496,9 +782,9 @@
     </section>
 
     <main class="panel">
-        <nav class="nav-tabs">
-            <button type="button" class="nav-tab active" data-tab="sale" onclick="setTab('sale')" title="Alt+1">Eladás</button>
-            <button type="button" class="nav-tab" data-tab="inventory" onclick="setTab('inventory')" title="Alt+2">Leltár</button>
+        <nav class="nav-tabs" role="tablist" aria-label="Mód">
+            <button type="button" class="nav-tab active" role="tab" data-tab="sale" onclick="setTab('sale')" title="Alt+1">Eladás</button>
+            <button type="button" class="nav-tab" role="tab" data-tab="inventory" onclick="setTab('inventory')" title="Alt+2">Leltár</button>
         </nav>
 
         <div id="tab-sale">
@@ -590,9 +876,9 @@
                 <div id="partnerPanel">
                     <div class="p-grp" id="grpOtherLabel">Sima vevő (100k+: -5% · 200k+: -10%)</div>
                     <div class="p-grid">
-                        <button type="button" class="p-card span-2 active" data-role="other" data-name="Sima vevő" onclick="selectPartner('other', 'Sima vevő')">
+                        <button type="button" class="p-card active" data-role="other" data-name="Sima vevő" onclick="selectPartner('other', 'Sima vevő')">
                             <span>Sima vevő</span>
-                            <span class="p-tag" id="tagOther">100k: -5% · 200k: -10%</span>
+                            <span class="p-tag tag-plain" id="tagOther">100k: -5% · 200k: -10%</span>
                         </button>
                     </div>
 
@@ -620,11 +906,11 @@
                     <div class="p-grid">
                         <button type="button" class="p-card" data-role="rustata" data-name="Rustata" onclick="selectPartner('rustata', 'Rustata')">
                             <span>Rustata</span>
-                            <span class="p-tag">FIX -30%</span>
+                            <span class="p-tag fix-pink">FIX -30%</span>
                         </button>
                         <button type="button" class="p-card" data-role="drock" data-name="D-Rock" onclick="selectPartner('drock', 'D-Rock')">
                             <span>D-Rock</span>
-                            <span class="p-tag">FIX -50%</span>
+                            <span class="p-tag fix-gold">FIX -50%</span>
                         </button>
                     </div>
                 </div>
@@ -742,7 +1028,7 @@
             </div>
         </div>
 
-        <div class="action-row">
+        <div class="action-row"><div class="sum-line"><span id="stickyLabel">Kosár: üres</span><strong id="stickyTotal">0 $</strong></div>
             <button type="button" class="btn-submit" id="btnSend" onclick="send()" title="Gyorsbillentyű: Ctrl+Enter">Küldés Discordra</button>
             <button type="button" class="btn-queue-save" id="btnSaveUnsent" onclick="saveToUnsentQueue(false)">Mentés várólistára</button>
         </div>
@@ -755,14 +1041,15 @@
                 <span class="sec-title" style="color:#fca5a5;">Beküldésre vár (még nincs Discordon)</span>
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                     <span class="sec-sub" id="unsentCount">0 db</span>
-                    <button type="button" class="btn-ghost btn-xs" onclick="exportUnsentJson()" title="Várólista mentése JSON fájlba">Export</button>
-                    <button type="button" class="btn-ghost btn-xs" onclick="document.getElementById('unsentImportInput').click()" title="Várólista betöltése JSON fájlból">Import</button>
-                    <input type="file" id="unsentImportInput" accept="application/json,.json" class="hidden" onchange="importUnsentJson(event)">
+                    <button type="button" class="btn-ghost btn-xs" onclick="exportUnsentJson()" title="Várólista mentése a Letöltések mappába">Export</button>
+                    <button type="button" class="btn-ghost btn-xs" onclick="smartImportFromDownloads()" title="Letöltések mappából JSON behúzása (már importáltakat kihagyja)">Import</button>
+                    <button type="button" class="btn-ghost btn-xs" id="btnDirImportDelete" onclick="importAndDeleteFromDownloadsDir()" title="Letöltések mappa kiválasztása: automatikus behúzás + JSON törlés">Mappa + Törlés</button>
+                    <input type="file" id="unsentImportInput" accept="application/json,.json" multiple class="hidden" onchange="importUnsentJson(event)">
                     <button type="button" class="btn-ghost btn-xs hidden" id="btnFlushUnsent" onclick="flushUnsentQueue()">Összes küldése</button>
                 </div>
             </div>
             <div class="local-warn-note">
-                ⚠️ Csak <strong>ebben a böngészőben</strong> (<code>localStorage</code>) tárolódik! Más böngészőben, inkognitóban, más eszközön vagy adatok törlése után nem lesz itt — küldd ki minél előbb Discordra, vagy használd az Export gombot.
+                ⚠️ Csak <strong>ebben a böngészőben</strong> (<code>localStorage</code>) tárolódik! Más böngészőben vagy eszközön használd az <strong>Export</strong> / <strong>Import</strong> gombokat — az Import alapból a <strong>Letöltések</strong> mappában nyílik, naplózza a már behúzott tételeket (nem duplikál), a <strong>Mappa + Törlés</strong> pedig törli is a felhasznált JSON fájlokat.
             </div>
             <div class="stack-list" id="unsentList"></div>
         </div>
@@ -797,9 +1084,15 @@
     </aside>
 </div>
 
+
+
 <script>
-    const BOT_API_URL = 'https://provincial-river-worlds-however.trycloudflare.com';
+    const BOT_API_URL = 'https://rice-surname-responding-thursday.trycloudflare.com';
     const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
+    const fetchT = (url, opts = {}, ms = 12000) => {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+        return fetch(url, { ...opts, signal: c.signal }).finally(() => clearTimeout(t));
+    };
     const FALLBACK_WEBHOOK_URL = '';
 
     let TIER_1 = 100000;
@@ -814,7 +1107,8 @@
         pending: 'zero_pending_orders_v1',
         recent: 'zero_recent_sent_v1',
         inventory: 'zero_inventory_v1',
-        unsent: 'zero_unsent_queue_v1'
+        unsent: 'zero_unsent_queue_v1',
+        importedLog: 'zero_imported_unsent_ids_v1'
     };
 
     function storageGet(key, fallback = null) {
@@ -1065,6 +1359,7 @@
             clearTimeout(timer);
             const wasOffline = !state.botOnline;
             state.botOnline = Boolean(res && res.ok);
+            if (res && res.status === 401) setFeedback('API kulcs hibás — ellenőrizd a BOT_API_KEY értékét a fájlban.', 'var(--err)');
             setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT OFFLINE');
             if (state.botOnline && wasOffline) {
                 syncServerConfig();
@@ -1177,7 +1472,7 @@
         const el = document.getElementById('recorderChips');
         const active = state.recorder.trim().toUpperCase();
         el.innerHTML = state.recorderProfiles.map(p => `
-            <button type="button" class="rec-chip ${p === active ? 'active' : ''}" onclick="applyRecorderProfile('${escapeHtml(p)}')">${escapeHtml(p)}</button>
+            <button type="button" class="rec-chip ${p === active ? 'active' : ''}" data-p="${escapeHtml(p)}">${escapeHtml(p)}</button>
         `).join('');
     }
 
@@ -1448,10 +1743,10 @@
                         <span class="src-pill ${mode === 'own' ? 'own' : ''}">${getCostTag(mode)}</span>
                     </div>
                     <div class="cart-ctrl">
-                        <button type="button" class="step-btn" onclick="stepItemQty(${i}, -1)">−</button>
-                        <button type="button" class="step-btn" onclick="stepItemQty(${i}, 1)">+</button>
+                        <button type="button" class="step-btn" aria-label="Kevesebb" onclick="stepItemQty(${i}, -1)">−</button>
+                        <button type="button" class="step-btn" aria-label="Több" onclick="stepItemQty(${i}, 1)">+</button>
                         <span class="cart-sum">${money(x.qty * unitSell)}</span>
-                        <button type="button" class="step-btn rm" onclick="removeItem(${i})">✕</button>
+                        <button type="button" class="step-btn rm" aria-label="Tétel törlése" onclick="removeItem(${i})">✕</button>
                     </div>
                 </div>
             `;
@@ -1629,10 +1924,10 @@
                         ${rarityTagHtml(x.rar)}
                     </div>
                     <div class="cart-ctrl">
-                        <button type="button" class="step-btn" onclick="stepInvItemQty(${i}, -1)">−</button>
-                        <button type="button" class="step-btn" onclick="stepInvItemQty(${i}, 1)">+</button>
+                        <button type="button" class="step-btn" aria-label="Kevesebb" onclick="stepInvItemQty(${i}, -1)">−</button>
+                        <button type="button" class="step-btn" aria-label="Több" onclick="stepInvItemQty(${i}, 1)">+</button>
                         <span class="cart-sum" style="color:#fde047;">${money(x.qty * unitSell)}</span>
-                        <button type="button" class="step-btn rm" onclick="removeInvItem(${i})">✕</button>
+                        <button type="button" class="step-btn rm" aria-label="Tétel törlése" onclick="removeInvItem(${i})">✕</button>
                     </div>
                 </div>
             `;
@@ -1820,7 +2115,8 @@
             entry,
             discord_user_id: state.discordUserId,
             discord_user_sig: state.discordUserSig,
-            edit_sig: state.editEntrySig
+            edit_sig: state.editEntrySig,
+            client_id: snap.id || state.sendClientId || ''
         };
     }
 
@@ -1867,7 +2163,7 @@
         }).join('');
     }
 
-    /* ================= PIROS VÁRÓLISTA (BÖNGÉSZŐ-HELYI + EXPORT/IMPORT) ================= */
+    /* ================= PIROS VÁRÓLISTA + OKOS LETÖLTÉSEK IMPORT & NAPLÓ ================= */
     function getUnsentQueue() {
         try {
             const q = JSON.parse(storageGet(STORAGE_KEYS.unsent, '[]'));
@@ -1878,6 +2174,66 @@
     function saveUnsentQueue(q) {
         storageSet(STORAGE_KEYS.unsent, JSON.stringify(q));
         renderUnsentQueue();
+    }
+
+    function getImportedIdsSet() {
+        try {
+            const arr = JSON.parse(storageGet(STORAGE_KEYS.importedLog, '[]'));
+            return new Set(Array.isArray(arr) ? arr : []);
+        } catch {
+            return new Set();
+        }
+    }
+
+    function markIdsAsImported(ids) {
+        if (!ids || !ids.length) return;
+        const set = getImportedIdsSet();
+        ids.forEach(id => { if (id) set.add(String(id)); });
+        const trimmed = Array.from(set).slice(-600);
+        storageSet(STORAGE_KEYS.importedLog, JSON.stringify(trimmed));
+    }
+
+    function buildStableItemFingerprint(item) {
+        if (item && item.id) return String(item.id);
+        const cartSig = (Array.isArray(item?.cart) ? item.cart : [])
+            .map(c => `${c.cat}:${c.cal}:${c.rar}:${c.qty}`)
+            .join('|');
+        return `fp_${item?.recorder || ''}_${item?.tab || ''}_${item?.partnerName || ''}_${item?.total || 0}_${cartSig}`;
+    }
+
+    function mergeParsedJsonIntoUnsent(rawText, currentQueue, importedLogSet) {
+        let parsed;
+        try {
+            parsed = JSON.parse(String(rawText || '{}'));
+        } catch {
+            return { added: 0, skipped: 0, newIds: [], invalid: true };
+        }
+        const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+        if (!incoming.length) {
+            return { added: 0, skipped: 0, newIds: [], invalid: false };
+        }
+
+        const existingIds = new Set(currentQueue.map(x => buildStableItemFingerprint(x)));
+        let added = 0;
+        let skipped = 0;
+        const newIds = [];
+
+        incoming.forEach(item => {
+            if (!item || typeof item !== 'object' || !Array.isArray(item.cart) || !item.cart.length) return;
+            const fp = buildStableItemFingerprint(item);
+            if (existingIds.has(fp) || importedLogSet.has(fp)) {
+                skipped++;
+                return;
+            }
+            const cleanId = String(item.id || fp).replace(/[^\w-]/g, '_').slice(0, 80);
+            existingIds.add(fp);
+            importedLogSet.add(fp);
+            newIds.push(fp);
+            currentQueue.unshift({ ...item, id: cleanId });
+            added++;
+        });
+
+        return { added, skipped, newIds, invalid: false };
     }
 
     function exportUnsentJson() {
@@ -1895,42 +2251,154 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        setFeedback(`${q.length} várólistás tétel exportálva JSON fájlba.`, 'var(--ok)');
+        setFeedback(`${q.length} várólistás tétel exportálva a Letöltések mappába.`, 'var(--ok)');
     }
 
-    function importUnsentJson(ev) {
-        const file = ev.target?.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
+    async function smartImportFromDownloads() {
+        if (typeof window.showOpenFilePicker === 'function') {
             try {
-                const parsed = JSON.parse(String(reader.result || '{}'));
-                const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
-                if (!incoming.length) {
-                    setFeedback('A kiválasztott JSON fájl nem tartalmaz várólistás tételeket.', 'var(--warn)');
-                    return;
-                }
-                const current = getUnsentQueue();
-                const existingIds = new Set(current.map(x => x.id));
-                let added = 0;
-                incoming.forEach(item => {
-                    if (!item || typeof item !== 'object' || !Array.isArray(item.cart)) return;
-                    const id = item.id && !existingIds.has(item.id)
-                        ? item.id
-                        : ('u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
-                    existingIds.add(id);
-                    current.unshift({ ...item, id });
-                    added++;
+                const handles = await window.showOpenFilePicker({
+                    id: 'zero-kassza-downloads',
+                    startIn: 'downloads',
+                    multiple: true,
+                    types: [
+                        {
+                            description: 'ZERO Kassza JSON várólista',
+                            accept: { 'application/json': ['.json'] }
+                        }
+                    ]
                 });
-                saveUnsentQueue(current);
-                setFeedback(`${added} tétel beimportálva a várólistára.`, 'var(--ok)');
-            } catch {
-                setFeedback('Hibás JSON fájlformátum.', 'var(--err)');
-            } finally {
-                ev.target.value = '';
+                if (!handles || !handles.length) return;
+
+                const current = getUnsentQueue();
+                const importedSet = getImportedIdsSet();
+                let totalAdded = 0;
+                let totalSkipped = 0;
+                const allNewIds = [];
+
+                for (const h of handles) {
+                    const file = await h.getFile();
+                    const text = await file.text();
+                    const res = mergeParsedJsonIntoUnsent(text, current, importedSet);
+                    totalAdded += res.added;
+                    totalSkipped += res.skipped;
+                    allNewIds.push(...res.newIds);
+                }
+
+                if (totalAdded > 0) {
+                    saveUnsentQueue(current);
+                    markIdsAsImported(allNewIds);
+                }
+                if (totalAdded > 0 && totalSkipped > 0) {
+                    setFeedback(`${totalAdded} új tétel behúzva (${totalSkipped} már korábban importált kihagyva).`, 'var(--ok)');
+                } else if (totalAdded > 0) {
+                    setFeedback(`${totalAdded} új tétel behúzva a Letöltésekből.`, 'var(--ok)');
+                } else if (totalSkipped > 0) {
+                    setFeedback(`Nincs új tétel — mind a(z) ${totalSkipped} tétel már korábban be lett húzva.`, 'var(--warn)');
+                } else {
+                    setFeedback('A kiválasztott fájl(ok) nem tartalmaztak érvényes tételt.', 'var(--warn)');
+                }
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
             }
-        };
-        reader.readAsText(file);
+        }
+        document.getElementById('unsentImportInput').click();
+    }
+
+    async function importAndDeleteFromDownloadsDir() {
+        if (typeof window.showDirectoryPicker !== 'function') {
+            setFeedback('Ez a böngésző nem támogatja az automatikus mappatörlést — használd az Import gombot.', 'var(--warn)');
+            smartImportFromDownloads();
+            return;
+        }
+        try {
+            const dirHandle = await window.showDirectoryPicker({
+                id: 'zero-kassza-downloads-dir',
+                startIn: 'downloads',
+                mode: 'readwrite'
+            });
+
+            const current = getUnsentQueue();
+            const importedSet = getImportedIdsSet();
+            let totalAdded = 0;
+            let totalSkipped = 0;
+            let deletedFiles = 0;
+            const allNewIds = [];
+            const filesToRemove = [];
+
+            for await (const [name, handle] of dirHandle.entries()) {
+                if (handle.kind !== 'file') continue;
+                if (!/^zero-kassza-varolista-.*\.json$/i.test(name)) continue;
+                const file = await handle.getFile();
+                const text = await file.text();
+                const res = mergeParsedJsonIntoUnsent(text, current, importedSet);
+                if (!res.invalid) {
+                    totalAdded += res.added;
+                    totalSkipped += res.skipped;
+                    allNewIds.push(...res.newIds);
+                    filesToRemove.push(name);
+                }
+            }
+
+            if (totalAdded > 0) {
+                saveUnsentQueue(current);
+                markIdsAsImported(allNewIds);
+            }
+
+            for (const fname of filesToRemove) {
+                try {
+                    await dirHandle.removeEntry(fname);
+                    deletedFiles++;
+                } catch {}
+            }
+
+            if (!filesToRemove.length) {
+                setFeedback('Nem található zero-kassza-varolista-*.json fájl a kiválasztott mappában.', 'var(--warn)');
+            } else {
+                setFeedback(
+                    `Kész: ${totalAdded} új tétel behúzva, ${totalSkipped} duplikátum kihagyva, ${deletedFiles} JSON fájl törölve.`,
+                    'var(--ok)'
+                );
+            }
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            setFeedback('Nem sikerült a mappa olvasása/törlése.', 'var(--err)');
+        }
+    }
+
+    async function importUnsentJson(ev) {
+        const files = Array.from(ev.target?.files || []);
+        if (!files.length) return;
+        const current = getUnsentQueue();
+        const importedSet = getImportedIdsSet();
+        let totalAdded = 0;
+        let totalSkipped = 0;
+        const allNewIds = [];
+
+        for (const file of files) {
+            const text = await file.text();
+            const res = mergeParsedJsonIntoUnsent(text, current, importedSet);
+            totalAdded += res.added;
+            totalSkipped += res.skipped;
+            allNewIds.push(...res.newIds);
+        }
+
+        if (totalAdded > 0) {
+            saveUnsentQueue(current);
+            markIdsAsImported(allNewIds);
+            setFeedback(
+                totalSkipped > 0
+                    ? `${totalAdded} új tétel behúzva (${totalSkipped} már korábban importált kihagyva).`
+                    : `${totalAdded} tétel beimportálva a várólistára.`,
+                'var(--ok)'
+            );
+        } else if (totalSkipped > 0) {
+            setFeedback(`Nincs új tétel — ${totalSkipped} tétel már korábban importálva lett.`, 'var(--warn)');
+        } else {
+            setFeedback('A kiválasztott JSON fájl nem tartalmaz várólistás tételeket.', 'var(--warn)');
+        }
+        ev.target.value = '';
     }
 
     function saveToUnsentQueue(autoFromOffline = false) {
@@ -1961,7 +2429,7 @@
         const total = isInv ? getInventoryTotals().totalValue : getSaleTotals().total;
 
         const snap = {
-            id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            id: state.sendClientId || ('u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
             createdAt: new Date().toLocaleString('hu-HU'),
             recorder: recorder.toUpperCase(),
             tab: state.tab,
@@ -2031,6 +2499,7 @@
     }
 
     function deleteUnsentItem(id) {
+        markIdsAsImported([id]);
         saveUnsentQueue(getUnsentQueue().filter(x => x.id !== id));
     }
 
@@ -2050,7 +2519,7 @@
             if (BOT_API_URL) {
                 const headers = { 'Content-Type': 'application/json' };
                 if (BOT_API_KEY) headers['X-Kassza-Key'] = BOT_API_KEY;
-                const res = await fetch(`${BOT_API_URL.replace(/\/+$/, '')}/api/entries`, {
+                const res = await fetchT(`${BOT_API_URL.replace(/\/+$/, '')}/api/entries`, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(payload)
@@ -2067,6 +2536,7 @@
 
             if (ok) {
                 state.botOnline = true;
+                markIdsAsImported([id]);
                 saveUnsentQueue(getUnsentQueue().filter(x => x.id !== id));
                 pushRecentLog(payload.embed);
                 setFeedback(`Kiküldve Discordra: ${item.partnerName || 'Leltár'}`, 'var(--ok)');
@@ -2294,6 +2764,7 @@
         storageSet(STORAGE_KEYS.recorder, recorder);
         rememberProfile(recorder);
 
+        if (!state.sendClientId) state.sendClientId = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         const payload = buildPayload();
         const currentSaleStatus = state.tab === 'sale' ? state.status : null;
         const isEditing = Boolean(state.editEntryId);
@@ -2313,7 +2784,7 @@
                 const headers = { 'Content-Type': 'application/json' };
                 if (BOT_API_KEY) headers['X-Kassza-Key'] = BOT_API_KEY;
 
-                const res = await fetch(url, { method, headers, body: JSON.stringify(payload) });
+                const res = await fetchT(url, { method, headers, body: JSON.stringify(payload) });
                 ok = res.ok;
                 if (!res.ok) {
                     const errBody = await res.json().catch(() => ({}));
@@ -2334,6 +2805,7 @@
             if (ok) {
                 state.botOnline = true;
                 state.lastSentAt = Date.now();
+                if (!isEditing) state.sendClientId = '';
                 setFeedback(
                     isEditing
                         ? 'Discord üzenet helyben frissítve!'
@@ -2381,6 +2853,11 @@
         loadProfiles();
         loadInventoryState();
 
+        if (typeof window.showDirectoryPicker !== 'function') {
+            const btnDir = document.getElementById('btnDirImportDelete');
+            if (btnDir) btnDir.classList.add('hidden');
+        }
+
         const rec = document.getElementById('recorder');
         state.recorder = storageGet(STORAGE_KEYS.recorder, '') || '';
         rec.value = state.recorder;
@@ -2427,5 +2904,125 @@
     });
 </script>
 
+
+<script>
+/* ár-pillanat animáció a hozzáadás gombokon */
+(function(){
+  ['addPreviewPrice','invAddPreviewPrice'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    new MutationObserver(function(){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); })
+      .observe(el,{childList:true,characterData:true,subtree:true});
+  });
+})();
+</script>
+
+<script>
+/* ===== v3 kiegészítések ===== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const DRAFT_KEY = 'zero_sale_draft_v1';
+  let draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch {}
+  let ready = false;
+
+  /* toast + hozzáférhető visszajelzés */
+  const wrap = document.createElement('div');
+  wrap.className = 'toast-wrap'; wrap.setAttribute('role', 'status'); wrap.setAttribute('aria-live', 'polite');
+  document.body.appendChild(wrap);
+  function toast(msg, color) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    t.style.setProperty('--c', color || 'var(--text-dim)');
+    wrap.appendChild(t); while (wrap.children.length > 3) wrap.firstChild.remove();
+    setTimeout(() => t.remove(), 4200);
+  }
+  const _sf = window.setFeedback;
+  window.setFeedback = (t, c) => { _sf(t, c); if (t) toast(t, c); };
+
+  /* ragadós összegző sáv + piszkozat mentése (újratöltés nem viszi el a kosarat) */
+  function paintSticky() {
+    const inv = state.tab === 'inventory', list = inv ? state.invItems : state.cart;
+    $('stickyLabel').textContent = `${inv ? 'Leltár' : 'Kosár'}: ${list.length ? list.length + ' tétel' : 'üres'}`;
+    $('stickyTotal').textContent = money(inv ? getInventoryTotals().totalValue : getSaleTotals().total);
+  }
+  function saveDraft() {
+    if (!ready || state.editEntryId) return;
+    storageSet(DRAFT_KEY, JSON.stringify({ cart: state.cart, mat: state.materialMode, role: state.partnerRole, name: state.partnerName, status: state.status, note: state.saleNote }));
+  }
+  const _r = window.render;
+  window.render = () => { _r(); paintSticky(); saveDraft(); };
+
+  /* ritkaság-gombokon az aktuális egységár */
+  function paintRarityPrices() {
+    [['rarityGrid', state.category], ['invRarityGrid', state.invCategory]].forEach(([g, c]) => {
+      const grid = $(g); if (!grid || !PRICES[c]) return;
+      grid.querySelectorAll('.rar-btn').forEach(b => {
+        let s = b.querySelector('.rp'); if (!s) { s = document.createElement('span'); s.className = 'rp'; b.appendChild(s); }
+        s.textContent = PRICES[c][b.dataset.rar].sell.toLocaleString('hu-HU') + ' $';
+      });
+    });
+  }
+  ['updateAddButtonPreview', 'updateInvAddPreview'].forEach(n => { const o = window[n]; window[n] = () => { o(); paintRarityPrices(); }; });
+
+  /* kedvezmény-feliratok a szerverről jövő sávokból */
+  const k = n => Math.round(n / 1000) + 'k';
+  function paintTierLabels() {
+    $('grpOtherLabel').textContent = `Sima vevő (${k(TIER_1)}+: -5% · ${k(TIER_2)}+: -10%)`;
+    $('tagOther').textContent = `${k(TIER_1)}: -5% · ${k(TIER_2)}: -10%`;
+    $('grpTierLabel').textContent = `Partnerek (<${k(TIER_1)}: -10% · +5%/${k(TIER_1)} · max -${PARTNER_MAX_DISCOUNT}% ${k(PARTNER_CAP_AMOUNT)}+-tól)`;
+    document.querySelectorAll('.p-card[data-role="tier"] .p-tag').forEach(t => t.textContent = `-10% · max -${PARTNER_MAX_DISCOUNT}% (${k(PARTNER_CAP_AMOUNT)})`);
+  }
+  const _sc = window.syncServerConfig;
+  window.syncServerConfig = async () => { await _sc(); paintTierLabels(); paintRarityPrices(); };
+
+  /* fülek ARIA, legördülők billentyűzettel */
+  const _st = window.setTab;
+  window.setTab = n => { _st(n); document.querySelectorAll('.nav-tab').forEach(b => b.setAttribute('aria-selected', String(b.classList.contains('active')))); };
+  const _td = window.toggleDropdown;
+  window.toggleDropdown = id => { _td(id); document.querySelectorAll('.dd').forEach(d => d.querySelector('.dd-trigger').setAttribute('aria-expanded', String(d.classList.contains('open')))); };
+  document.querySelectorAll('.dd-trigger').forEach(t => {
+    t.setAttribute('aria-haspopup', 'listbox');
+    t.addEventListener('keydown', e => { if (e.key === 'ArrowDown' && !t.closest('.dd').classList.contains('open')) { e.preventDefault(); t.click(); } });
+  });
+  document.addEventListener('keydown', e => {
+    const dd = document.querySelector('.dd.open');
+    if (!dd || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const o = [...dd.querySelectorAll('.dd-opt')], i = o.indexOf(document.activeElement);
+    o[(i + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length]?.focus();
+  });
+  $('recorderChips').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) applyRecorderProfile(b.dataset.p); });
+
+  /* a be nem küldött tétel véletlen törlése ellen: kétlépéses ✕ */
+  const _du = window.deleteUnsentItem; let armed = null;
+  window.deleteUnsentItem = id => {
+    if (armed !== id) { armed = id; toast('Még nincs Discordon! Kattints újra a ✕-re a végleges törléshez.', 'var(--warn)'); setTimeout(() => { if (armed === id) armed = null; }, 4000); return; }
+    armed = null; _du(id);
+  };
+
+  /* vágólap-tartalék (nem biztonságos környezetben) */
+  if (!navigator.clipboard) Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => new Promise((res, rej) => {
+    const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a); a.select();
+    try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); } a.remove();
+  }) } });
+
+  window.addEventListener('online', () => checkBotHealth(true));
+  window.addEventListener('offline', () => { state.botOnline = false; setLiveIndicator('offline', 'OFFLINE'); });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (draft && Array.isArray(draft.cart) && !state.editEntryId) {
+      state.cart = draft.cart.filter(x => x && PRICES[x.cat] && RARITIES.includes(x.rar) && x.qty > 0);
+      setMaterialMode(draft.mat === 'own' ? 'own' : 'bought');
+      selectPartner(draft.role, draft.name);
+      selectStatus(draft.status === 'pending' ? 'pending' : 'paid');
+      state.saleNote = draft.note || ''; $('saleNote').value = state.saleNote;
+      renderCart();
+      if (state.cart.length) toast('Előző, be nem fejezett kosár visszaállítva.', 'var(--accent)');
+    }
+    ready = true;
+    document.querySelectorAll('.nav-tab').forEach(b => b.setAttribute('aria-selected', String(b.classList.contains('active'))));
+    paintRarityPrices(); paintTierLabels(); render();
+  });
+})();
+</script>
 </body>
 </html>
