@@ -6,525 +6,293 @@
     <title>ZERO // Kassza</title>
     <style>
         :root {
-            --bg: #090b0f;
-            --bg-elev: #0e131b;
-            --card: #121722;
-            --surface: #182030;
-            --surface-hover: #1f293d;
-            --border: #252f44;
-            --border-hi: #364563;
+            --bg: #080b10;
+            --panel: #0d131d;
+            --card: #121a27;
+            --surface: #172132;
+            --hover: #1d293e;
+            --border: rgba(148, 163, 184, 0.16);
+            --border-hi: rgba(148, 163, 184, 0.30);
             --text: #f3f6fa;
-            --text-dim: #9fb0c7;
-            --text-muted: #677891;
-
+            --text-dim: #9aa7b8;
+            --text-muted: #6e7b8d;
             --accent: #3b82f6;
             --accent-bg: rgba(59, 130, 246, 0.14);
-            --accent-bd: rgba(59, 130, 246, 0.45);
-
+            --accent-bd: rgba(59, 130, 246, 0.42);
             --ok: #10b981;
             --ok-bg: rgba(16, 185, 129, 0.14);
-            --ok-bd: rgba(16, 185, 129, 0.45);
-
+            --ok-bd: rgba(16, 185, 129, 0.38);
             --warn: #f59e0b;
-            --warn-bg: rgba(245, 158, 11, 0.15);
-            --warn-bd: rgba(245, 158, 11, 0.48);
-
+            --warn-bg: rgba(245, 158, 11, 0.14);
+            --warn-bd: rgba(245, 158, 11, 0.42);
+            --gold: #eab308;
+            --gold-bg: rgba(234, 179, 8, 0.14);
+            --gold-bd: rgba(234, 179, 8, 0.45);
             --err: #ef4444;
             --err-bg: rgba(239, 68, 68, 0.14);
-            --err-bd: rgba(239, 68, 68, 0.45);
-
-            --gold: #eab308;
-            --gold-bg: rgba(234, 179, 8, 0.15);
-            --gold-bd: rgba(234, 179, 8, 0.48);
-
-            --r-Common: #9ca3af;
-            --r-Uncommon: #22c55e;
-            --r-Rare: #3b82f6;
-            --r-Epic: #a855f7;
-            --r-Legendary: #eab308;
-            --r-Mythic: #ef4444;
-
-            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --err-bd: rgba(239, 68, 68, 0.42);
+            --r-Common: #cbd5e1;
+            --r-Uncommon: #34d399;
+            --r-Rare: #60a5fa;
+            --r-Epic: #c084fc;
+            --r-Legendary: #fb923c;
+            --r-Mythic: #f87171;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.4; padding: 14px; }
 
-        body {
-            background:
-                linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-                radial-gradient(1000px 460px at 10% -12%, rgba(59, 130, 246, 0.12), transparent 60%),
-                radial-gradient(800px 420px at 92% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
-                var(--bg);
-            background-size: 32px 32px, 32px 32px, auto, auto, auto;
-            color: var(--text);
-            font-family: var(--sans);
-            padding: 18px;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            line-height: 1.38;
-            -webkit-font-smoothing: antialiased;
-        }
+        .shell { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: minmax(430px, 1.08fr) minmax(350px, 0.92fr); gap: 14px; align-items: start; }
+        .topbar { grid-column: 1 / -1; }
+        .drawer { grid-column: 1 / -1; }
+        @media (max-width: 1024px) { .shell { grid-template-columns: 1fr; } }
 
-        .shell {
-            width: 100%;
-            max-width: 1280px;
-            display: grid;
-            grid-template-columns: 1.24fr 0.76fr;
-            gap: 18px;
-            align-items: start;
-        }
-
-        @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
-
-        .panel {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
-            position: relative;
-        }
-
-        .topbar {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            padding: 13px 20px;
-        }
-
+        .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
         .brand { display: flex; align-items: center; gap: 12px; }
-        .zero-logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.26)); }
-        .brand-stack { display: flex; flex-direction: column; gap: 3px; }
-        .brand-text { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .brand h1 { font-size: 1.22rem; font-weight: 900; letter-spacing: 1.1px; }
+        .zero-logo { width: 42px; height: 42px; flex-shrink: 0; }
+        .brand-stack { display: flex; flex-direction: column; gap: 2px; }
+        .brand-text { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.4px; }
+        .brand-sub { font-size: 0.68rem; font-family: var(--mono); color: var(--accent); background: var(--accent-bg); border: 1px solid var(--accent-bd); padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+        .brand-motto { font-size: 0.72rem; color: var(--text-dim); font-style: italic; letter-spacing: 0.15px; }
 
-        .brand-sub {
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #93c5fd;
-            background: var(--accent-bg);
-            border: 1px solid var(--accent-bd);
-            padding: 3px 9px;
+        .live-pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 0.67rem; font-weight: 700; color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-bd); padding: 2px 7px; border-radius: 99px; cursor: pointer; }
+        .live-pill.busy { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
+        .live-pill.offline { color: var(--err); background: var(--err-bg); border-color: var(--err-bd); }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        .edit-badge { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; color: #111827; background: var(--warn); padding: 2px 8px; border-radius: 4px; }
+
+        .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .rec-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .rec-box input { width: 220px; }
+        .rec-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+        .rec-chip { background: var(--card); border: 1px solid var(--border); color: var(--text-dim); font-family: var(--mono); font-size: 0.67rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; cursor: pointer; }
+        .rec-chip:hover { border-color: var(--border-hi); color: var(--text); }
+        .rec-chip.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+
+        .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px; margin-bottom: 12px; }
+        .nav-tab { background: transparent; border: 1px solid transparent; color: var(--text-dim); padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.25px; cursor: pointer; }
+        .nav-tab:hover { color: var(--text); background: var(--surface); }
+        .nav-tab.active { background: var(--accent-bg); border-color: var(--accent-bd); color: #fff; }
+        .nav-tab[data-tab="inventory"].active { background: var(--gold-bg); border-color: var(--gold-bd); color: #fde047; }
+
+        .btn-pricelist { background: var(--card); border: 1px solid var(--border-hi); color: var(--text); padding: 8px 13px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        .btn-pricelist:hover { background: var(--surface); border-color: var(--accent); }
+        .btn-pricelist.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+
+        .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 4px 9px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer; }
+        .btn-ghost:hover { color: var(--text); border-color: var(--border-hi); background: var(--surface); }
+        .btn-xs { padding: 3px 7px; font-size: 0.69rem; }
+
+        .drawer { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 10px; padding: 14px; }
+        .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .drawer-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-dim); }
+        .drawer-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .drawer-search { width: 220px; padding: 5px 10px !important; font-size: 0.78rem !important; }
+        .drawer-note { font-size: 0.73rem; color: var(--text-muted); }
+        .price-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        .price-table th, .price-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+        .price-table th { background: var(--card); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
+        .price-table td { font-family: var(--mono); font-size: 0.75rem; }
+        .price-table td.pick-cell { cursor: pointer; }
+        .price-table td.pick-cell:hover { background: var(--accent-bg); color: #fff; }
+        .price-cat-cell { display: inline-flex; align-items: center; gap: 7px; font-family: var(--sans); font-weight: 600; }
+
+        .block { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--border-hi); border-radius: 8px; padding: 11px 12px; margin-bottom: 10px; }
+        .block.hl-blue { border-left-color: var(--accent); background: linear-gradient(90deg, rgba(59, 130, 246, 0.06) 0%, var(--card) 45%); }
+        .block.hl-green { border-left-color: var(--ok); background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, var(--card) 45%); }
+        .block.hl-warn { border-left-color: var(--warn); background: linear-gradient(90deg, rgba(245, 158, 11, 0.06) 0%, var(--card) 45%); }
+        .block.hl-gold { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(234, 179, 8, 0.07) 0%, var(--card) 45%); }
+        .block.hl-err { border-left-color: var(--err); background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, var(--card) 45%); }
+
+        .local-warn-note {
+            margin-bottom: 8px;
+            padding: 6px 8px;
             border-radius: 6px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fecaca;
+            font-size: 0.71rem;
+            line-height: 1.35;
         }
-
-        .edit-badge {
-            font-family: var(--mono);
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: #fcd34d;
-            background: var(--warn-bg);
-            border: 1px solid var(--warn-bd);
-            padding: 3px 9px;
-            border-radius: 6px;
-        }
-
-        .live-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+        .local-warn-note code {
             font-family: var(--mono);
             font-size: 0.69rem;
-            font-weight: 800;
-            color: #6ee7b7;
-            background: var(--ok-bg);
-            border: 1px solid var(--ok-bd);
-            padding: 3px 8px;
-            border-radius: 999px;
-            cursor: pointer;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 1px 4px;
+            border-radius: 3px;
+            color: #fca5a5;
         }
-
-        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: readyPulse 2.2s infinite ease-in-out; }
-        .live-pill.busy .live-dot { background: var(--warn); animation: none; }
-        .live-pill.busy { color: #fcd34d; background: var(--warn-bg); border-color: var(--warn-bd); }
-        .live-pill.offline .live-dot { background: var(--err); animation: none; }
-        .live-pill.offline { color: #fca5a5; background: var(--err-bg); border-color: var(--err-bd); }
-
-        @keyframes readyPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.85); }
-        }
-
-        .brand-motto { font-size: 0.78rem; font-style: italic; font-weight: 600; color: var(--text-dim); letter-spacing: 0.2px; }
-        .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-        .btn-pricelist {
-            background: var(--gold-bg);
-            border: 1px solid var(--gold-bd);
-            color: #fde047;
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-        }
-
-        .btn-pricelist:hover, .btn-pricelist.active { background: rgba(234, 179, 8, 0.25); border-color: var(--gold); color: #fff; }
-
-        .btn-ghost {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-dim);
-            padding: 7px 11px;
-            border-radius: 7px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-ghost:hover { color: var(--text); border-color: var(--border-hi); background: var(--surface-hover); }
-
-        .rec-box { width: 230px; }
-        .rec-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
-
-        .rec-chip {
-            background: var(--bg-elev);
-            border: 1px solid var(--border);
-            color: var(--text-dim);
-            padding: 3px 8px;
-            border-radius: 999px;
-            font-family: var(--mono);
-            font-size: 0.68rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .rec-chip:hover, .rec-chip.active { background: var(--accent-bg); border-color: var(--accent-bd); color: #fff; }
-        @media (max-width: 600px) { .rec-box { width: 100%; } }
-
-        /* Átlátszó, háttér nélküli taktikai SVG ikonok */
-        .item-svg {
-            width: 24px;
-            height: 20px;
-            flex-shrink: 0;
-            background: transparent;
-            display: inline-block;
-            vertical-align: middle;
-            filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.14));
-        }
-
-        .item-svg-sm {
-            width: 20px;
-            height: 16px;
-        }
-
-        .drawer {
-            grid-column: 1 / -1;
-            background: var(--bg-elev);
-            border: 1px solid var(--gold-bd);
-            border-left: 4px solid var(--gold);
-            border-radius: 12px;
-            padding: 16px 18px;
-            overflow-x: auto;
-        }
-
-        .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-        .drawer-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #fde047; }
-        .drawer-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .drawer-search { width: 220px !important; padding: 6px 10px !important; font-size: 0.78rem !important; }
-        .drawer-note { font-size: 0.74rem; color: var(--text-dim); }
-
-        .price-table { width: 100%; border-collapse: collapse; font-size: 0.79rem; min-width: 680px; }
-        .price-table th { text-align: left; color: var(--text-dim); font-weight: 800; padding: 7px 10px; border-bottom: 1px solid var(--border-hi); }
-        .price-table td { padding: 7px 10px; border-bottom: 1px solid rgba(37, 47, 68, 0.6); font-family: var(--mono); font-size: 0.76rem; }
-        .price-table td.pick-cell { cursor: pointer; border-radius: 5px; }
-        .price-table td.pick-cell:hover { background: var(--surface-hover); color: #fff; }
-        .price-table td:first-child { font-family: var(--sans); font-weight: 700; color: var(--text); }
-        .price-cat-cell { display: inline-flex; align-items: center; gap: 7px; }
-
-        .nav-tabs {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-            background: var(--bg-elev);
-            border: 1px solid var(--border);
-            padding: 4px;
-            border-radius: 9px;
-            margin-bottom: 18px;
-        }
-
-        .nav-tab {
-            background: transparent;
-            border: 1px solid transparent;
-            color: var(--text-dim);
-            padding: 10px;
-            border-radius: 7px;
-            font-size: 0.88rem;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .nav-tab:hover { color: var(--text); }
-        .nav-tab.active { background: var(--surface); color: var(--text); border-color: var(--border-hi); }
-        .nav-tab[data-tab="sale"].active { box-shadow: inset 0 -2px 0 var(--ok); }
-        .nav-tab[data-tab="inventory"].active { box-shadow: inset 0 -2px 0 var(--gold); }
-
-        .block {
-            background: var(--bg-elev);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--border-hi);
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-        }
-
-        .block.hl-blue { border-left-color: var(--accent); }
-        .block.hl-green { border-left-color: var(--ok); }
-        .block.hl-warn { border-left-color: var(--warn); }
-        .block.hl-gold { border-left-color: var(--gold); }
-        .block.hl-err { border-left-color: var(--err); }
 
         .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .sec-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text); }
-        .sec-sub { font-size: 0.71rem; font-weight: 700; color: var(--text-dim); }
+        .sec-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text); }
+        .sec-sub { font-size: 0.72rem; color: var(--text-muted); }
 
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         @media (max-width: 620px) { .row-2 { grid-template-columns: 1fr; } }
 
         input[type="text"], input[type="number"] {
             width: 100%;
-            background: var(--card);
+            background: var(--surface);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 9px 11px;
-            border-radius: 8px;
-            font-size: 0.87rem;
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.86rem;
+            font-family: var(--sans);
             outline: none;
         }
-
+        input:focus { border-color: var(--accent); }
+        input.invalid { border-color: var(--err) !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22); }
         input[type="number"] { font-family: var(--mono); font-weight: 700; }
-        input:focus { border-color: var(--accent); background: var(--surface); }
-        input.invalid { border-color: var(--err); background: rgba(239, 68, 68, 0.08); }
+
+        .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .seg-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 7px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; }
+        .seg-btn:hover { color: var(--text); border-color: var(--border-hi); }
+        .seg-btn.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
 
         .dd { position: relative; }
         .dd-trigger {
             width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            background: var(--card);
-            border: 1px solid var(--border-hi);
+            background: var(--surface);
+            border: 1px solid var(--border);
             color: var(--text);
-            padding: 9px 11px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 700;
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             cursor: pointer;
             text-align: left;
         }
-
-        .dd-trigger:hover, .dd.open .dd-trigger { border-color: var(--accent); background: var(--surface); }
-        .dd-trigger-main { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .dd-arrow { color: var(--text-dim); font-size: 0.72rem; flex-shrink: 0; }
-        .dd.open .dd-arrow { transform: rotate(180deg); }
+        .dd-trigger:hover { border-color: var(--border-hi); background: var(--hover); }
+        .dd.open .dd-trigger { border-color: var(--accent); }
+        .dd-trigger-main { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+        .dd-trigger-main > span:not(.spec-chip) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dd-arrow { font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
+        .dd.open .dd-arrow { transform: rotate(180deg); color: var(--accent); }
 
         .dd-menu {
+            display: none;
             position: absolute;
-            top: calc(100% + 5px);
+            top: calc(100% + 4px);
             left: 0;
             right: 0;
-            z-index: 50;
-            background: #141b29;
-            border: 1px solid var(--border-hi);
-            border-radius: 9px;
-            padding: 5px;
-            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
-            max-height: 280px;
+            z-index: 60;
+            background: var(--panel);
+            border: 1px solid var(--accent-bd);
+            border-radius: 8px;
+            padding: 4px;
+            max-height: 250px;
             overflow-y: auto;
-            display: none;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
         }
-
         .dd.open .dd-menu { display: block; }
-
         .dd-opt {
             width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
             background: transparent;
-            border: 1px solid transparent;
-            color: var(--text-dim);
-            padding: 8px 10px;
-            border-radius: 7px;
+            border: none;
+            color: var(--text);
+            border-radius: 6px;
+            padding: 7px 9px;
             font-size: 0.82rem;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             cursor: pointer;
             text-align: left;
-            margin-bottom: 2px;
         }
-
+        .dd-opt:hover { background: var(--surface); }
+        .dd-opt.selected { background: var(--accent-bg); color: #fff; font-weight: 700; }
         .dd-opt-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-        .dd-opt:hover { background: var(--surface-hover); color: var(--text); }
-        .dd-opt.selected { background: var(--accent-bg); border-color: var(--accent-bd); color: #fff; font-weight: 700; }
 
-        .spec-chip {
-            font-family: var(--mono);
-            font-size: 0.68rem;
-            font-weight: 800;
-            padding: 2px 6px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-dim);
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
+        .item-svg { width: 22px; height: 18px; flex-shrink: 0; display: block; }
+        .item-svg-sm { width: 18px; height: 14px; }
 
-        .spec-chip.nato556 { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
-        .spec-chip.nato762 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-        .spec-chip.ak762   { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-        .spec-chip.mag44   { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; }
-        .spec-chip.mag     { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; }
-
-        .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 1px solid var(--border); padding: 4px; border-radius: 8px; }
-        .seg-btn { background: transparent; border: 1px solid transparent; color: var(--text-dim); padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .seg-btn:hover { color: var(--text); }
-        .seg-btn.active { background: var(--surface); color: var(--text); border-color: var(--accent-bd); }
+        .spec-chip { font-family: var(--mono); font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; border: 1px solid transparent; white-space: nowrap; flex-shrink: 0; }
+        .spec-chip.mag { color: #cbd5e1; background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.25); }
+        .spec-chip.nato556 { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.35); }
+        .spec-chip.ak762 { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.35); }
+        .spec-chip.nato762 { color: #fcd34d; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.38); }
+        .spec-chip.mag44 { color: #d8b4fe; background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.38); }
 
         .rar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .rar-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            padding: 7px 6px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        .rar-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 7px 6px; border-radius: 7px; font-size: 0.77rem; font-weight: 700; cursor: pointer; text-align: center; }
+        .rar-btn:hover { border-color: var(--border-hi); color: var(--text); }
+        .rar-btn.active { background: var(--surface); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
 
-        .rar-btn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-        .rar-btn.active { background: rgba(255, 255, 255, 0.05); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
-
-        .rar-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .rar-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-        .c-Common    { color: var(--r-Common); }
-        .c-Uncommon  { color: var(--r-Uncommon); }
-        .c-Rare      { color: var(--r-Rare); }
-        .c-Epic      { color: var(--r-Epic); }
+        .c-Common { color: var(--r-Common); }
+        .c-Uncommon { color: var(--r-Uncommon); }
+        .c-Rare { color: var(--r-Rare); }
+        .c-Epic { color: var(--r-Epic); }
         .c-Legendary { color: var(--r-Legendary); }
-        .c-Mythic    { color: var(--r-Mythic); }
+        .c-Mythic { color: var(--r-Mythic); }
 
-        .qty-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
-        .qty-btn {
-            background: var(--card);
-            border: 1px solid var(--border);
-            color: var(--text-dim);
-            border-radius: 6px;
-            padding: 5px 0;
-            font-family: var(--mono);
-            font-size: 0.73rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        .rar-tag { font-family: var(--mono); font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid currentColor; display: inline-block; line-height: 1.3; }
 
-        .qty-btn:hover { color: var(--text); border-color: var(--accent-bd); background: var(--surface); }
+        .qty-bar { display: flex; gap: 5px; margin-top: 6px; }
+        .qty-btn { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 5px 0; font-family: var(--mono); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+        .qty-btn:hover { background: var(--hover); color: var(--text); border-color: var(--accent); }
 
         .btn-add {
             width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
             background: var(--surface);
-            border: 1px solid var(--border-hi);
+            border: 1px solid var(--accent-bd);
             color: var(--text);
-            padding: 10px 14px;
+            padding: 9px 12px;
             border-radius: 8px;
-            font-size: 0.87rem;
+            font-size: 0.83rem;
             font-weight: 700;
             cursor: pointer;
-            margin-bottom: 14px;
-        }
-
-        .btn-add:hover { border-color: var(--accent); background: var(--surface-hover); }
-        .btn-add-price { font-family: var(--mono); font-size: 0.81rem; color: #6ee7b7; background: var(--ok-bg); border: 1px solid var(--ok-bd); padding: 2px 8px; border-radius: 5px; }
-        .btn-add-price.gold { color: #fde047; background: var(--gold-bg); border-color: var(--gold-bd); }
-
-        .cart-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; min-height: 68px; max-height: 260px; overflow-y: auto; }
-        .empty-note { color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 16px 0; }
-        .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 6px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-        .cart-item:last-child { border-bottom: none; }
-        .cart-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-
-        .src-pill { font-size: 0.67rem; font-weight: 800; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--text-dim); }
-        .src-pill.own { background: var(--accent-bg); color: #93c5fd; }
-
-        .cart-ctrl { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-        .step-btn { width: 23px; height: 23px; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .step-btn:hover { color: var(--text); border-color: var(--border-hi); }
-        .step-btn.rm:hover { color: var(--err); border-color: var(--err-bd); }
-        .cart-sum { font-family: var(--mono); font-weight: 700; font-size: 0.81rem; min-width: 82px; text-align: right; }
-
-        .p-grp { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; color: var(--text-muted); margin: 8px 0 5px; }
-        .p-grp:first-child { margin-top: 0; }
-        .p-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-        @media (max-width: 560px) { .p-grid { grid-template-columns: 1fr; } }
-
-        .p-card {
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 6px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            color: var(--text);
-            border-radius: 7px;
-            padding: 7px 10px;
-            font-size: 0.79rem;
-            font-weight: 600;
-            cursor: pointer;
         }
+        .btn-add:hover { background: var(--accent-bg); border-color: var(--accent); }
+        .btn-add-price { font-family: var(--mono); font-size: 0.8rem; color: var(--ok); font-weight: 800; }
+        .btn-add-price.gold { color: #fde047; }
 
+        .cart-box { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; font-size: 0.81rem; }
+        .cart-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+        .cart-ctrl { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .cart-sum { font-family: var(--mono); font-weight: 700; color: var(--ok); min-width: 76px; text-align: right; font-size: 0.8rem; }
+
+        .src-pill { font-family: var(--mono); font-size: 0.65rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; color: var(--text-dim); background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); }
+        .src-pill.own { color: #93c5fd; background: var(--accent-bg); border-color: var(--accent-bd); }
+
+        .step-btn { width: 24px; height: 24px; border-radius: 5px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .step-btn:hover { border-color: var(--accent); background: var(--accent-bg); }
+        .step-btn.rm:hover { border-color: var(--err); background: var(--err-bg); color: #fca5a5; }
+        .empty-note { color: var(--text-muted); font-size: 0.78rem; text-align: center; padding: 10px 6px; }
+
+        .p-grp { font-size: 0.69rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 8px 0 5px; }
+        .p-grp:first-child { margin-top: 0; }
+        .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.79rem; font-weight: 600; text-align: left; }
         .p-card.span-2 { grid-column: 1 / -1; }
-        .p-card:hover { background: var(--surface); border-color: var(--border-hi); }
-        .p-card.active { background: var(--surface); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-        .p-card[data-role="drock"].active { border-color: #fbff00; box-shadow: inset 0 0 0 1px #fbff00; background: rgba(251, 255, 0, 0.08); }
-        .p-card[data-role="rustata"].active { border-color: #d400ca; box-shadow: inset 0 0 0 1px #ff61f7; background: rgba(212, 0, 202, 0.08); }
-
-        .p-tag { font-family: var(--mono); font-size: 0.69rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--text-dim); }
-        .p-card[data-role="tier"] .p-tag { background: var(--accent-bg); color: #93c5fd; }
-        .p-card[data-role="drock"] .p-tag { background: var(--warn-bg); color: #fbff00c5; }
-        .p-card[data-role="rustata"] .p-tag { background: var(--warn-bg); color: #ff61f7; }
+        .p-card:hover { border-color: var(--border-hi); background: var(--hover); }
+        .p-card.active { background: var(--accent-bg); border-color: var(--accent); color: #fff; }
+        .p-tag { font-family: var(--mono); font-size: 0.67rem; font-weight: 700; color: var(--ok); white-space: nowrap; }
 
         .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .st-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-dim); border-radius: 8px; padding: 9px 10px; font-size: 0.81rem; font-weight: 700; cursor: pointer; }
-        .st-btn.paid-on { background: var(--ok-bg); border-color: var(--ok-bd); color: #6ee7b7; }
-        .st-btn.pend-on { background: var(--warn-bg); border-color: var(--warn-bd); color: #fcd34d; }
+        .st-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 9px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; }
+        .st-btn.paid-on { background: var(--ok-bg); border-color: var(--ok); color: #6ee7b7; }
+        .st-btn.pend-on { background: var(--warn-bg); border-color: var(--warn); color: #fcd34d; }
 
-        .t-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--text-dim); margin-bottom: 6px; }
-        .t-row span:first-child { font-weight: 600; }
-        .t-row span:last-child { font-family: var(--mono); font-weight: 700; }
-
-        .t-profit { background: var(--ok-bg); border: 1px solid var(--ok-bd); border-radius: 7px; padding: 8px 10px; margin: 8px 0; color: var(--text); }
-        .t-profit span:first-child { font-weight: 800; }
-        .t-profit span:last-child { color: #6ee7b7; }
-
-        .t-gold { background: var(--gold-bg); border: 1px solid var(--gold-bd); border-radius: 7px; padding: 9px 10px; margin: 8px 0 0; color: var(--text); font-size: 1.02rem; font-weight: 800; }
+        .t-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; padding: 4px 0; color: var(--text-dim); }
+        .t-row span:last-child { font-family: var(--mono); font-weight: 700; color: var(--text); }
+        .t-profit span:last-child { color: var(--ok); }
+        .t-gold { border-top: 1px solid var(--border-hi); padding-top: 9px; margin: 8px 0 0; color: #fde047; font-size: 1.02rem; font-weight: 800; }
         .t-gold span:last-child { color: #fde047; }
 
         .t-grand { border-top: 1px solid var(--border-hi); padding-top: 9px; margin: 8px 0 0; color: var(--text); font-size: 1.05rem; font-weight: 800; }
@@ -612,11 +380,6 @@
         .btn-queue-save:hover { background: rgba(239, 68, 68, 0.22); color: #fff; }
 
         .feedback { margin-top: 8px; min-height: 18px; text-align: center; font-size: 0.81rem; font-weight: 700; }
-
-        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
-        .stat-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
-        .stat-val { font-family: var(--mono); font-size: 0.88rem; font-weight: 800; color: var(--text); }
 
         .discord-card { background: #2b2d31; border-left: 4px solid var(--ok); border-radius: 6px; padding: 12px 14px; color: #dbdee1; font-size: 0.84rem; }
         .dc-title { font-weight: 700; color: #fff; font-size: 0.95rem; margin-bottom: 6px; }
@@ -709,7 +472,7 @@
         </div>
         <div class="top-actions">
             <button type="button" class="btn-ghost hidden" id="btnCancelEdit" onclick="cancelEditMode()">Mégse (új tétel)</button>
-            <button type="button" class="btn-pricelist" id="btnPriceToggle" onclick="togglePrices()">ÁRLISTA</button>
+            <button type="button" class="btn-pricelist" id="btnPriceToggle" onclick="togglePrices()" title="Gyorsbillentyű: Alt+P">ÁRLISTA</button>
             <div class="rec-box">
                 <input type="text" id="recorder" placeholder="Rögzítő neve (kötelező)">
                 <div class="rec-chips" id="recorderChips"></div>
@@ -719,9 +482,10 @@
 
     <section class="drawer hidden" id="priceDrawer">
         <div class="drawer-head">
-            <span class="drawer-title">ÁRLISTA — ELADÁSI ÁR (GYÁRTÁSI KÖLTSÉG)</span>
+            <span class="drawer-title">ÁRLISTA — ELADÁSI ÁR (ÖNKÖLTSÉG)</span>
             <div class="drawer-controls">
                 <input type="text" class="drawer-search" id="priceFilter" placeholder="Szűrés (pl. lőszer, tár, Epic, lega, Mythic)..." oninput="buildPriceTable()">
+                <button type="button" class="btn-ghost btn-xs" id="btnPriceCostMode" onclick="togglePriceCostView()">Önköltség: Vett</button>
                 <span class="drawer-note">Kattints egy árra a gyors kiválasztáshoz · Saját: 1 $/lőszer · 100 $/tár · +30 / +50 töltöttnél</span>
             </div>
         </div>
@@ -733,8 +497,8 @@
 
     <main class="panel">
         <nav class="nav-tabs">
-            <button type="button" class="nav-tab active" data-tab="sale" onclick="setTab('sale')">Eladás</button>
-            <button type="button" class="nav-tab" data-tab="inventory" onclick="setTab('inventory')">Leltár</button>
+            <button type="button" class="nav-tab active" data-tab="sale" onclick="setTab('sale')" title="Alt+1">Eladás</button>
+            <button type="button" class="nav-tab" data-tab="inventory" onclick="setTab('inventory')" title="Alt+2">Leltár</button>
         </nav>
 
         <div id="tab-sale">
@@ -824,15 +588,15 @@
                     <span class="sec-sub">Kedvezménysávok</span>
                 </div>
                 <div id="partnerPanel">
-                    <div class="p-grp">Sima vevő (100k+: -5% · 200k+: -10%)</div>
+                    <div class="p-grp" id="grpOtherLabel">Sima vevő (100k+: -5% · 200k+: -10%)</div>
                     <div class="p-grid">
                         <button type="button" class="p-card span-2 active" data-role="other" data-name="Sima vevő" onclick="selectPartner('other', 'Sima vevő')">
                             <span>Sima vevő</span>
-                            <span class="p-tag">100k: -5% · 200k: -10%</span>
+                            <span class="p-tag" id="tagOther">100k: -5% · 200k: -10%</span>
                         </button>
                     </div>
 
-                    <div class="p-grp">Partnerek (&lt;100k: -10% · +5%/100k · max -30% 400k+-tól)</div>
+                    <div class="p-grp" id="grpTierLabel">Partnerek (&lt;100k: -10% · +5%/100k · max -30% 400k+-tól)</div>
                     <div class="p-grid">
                         <button type="button" class="p-card" data-role="tier" data-name="Mia Keller" onclick="selectPartner('tier', 'Mia Keller')">
                             <span>Mia Keller</span>
@@ -952,9 +716,10 @@
             <div class="block hl-gold">
                 <div class="sec-head">
                     <span class="sec-title">2. Leltár lista (mentve helyben)</span>
-                    <div style="display:flex;gap:6px;">
-                        <button type="button" class="btn-ghost" onclick="copyInventorySummary()">Összesítő másolása</button>
-                        <button type="button" class="btn-ghost" onclick="clearInventory()">Leltár ürítése</button>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn-ghost btn-xs" onclick="moveInventoryToSaleCart()">Átadás Eladás kosárba</button>
+                        <button type="button" class="btn-ghost btn-xs" onclick="copyInventorySummary()">Összesítő másolása</button>
+                        <button type="button" class="btn-ghost btn-xs" onclick="clearInventory()">Leltár ürítése</button>
                     </div>
                 </div>
                 <div class="cart-box" id="invCart"><div class="empty-note">Nincs még tétel felvéve a leltárba.</div></div>
@@ -978,7 +743,7 @@
         </div>
 
         <div class="action-row">
-            <button type="button" class="btn-submit" id="btnSend" onclick="send()">Küldés Discordra</button>
+            <button type="button" class="btn-submit" id="btnSend" onclick="send()" title="Gyorsbillentyű: Ctrl+Enter">Küldés Discordra</button>
             <button type="button" class="btn-queue-save" id="btnSaveUnsent" onclick="saveToUnsentQueue(false)">Mentés várólistára</button>
         </div>
         <div class="feedback" id="msg"></div>
@@ -988,25 +753,18 @@
         <div class="block hl-err">
             <div class="sec-head">
                 <span class="sec-title" style="color:#fca5a5;">Beküldésre vár (még nincs Discordon)</span>
-                <div style="display:flex;align-items:center;gap:6px;">
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                     <span class="sec-sub" id="unsentCount">0 db</span>
-                    <button type="button" class="btn-ghost hidden" id="btnFlushUnsent" onclick="flushUnsentQueue()">Összes küldése</button>
+                    <button type="button" class="btn-ghost btn-xs" onclick="exportUnsentJson()" title="Várólista mentése JSON fájlba">Export</button>
+                    <button type="button" class="btn-ghost btn-xs" onclick="document.getElementById('unsentImportInput').click()" title="Várólista betöltése JSON fájlból">Import</button>
+                    <input type="file" id="unsentImportInput" accept="application/json,.json" class="hidden" onchange="importUnsentJson(event)">
+                    <button type="button" class="btn-ghost btn-xs hidden" id="btnFlushUnsent" onclick="flushUnsentQueue()">Összes küldése</button>
                 </div>
             </div>
+            <div class="local-warn-note">
+                ⚠️ Csak <strong>ebben a böngészőben</strong> (<code>localStorage</code>) tárolódik! Más böngészőben, inkognitóban, más eszközön vagy adatok törlése után nem lesz itt — küldd ki minél előbb Discordra, vagy használd az Export gombot.
+            </div>
             <div class="stack-list" id="unsentList"></div>
-        </div>
-
-        <div class="block hl-green">
-            <div class="sec-head">
-                <span class="sec-title">Munkamenet összesítő</span>
-                <button type="button" class="btn-ghost" onclick="resetSessionStats()">Nullázás</button>
-            </div>
-            <div class="stats-grid">
-                <div class="stat-box"><div class="stat-lbl">Bevétel</div><div class="stat-val" id="stIncome" style="color:var(--ok);">+0 $</div></div>
-                <div class="stat-box"><div class="stat-lbl">Kiadás</div><div class="stat-val" id="stExpense" style="color:var(--err);">-0 $</div></div>
-                <div class="stat-box"><div class="stat-lbl">Nettó</div><div class="stat-val" id="stNet">0 $</div></div>
-                <div class="stat-box"><div class="stat-lbl">Tiszta haszon</div><div class="stat-val" id="stProfit" style="color:#6ee7b7;">+0 $</div></div>
-            </div>
         </div>
 
         <div class="block hl-blue">
@@ -1040,14 +798,14 @@
 </div>
 
 <script>
-    const BOT_API_URL = 'https://rice-surname-responding-thursday.trycloudflare.com';
+    const BOT_API_URL = 'https://provincial-river-worlds-however.trycloudflare.com';
     const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
     const FALLBACK_WEBHOOK_URL = '';
 
-    const TIER_1 = 100000;
-    const TIER_2 = 200000;
-    const PARTNER_CAP_AMOUNT = 400000;
-    const PARTNER_MAX_DISCOUNT = 30;
+    let TIER_1 = 100000;
+    let TIER_2 = 200000;
+    let PARTNER_CAP_AMOUNT = 400000;
+    let PARTNER_MAX_DISCOUNT = 30;
     const SEND_COOLDOWN_MS = 1200;
 
     const STORAGE_KEYS = {
@@ -1055,7 +813,6 @@
         profiles: 'zero_recorder_profiles_v1',
         pending: 'zero_pending_orders_v1',
         recent: 'zero_recent_sent_v1',
-        session: 'zero_session_stats_v1',
         inventory: 'zero_inventory_v1',
         unsent: 'zero_unsent_queue_v1'
     };
@@ -1131,7 +888,6 @@
         ]
     };
 
-    /* Átlátszó (háttér nélküli) egyedi SVG ikonok kategóriához és kaliberhez igazítva */
     function getItemSvg(cat, cal = '', small = false) {
         const cls = small ? 'item-svg item-svg-sm' : 'item-svg';
         const lowerCal = String(cal).toLowerCase();
@@ -1208,6 +964,7 @@
         recorderProfiles: [],
         tab: 'sale',
         materialMode: 'bought',
+        priceCostView: 'bought',
         category: 'ammo',
         caliber: CALIBERS.ammo[0].name,
         rarity: 'Uncommon',
@@ -1224,7 +981,6 @@
         invItems: [],
         invNote: '',
         invUndo: null,
-        session: { income: 0, expense: 0, profit: 0 },
         undo: null,
         isSending: false,
         lastSentAt: 0,
@@ -1254,6 +1010,43 @@
         txt.textContent = label;
     }
 
+    async function syncServerConfig() {
+        if (!BOT_API_URL) return;
+        try {
+            const base = BOT_API_URL.replace(/\/+$/, '');
+            const res = await fetch(`${base}/api/config`, {
+                method: 'GET',
+                headers: BOT_API_KEY ? { 'X-Kassza-Key': BOT_API_KEY } : {}
+            });
+            if (!res.ok) return;
+            const cfg = await res.json();
+            if (cfg.prices && typeof cfg.prices === 'object') {
+                Object.keys(cfg.prices).forEach(cat => {
+                    if (PRICES[cat] && typeof cfg.prices[cat] === 'object') {
+                        Object.keys(cfg.prices[cat]).forEach(rar => {
+                            if (PRICES[cat][rar] && cfg.prices[cat][rar]) {
+                                PRICES[cat][rar].sell = Number(cfg.prices[cat][rar].sell) || PRICES[cat][rar].sell;
+                                PRICES[cat][rar].cost = Number(cfg.prices[cat][rar].cost) || PRICES[cat][rar].cost;
+                            }
+                        });
+                    }
+                });
+            }
+            if (cfg.tiers && typeof cfg.tiers === 'object') {
+                if (Number(cfg.tiers.tier1) > 0) TIER_1 = Number(cfg.tiers.tier1);
+                if (Number(cfg.tiers.tier2) > 0) TIER_2 = Number(cfg.tiers.tier2);
+                if (Number(cfg.tiers.partnerCapAmount) > 0) PARTNER_CAP_AMOUNT = Number(cfg.tiers.partnerCapAmount);
+                if (Number(cfg.tiers.partnerMaxDiscount) > 0) PARTNER_MAX_DISCOUNT = Number(cfg.tiers.partnerMaxDiscount);
+            }
+            buildPriceTable();
+            updateAddButtonPreview();
+            updateInvAddPreview();
+            renderCart();
+            renderInvCart();
+            render();
+        } catch {}
+    }
+
     async function checkBotHealth(showToast = false) {
         if (!BOT_API_URL) {
             state.botOnline = false;
@@ -1270,8 +1063,12 @@
                 headers: BOT_API_KEY ? { 'X-Kassza-Key': BOT_API_KEY } : {}
             }).catch(() => fetch(base, { method: 'GET', signal: ctrl.signal }));
             clearTimeout(timer);
+            const wasOffline = !state.botOnline;
             state.botOnline = Boolean(res && res.ok);
-            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT CSICSIKÁL');
+            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT OFFLINE');
+            if (state.botOnline && wasOffline) {
+                syncServerConfig();
+            }
             if (showToast) {
                 setFeedback(
                     state.botOnline ? 'Bot API elérhető, azonnali küldés aktív.' : 'Bot jelenleg nem elérhető — piros várólista ajánlott.',
@@ -1357,7 +1154,7 @@
         } catch {
             setFeedback('Hálózati hiba a tétel betöltésekor.', 'var(--err)');
         } finally {
-            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'READY' : 'BOT OFFLINE');
+            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT OFFLINE');
         }
     }
 
@@ -1399,6 +1196,17 @@
         const btn = document.getElementById('btnPriceToggle');
         const hidden = drawer.classList.toggle('hidden');
         btn.classList.toggle('active', !hidden);
+        if (!hidden) {
+            const filterEl = document.getElementById('priceFilter');
+            if (filterEl) filterEl.focus();
+        }
+    }
+
+    function togglePriceCostView() {
+        state.priceCostView = state.priceCostView === 'own' ? 'bought' : 'own';
+        const btn = document.getElementById('btnPriceCostMode');
+        if (btn) btn.textContent = state.priceCostView === 'own' ? 'Önköltség: Saját (gyári)' : 'Önköltség: Vett';
+        buildPriceTable();
     }
 
     function buildPriceTable() {
@@ -1420,7 +1228,8 @@
         body.innerHTML = filtered.map(cat => {
             const cells = rarities.map(r => {
                 const p = PRICES[cat.id][r];
-                return `<td class="pick-cell" onclick="pickFromPriceList('${cat.id}', '${r}')">${p.sell.toLocaleString('hu-HU')} $ <span style="color:var(--text-muted)">(${p.cost})</span></td>`;
+                const displayCost = state.priceCostView === 'own' ? getUnitCost(cat.id, r, 'own') : p.cost;
+                return `<td class="pick-cell" onclick="pickFromPriceList('${cat.id}', '${r}')">${p.sell.toLocaleString('hu-HU')} $ <span style="color:var(--text-muted)">(${displayCost})</span></td>`;
             }).join('');
             return `<tr><td><span class="price-cat-cell">${getItemSvg(cat.id, '', true)}<span>${escapeHtml(cat.label)}</span></span></td>${cells}</tr>`;
         }).join('') || `<tr><td colspan="${rarities.length + 1}" class="empty-note">Nincs találat a szűrőre.</td></tr>`;
@@ -1627,6 +1436,7 @@
         el.innerHTML = state.cart.map((x, i) => {
             const mode = x.mode || state.materialMode;
             const meta = getCaliberMeta(x.cat, x.cal);
+            const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
             return `
                 <div class="cart-item">
                     <div class="cart-info">
@@ -1640,7 +1450,7 @@
                     <div class="cart-ctrl">
                         <button type="button" class="step-btn" onclick="stepItemQty(${i}, -1)">−</button>
                         <button type="button" class="step-btn" onclick="stepItemQty(${i}, 1)">+</button>
-                        <span class="cart-sum">${money(x.qty * x.sell)}</span>
+                        <span class="cart-sum">${money(x.qty * unitSell)}</span>
                         <button type="button" class="step-btn rm" onclick="removeItem(${i})">✕</button>
                     </div>
                 </div>
@@ -1777,6 +1587,32 @@
         render();
     }
 
+    function moveInventoryToSaleCart() {
+        if (!state.invItems.length) {
+            setFeedback('Nincs tétel a leltárban az átadáshoz.', 'var(--warn)');
+            return;
+        }
+        state.invItems.forEach(x => {
+            const existing = state.cart.find(c => c.cat === x.cat && c.cal === x.cal && c.rar === x.rar && (c.mode || state.materialMode) === state.materialMode);
+            if (existing) existing.qty += x.qty;
+            else {
+                state.cart.push({
+                    cat: x.cat,
+                    cal: x.cal,
+                    rar: x.rar,
+                    qty: x.qty,
+                    sell: PRICES[x.cat]?.[x.rar]?.sell || x.sell,
+                    cost: getUnitCost(x.cat, x.rar, state.materialMode),
+                    mode: state.materialMode
+                });
+            }
+        });
+        setTab('sale');
+        renderCart();
+        render();
+        setFeedback('Leltár tételek átmásolva az Eladás kosárba.', 'var(--ok)');
+    }
+
     function renderInvCart() {
         const el = document.getElementById('invCart');
         if (!state.invItems.length) { el.innerHTML = '<div class="empty-note">Nincs még tétel felvéve a leltárba.</div>'; return; }
@@ -1841,7 +1677,8 @@
     function getSaleTotals() {
         let rawSell = 0, rawCost = 0;
         state.cart.forEach(x => {
-            rawSell += x.qty * x.sell;
+            const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
+            rawSell += x.qty * unitSell;
             const unitCost = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, x.mode || state.materialMode) : x.cost;
             rawCost += x.qty * unitCost;
         });
@@ -1864,7 +1701,7 @@
         if (state.partnerRole === 'rustata') { quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Rustata (-30% aktív)`; return; }
         if (state.partnerRole === 'tier') {
             if (t.rawSell >= PARTNER_CAP_AMOUNT || t.discPct >= PARTNER_MAX_DISCOUNT) {
-                quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Partner max sáv (-30%, 400k+ felett)`;
+                quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Partner max sáv (-${PARTNER_MAX_DISCOUNT}%, ${Math.round(PARTNER_CAP_AMOUNT / 1000)}k+ felett)`;
             } else {
                 const nextThreshold = Math.min(PARTNER_CAP_AMOUNT, (Math.floor(t.rawSell / TIER_1) + 1) * TIER_1);
                 const nextPct = Math.min(PARTNER_MAX_DISCOUNT, t.discPct + 5);
@@ -1872,7 +1709,7 @@
             }
             return;
         }
-        if (t.rawSell >= TIER_2) quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Sima vevő max sáv (-10%, 200k+ felett)`;
+        if (t.rawSell >= TIER_2) quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Sima vevő max sáv (-10%, ${Math.round(TIER_2 / 1000)}k+ felett)`;
         else if (t.rawSell >= TIER_1) quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> (-5%) · <strong>${money(TIER_2 - t.rawSell)}</strong> a <strong>-10%</strong>-hoz`;
         else quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> (0%) · <strong>${money(TIER_1 - t.rawSell)}</strong> a <strong>-5%</strong>-hoz`;
     }
@@ -1880,7 +1717,10 @@
     async function copyCustomerQuote() {
         if (!state.cart.length) { setFeedback('Nincs tétel a kosárban az árajánlathoz.', 'var(--warn)'); return; }
         const t = getSaleTotals();
-        const lines = state.cart.map(x => `• ${x.qty} db ${x.cal} (${x.rar}) — ${money(x.qty * x.sell)}`);
+        const lines = state.cart.map(x => {
+            const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
+            return `• ${x.qty} db ${x.cal} (${x.rar}) — ${money(x.qty * unitSell)}`;
+        });
         const discLine = t.discPct ? `Kedvezmény: -${t.discPct}%\n` : '';
         await navigator.clipboard.writeText(`Árajánlat\n${lines.join('\n')}\n${discLine}Végösszeg: ${money(t.total)}`);
         setFeedback('Vevői árajánlat vágólapra másolva.', 'var(--ok)');
@@ -1949,7 +1789,8 @@
             let rawSell = 0, rawCost = 0;
             const mode = snap.materialMode || 'bought';
             items.forEach(x => {
-                rawSell += x.qty * x.sell;
+                const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
+                rawSell += x.qty * unitSell;
                 const unitCost = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, x.mode || mode) : x.cost;
                 rawCost += x.qty * unitCost;
             });
@@ -1978,7 +1819,8 @@
             embed,
             entry,
             discord_user_id: state.discordUserId,
-            discord_user_sig: state.discordUserSig
+            discord_user_sig: state.discordUserSig,
+            edit_sig: state.editEntrySig
         };
     }
 
@@ -2025,7 +1867,7 @@
         }).join('');
     }
 
-    /* ================= PIROS VÁRÓLISTA (MÉG NINCS BEKÜLDVE) ================= */
+    /* ================= PIROS VÁRÓLISTA (BÖNGÉSZŐ-HELYI + EXPORT/IMPORT) ================= */
     function getUnsentQueue() {
         try {
             const q = JSON.parse(storageGet(STORAGE_KEYS.unsent, '[]'));
@@ -2036,6 +1878,59 @@
     function saveUnsentQueue(q) {
         storageSet(STORAGE_KEYS.unsent, JSON.stringify(q));
         renderUnsentQueue();
+    }
+
+    function exportUnsentJson() {
+        const q = getUnsentQueue();
+        if (!q.length) {
+            setFeedback('Nincs tétel a várólistán az exportáláshoz.', 'var(--warn)');
+            return;
+        }
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), items: q }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zero-kassza-varolista-${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setFeedback(`${q.length} várólistás tétel exportálva JSON fájlba.`, 'var(--ok)');
+    }
+
+    function importUnsentJson(ev) {
+        const file = ev.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(String(reader.result || '{}'));
+                const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+                if (!incoming.length) {
+                    setFeedback('A kiválasztott JSON fájl nem tartalmaz várólistás tételeket.', 'var(--warn)');
+                    return;
+                }
+                const current = getUnsentQueue();
+                const existingIds = new Set(current.map(x => x.id));
+                let added = 0;
+                incoming.forEach(item => {
+                    if (!item || typeof item !== 'object' || !Array.isArray(item.cart)) return;
+                    const id = item.id && !existingIds.has(item.id)
+                        ? item.id
+                        : ('u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+                    existingIds.add(id);
+                    current.unshift({ ...item, id });
+                    added++;
+                });
+                saveUnsentQueue(current);
+                setFeedback(`${added} tétel beimportálva a várólistára.`, 'var(--ok)');
+            } catch {
+                setFeedback('Hibás JSON fájlformátum.', 'var(--err)');
+            } finally {
+                ev.target.value = '';
+            }
+        };
+        reader.readAsText(file);
     }
 
     function saveToUnsentQueue(autoFromOffline = false) {
@@ -2098,8 +1993,8 @@
 
         setFeedback(
             autoFromOffline
-                ? 'Bot nem elérhető — üzlet pirosan elmentve várólistára, később 1 kattintással kiküldhető.'
-                : 'Elmentve várólistára (nincs beküldve Discordra).',
+                ? 'Bot nem elérhető — helyben (ebben a böngészőben) elmentve várólistára.'
+                : 'Helyben (ebben a böngészőben) elmentve várólistára — még nincs Discordon.',
             'var(--err)'
         );
         return true;
@@ -2174,20 +2069,6 @@
                 state.botOnline = true;
                 saveUnsentQueue(getUnsentQueue().filter(x => x.id !== id));
                 pushRecentLog(payload.embed);
-                if (item.tab !== 'inventory' && item.status === 'paid') {
-                    let rawSell = 0, rawCost = 0;
-                    const mode = item.materialMode || 'bought';
-                    (item.cart || []).forEach(x => {
-                        rawSell += x.qty * x.sell;
-                        const unitCost = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, x.mode || mode) : x.cost;
-                        rawCost += x.qty * unitCost;
-                    });
-                    const discPct = getDiscountPercent(item.partnerRole || 'other', rawSell);
-                    const total = rawSell - Math.round(rawSell * (discPct / 100));
-                    state.session.income += total;
-                    state.session.profit += (total - rawCost);
-                    saveAndRenderSessionStats();
-                }
                 setFeedback(`Kiküldve Discordra: ${item.partnerName || 'Leltár'}`, 'var(--ok)');
                 return true;
             } else {
@@ -2200,7 +2081,7 @@
             setFeedback('Hálózati hiba — tétel a piros várólistán maradt.', 'var(--err)');
             return false;
         } finally {
-            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'READY' : 'BOT OFFLINE');
+            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT OFFLINE');
         }
     }
 
@@ -2227,7 +2108,7 @@
         btnFlush.classList.toggle('hidden', q.length === 0);
 
         if (!q.length) {
-            listEl.innerHTML = '<div class="empty-note">Nincs pirosra jelölt, be nem küldött tétel.</div>';
+            listEl.innerHTML = '<div class="empty-note">Nincs helyben várakozó, be nem küldött tétel.</div>';
             return;
         }
 
@@ -2237,7 +2118,7 @@
             return `
                 <div class="unsent-card">
                     <div class="order-top">
-                        <span class="unsent-badge">MÉG NINCS BEKÜLDVE</span>
+                        <span class="unsent-badge">HELYI · NINCS BEKÜLDVE</span>
                         <span class="unsent-val">${money(o.total || 0)}</span>
                     </div>
                     <div class="order-meta"><strong>${escapeHtml(label)}</strong> · ${escapeHtml(o.recorder || '—')} · ${escapeHtml(o.createdAt || '')}${o.saleNote ? ' · ' + escapeHtml(o.saleNote) : ''}</div>
@@ -2250,34 +2131,6 @@
                 </div>
             `;
         }).join('');
-    }
-
-    function loadSessionStats() {
-        try {
-            const s = JSON.parse(storageGet(STORAGE_KEYS.session, '{}'));
-            state.session = { income: Number(s.income) || 0, expense: Number(s.expense) || 0, profit: Number(s.profit) || 0 };
-        } catch { state.session = { income: 0, expense: 0, profit: 0 }; }
-    }
-
-    function saveAndRenderSessionStats() {
-        storageSet(STORAGE_KEYS.session, JSON.stringify(state.session));
-        const net = state.session.income - state.session.expense;
-        document.getElementById('stIncome').textContent = '+' + money(state.session.income);
-        document.getElementById('stExpense').textContent = '-' + money(state.session.expense);
-        const netEl = document.getElementById('stNet');
-        netEl.textContent = (net >= 0 ? '+' : '') + money(net);
-        netEl.style.color = net >= 0 ? 'var(--ok)' : 'var(--err)';
-        document.getElementById('stProfit').textContent = (state.session.profit >= 0 ? '+' : '') + money(state.session.profit);
-    }
-
-    function resetSessionStats() { state.session = { income: 0, expense: 0, profit: 0 }; saveAndRenderSessionStats(); }
-
-    function recordSessionDelta() {
-        if (state.tab === 'sale') {
-            const t = getSaleTotals();
-            if (state.status === 'paid') { state.session.income += t.total; state.session.profit += t.profit; }
-        }
-        saveAndRenderSessionStats();
     }
 
     function render() {
@@ -2489,7 +2342,6 @@
                 );
                 if (!isEditing) {
                     pushRecentLog(payload.embed);
-                    recordSessionDelta();
                     if (state.tab === 'sale') {
                         if (currentSaleStatus === 'pending') saveCurrentSaleToPending();
                         state.cart = [];
@@ -2511,19 +2363,23 @@
             }
         } finally {
             state.isSending = false;
-            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'READY' : 'BOT OFFLINE');
+            setLiveIndicator(state.botOnline ? 'ready' : 'offline', state.botOnline ? 'ELÉRHETŐ' : 'BOT OFFLINE');
             btn.disabled = false;
         }
     }
 
     document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeAllDropdowns(); });
-    document.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); send(); } });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeAllDropdowns(); return; }
+        if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); send(); return; }
+        if (e.altKey && e.key === '1') { e.preventDefault(); setTab('sale'); return; }
+        if (e.altKey && e.key === '2') { e.preventDefault(); setTab('inventory'); return; }
+        if (e.altKey && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); togglePrices(); }
+    });
 
     document.addEventListener('DOMContentLoaded', async () => {
         loadProfiles();
-        loadSessionStats();
         loadInventoryState();
-        saveAndRenderSessionStats();
 
         const rec = document.getElementById('recorder');
         state.recorder = storageGet(STORAGE_KEYS.recorder, '') || '';
@@ -2561,7 +2417,9 @@
         syncSubmitUi();
         render();
 
-        checkBotHealth(false);
+        const online = await checkBotHealth(false);
+        if (online) await syncServerConfig();
+        setInterval(() => { if (!document.hidden && !state.isSending) checkBotHealth(false); }, 30000);
 
         if (state.editEntryId) {
             await loadEntryForEdit();
