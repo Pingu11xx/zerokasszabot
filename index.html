@@ -563,7 +563,7 @@
         }
         .btn-queue-save:hover { background: var(--err-bg); }
 
-        .feedback { display: none }
+        .feedback { min-height: 20px; margin-top: 7px; font-size: 0.77rem; font-weight: 700; }
 
         .local-warn-note {
             background: rgba(239, 68, 68, 0.08);
@@ -724,6 +724,38 @@
         @keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
         .action-row{position:sticky;bottom:0;z-index:20;margin:0 -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,19,31,.8),var(--panel) 30%);backdrop-filter:blur(8px);border-top:1px solid var(--border);border-radius:0 0 12px 12px}
         [hidden]{display:none!important}
+        .cat-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}
+        .cat-tile{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:left;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;transition:border-color .15s,background .15s}
+        .cat-tile b{font-size:.8rem}.cat-tile small{font-size:.66rem;color:var(--text-dim);font-family:var(--mono)}
+        .cat-tile:hover{border-color:var(--border-hi)}.cat-tile.active{border-color:var(--accent);background:var(--accent-bg);color:#fff}
+        .p-filter{width:100%;margin-bottom:8px}
+        .stk{display:grid;grid-template-columns:1fr 90px 64px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:.76rem}
+        .stk .meter{height:7px;border-radius:4px;background:var(--panel);overflow:hidden}.stk .meter i{display:block;height:100%;background:#34d399}
+        .stk.low .meter i{background:#ef4444}.stk.low strong{color:#f87171}
+        .saved-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:.8rem}
+        .auto-stock{display:flex;gap:8px;align-items:center;font-size:.76rem;font-weight:700;color:var(--text-dim);margin-bottom:10px;cursor:pointer}
+        .dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+        .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+        .kpi span{font-size:.68rem;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px}
+        .kpi strong{font:800 1.45rem var(--mono);color:#fff;font-variant-numeric:tabular-nums}
+        .kpi.ok strong{color:#34d399}.kpi.warn strong{color:#fb923c}
+        .kpi small{font-size:.7rem;color:var(--text-muted)}
+        .dash-cols{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-bottom:10px}
+        @media(max-width:760px){.dash-cols{grid-template-columns:1fr}}
+        .bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:6px}
+        .bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+        .bars .fill{width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--accent),#1d4ed8);transition:height .4s}
+        .bars .col.today .fill{background:linear-gradient(180deg,#34d399,#059669)}
+        .bars small{font-size:.66rem;color:var(--text-dim)}
+        .tr{display:grid;grid-template-columns:52px 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:.78rem}
+        .badge{font-size:.64rem;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid var(--border)}
+        .badge.ok{color:#34d399;border-color:#14532d;background:#052e1d}.badge.warn{color:#fb923c;border-color:#7c2d12;background:#2a1405}
+        .ov-box{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;background:var(--card)}
+        .ov-kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+        .ov-k{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;font-size:.68rem;color:var(--text-dim)}
+        .ov-k strong{font:700 .95rem var(--mono);color:#fff}
+        .ov-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:.76rem}
+        .ov-row small{color:var(--text-dim)}
         .sum-line.sub{font-size:.7rem;font-weight:600;align-items:center;min-height:0}
         .sum-line{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;color:var(--text-dim);font-weight:700}
         .sum-line strong{font-family:var(--mono);font-size:1.02rem;color:#fff;font-variant-numeric:tabular-nums}
@@ -787,6 +819,7 @@
         <nav class="nav-tabs" role="tablist" aria-label="Mód">
             <button type="button" class="nav-tab active" role="tab" data-tab="sale" onclick="setTab('sale')" title="Alt+1">Eladás</button>
             <button type="button" class="nav-tab" role="tab" data-tab="inventory" onclick="setTab('inventory')" title="Alt+2">Leltár</button>
+            <button type="button" class="nav-tab" role="tab" id="tabDashBtn" data-tab="dash" title="Alt+3">Áttekintés</button>
         </nav>
 
         <div id="tab-sale">
@@ -875,6 +908,7 @@
                     <span class="sec-title">5. Vevő / Partner</span>
                     <span class="sec-sub">Kedvezménysávok</span>
                 </div>
+                <input type="search" class="p-filter" id="partnerFilter" placeholder="Vevő keresése…" aria-label="Vevő keresése">
                 <div id="partnerPanel">
                     <div class="p-grp" id="grpOtherLabel">Sima vevő (100k+: -5% · 200k+: -10%)</div>
                     <div class="p-grid">
@@ -943,7 +977,18 @@
             </div>
         </div>
 
+        <div id="tab-dash" class="hidden">
+            <div class="dash-kpis" id="dKpis"></div>
+            <div class="dash-cols">
+                <div class="block"><div class="sec-title">Elmúlt 7 nap — bevétel</div><div class="bars" id="dChart"></div></div>
+                <div class="block"><div class="sec-title">Szerveren függőben</div><div id="dPending"></div></div>
+            </div>
+            <div class="block"><div class="sec-title">Készlet-figyelő (leltár) · minimum: <input type="number" id="minStock" min="0" style="width:70px"> db</div><div id="dStock"></div></div>
+            <div class="block"><div class="sec-title">Legutóbbi tranzakciók</div><div id="dRecent"></div></div>
+        </div>
+
         <div id="tab-inventory" class="hidden">
+            <label class="auto-stock"><input type="checkbox" id="autoStock" checked> Eladáskor a leltár automatikusan csökkenjen</label>
             <div class="block hl-gold">
                 <div class="sec-head">
                     <span class="sec-title">1. Leltár tétel felvétele</span>
@@ -1030,7 +1075,7 @@
             </div>
         </div>
 
-        <div class="action-row"><div class="sum-line"><span id="stickyLabel">Kosár: üres</span><strong id="stickyTotal">0 $</strong></div><div class="sum-line sub"><span id="todayLine" hidden></span><button type="button" class="btn-ghost btn-xs" id="btnRepeat" hidden>↻ Utolsó eladás újra</button></div>
+        <div class="action-row"><div class="sum-line"><span id="stickyLabel">Kosár: üres</span><strong id="stickyTotal">0 $</strong></div><div class="sum-line sub"><span id="todayLine" hidden></span><button type="button" class="btn-ghost btn-xs" id="btnRepeat" hidden>↻ Utolsó eladás újra</button><span><button type="button" class="btn-ghost btn-xs" id="btnSaveCart">💾 Mentés</button> <button type="button" class="btn-ghost btn-xs" id="btnCarts">📂 Mentettek</button></span></div>
             <button type="button" class="btn-submit" id="btnSend" onclick="send()" title="Gyorsbillentyű: Ctrl+Enter">Küldés Discordra</button>
             <button type="button" class="btn-queue-save" id="btnSaveUnsent" onclick="saveToUnsentQueue(false)">Mentés várólistára</button>
         </div>
@@ -1038,6 +1083,7 @@
     </main>
 
     <aside class="panel">
+    <div class="ov-box" id="ovBox" hidden><div class="sec-title">Vállalat — ma</div><div class="ov-kpis" id="ovKpis"></div><div class="sec-title">Szerveren függőben</div><div id="ovPending"></div></div>
         <div class="block hl-err">
             <div class="sec-head">
                 <span class="sec-title" style="color:#fca5a5;">Beküldésre vár (még nincs Discordon)</span>
@@ -1086,10 +1132,12 @@
     </aside>
 </div>
 
+<dialog id="cartsDlg" aria-labelledby="cartsTitle"><div class="sec-title" id="cartsTitle" style="margin-bottom:10px">Mentett kosarak</div><div id="cartsList"></div><div style="text-align:right;margin-top:10px"><button type="button" class="btn-ghost" id="cartsClose">Bezárás</button></div></dialog>
+
 
 
 <script>
-    const BOT_API_URL = 'https://renwable-boys-code-products.trycloudflare.com';
+    const BOT_API_URL = 'https://renewable-boys-code-products.trycloudflare.com';
     const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
     const fetchT = (url, opts = {}, ms = 12000) => {
         const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -2812,7 +2860,7 @@
                 setFeedback(
                     isEditing
                         ? 'Discord üzenet helyben frissítve!'
-                        : (state.tab === 'inventory' ? 'Leltár elküldve a Discord botnak!' : 'Elküldve a Discordra.'),
+                        : (state.tab === 'inventory' ? 'Leltár elküldve a Discord botnak!' : 'Elküldve a Discord botnak.'),
                     'var(--ok)'
                 );
                 if (!isEditing) {
@@ -3074,6 +3122,159 @@
     }
     return _send();
   };
+
+  /* ===== v5: szerverről szinkronizált áttekintő (ma + függő tételek) ===== */
+  /* ===== v6: Áttekintés képernyő + automatikusan csökkenő leltár ===== */
+  let lastOv = null;
+  const DAYS = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+  function renderDash() {
+    const d = lastOv, k = $('dKpis'); if (!d) return;
+    const t = d.today; k.textContent = '';
+    [['Mai bevétel', money(t.total), 'ok', `${t.count} eladás`], ['Tiszta haszon', money(t.profit), '', `Ebből kész: ${money(t.paid)}`],
+     ['Nyitott (függő)', money(t.pending), 'warn', `${t.pending_count} tétel`], ['Eladások ma', String(t.count), '', 'minden rögzítő']]
+      .forEach(([l, v, c, sub]) => { const e = el('div', null, 'kpi ' + c); e.append(el('span', l), el('strong', v), el('small', sub)); k.appendChild(e); });
+    const max = Math.max(1, ...d.week.map(w => w.total)), ch = $('dChart'); ch.textContent = '';
+    d.week.forEach((w, i) => {
+      const col = el('div', null, 'col' + (i === d.week.length - 1 ? ' today' : '')), f = el('div', null, 'fill');
+      f.style.height = Math.max(2, Math.round(w.total / max * 100)) + '%';
+      col.title = `${w.d}: ${money(w.total)} · ${w.count} eladás`;
+      col.append(f, el('small', DAYS[new Date(w.d + 'T12:00:00').getDay()])); ch.appendChild(col);
+    });
+    const pl = $('dPending'); pl.textContent = '';
+    if (!d.pending.length) pl.appendChild(el('small', 'Nincs függő tétel.'));
+    d.pending.forEach(p => {
+      const row = el('div', null, 'ov-row'), info = el('div');
+      info.append(el('strong', `${p.mine ? '● ' : ''}${p.partner || '—'} — ${money(p.total)}`), el('br'), el('small', `${ageTxt(p.age_hours)} · ${p.recorder}`));
+      row.appendChild(info);
+      if (p.edit_sig) {
+        const b = el('button', 'Szerkesztés', 'btn-ghost btn-xs'); b.type = 'button';
+        b.onclick = () => { location.search = new URLSearchParams({ u: state.discordUserId, usig: state.discordUserSig, edit: p.id, esig: p.edit_sig }).toString(); };
+        row.appendChild(b);
+      }
+      pl.appendChild(row);
+    });
+    const rc = $('dRecent'); rc.textContent = '';
+    d.recent.forEach(r => {
+      const dt = new Date(r.created_at), row = el('div', null, 'tr');
+      const when = dt.toDateString() === new Date().toDateString() ? dt.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : dt.toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' });
+      row.append(el('small', when), el('span', `${r.partner_name || '—'} · ${r.recorder}`), el('strong', money(r.total)), el('span', r.status === 'pending' ? 'Függő' : 'Kész', 'badge ' + (r.status === 'pending' ? 'warn' : 'ok')));
+      rc.appendChild(row);
+    });
+  }
+  function showDash(on) {
+    $('tab-dash').classList.toggle('hidden', !on);
+    $('tabDashBtn').classList.toggle('active', on); $('tabDashBtn').setAttribute('aria-selected', String(on));
+    document.querySelector('.action-row').hidden = on;
+    if (on) {
+      $('tab-sale').classList.add('hidden'); $('tab-inventory').classList.add('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => { if (b !== $('tabDashBtn')) b.classList.remove('active'); });
+      if (lastOv) renderDash(); else $('dKpis').textContent = 'Betöltés… (ha nem jelenik meg, nincs kapcsolat a bottal)';
+      loadOverview();
+    }
+  }
+  $('tabDashBtn').onclick = () => showDash(true);
+  const _st3 = window.setTab; window.setTab = n => { showDash(false); _st3(n); };
+  document.addEventListener('keydown', e => { if (e.altKey && e.key === '3') showDash(true); });
+  function autoStock() {
+    const notes = [];
+    state.cart.forEach(c => {
+      const row = state.invItems.find(i => i.cat === c.cat && i.cal === c.cal && i.rar === c.rar);
+      if (!row) return;
+      const take = Math.min(row.qty, c.qty); row.qty -= take;
+      notes.push(`${c.cal || c.cat} ${c.rar}: −${take} → ${row.qty} maradt`);
+    });
+    if (!notes.length) return;
+    state.invItems = state.invItems.filter(i => i.qty > 0);
+    saveInventoryState(); renderInvCart();
+    toast('Leltár frissítve — ' + notes.slice(0, 2).join(' · ') + (notes.length > 2 ? ` · +${notes.length - 2} tétel` : ''), 'var(--ok)');
+  }
+  const _as2 = window.__afterSend;
+  window.__afterSend = isEditing => { if (!isEditing && state.tab === 'sale' && $('autoStock').checked) { try { autoStock(); } catch {} } _as2(isEditing); };
+  $('autoStock').checked = localStorage.getItem('zero_auto_stock') !== '0';
+  $('autoStock').onchange = e => { try { localStorage.setItem('zero_auto_stock', e.target.checked ? '1' : '0'); } catch {} };
+
+  /* ===== v7: termékcsempék, vevőkereső, mentett kosarak, készlet-figyelő ===== */
+  const tiles = el('div', null, 'cat-tiles'); tiles.id = 'catTiles';
+  CATEGORIES.forEach(c => { const b = el('button', null, 'cat-tile'); b.type = 'button'; b.dataset.cat = c.id; b.append(el('b', c.label), el('small', '')); b.onclick = () => selectCategory(c.id); tiles.appendChild(b); });
+  $('ddCategory').parentNode.insertBefore(tiles, $('ddCategory')); $('ddCategory').style.display = 'none';
+  function paintTiles() { tiles.querySelectorAll('.cat-tile').forEach(b => { b.classList.toggle('active', b.dataset.cat === state.category); const p = PRICES[b.dataset.cat]; if (p) b.lastChild.textContent = money(p.Common.sell) + '-tól'; }); }
+  const _sc3 = window.selectCategory; window.selectCategory = c => { _sc3(c); paintTiles(); };
+  $('partnerFilter').oninput = e => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#partnerPanel .p-card').forEach(b => { b.hidden = !!q && !(b.dataset.name || '').toLowerCase().includes(q); }); };
+
+  const CARTS_KEY = 'zero_saved_carts', carts = () => load(CARTS_KEY, []);
+  $('btnSaveCart').onclick = () => {
+    if (!state.cart.length) return toast('A kosár üres, nincs mit menteni.', 'var(--warn)');
+    const n = (prompt('Mentett kosár neve:', state.partnerName || '') || '').trim(); if (!n) return;
+    const list = carts().filter(x => x.n !== n); list.unshift({ n, t: Date.now(), cart: state.cart, role: state.partnerRole, name: state.partnerName, status: state.status, mat: state.materialMode });
+    storageSet(CARTS_KEY, JSON.stringify(list.slice(0, 20))); toast(`Kosár mentve: ${n}`, 'var(--ok)');
+  };
+  function paintCarts() {
+    const box = $('cartsList'); box.textContent = ''; const list = carts();
+    if (!list.length) box.appendChild(el('small', 'Még nincs mentett kosár.'));
+    list.forEach(c => {
+      const row = el('div', null, 'saved-row'), info = el('div'), acts = el('span');
+      info.append(el('strong', c.n), el('br'), el('small', `${c.cart.length} tétel · ${c.name || ''} · ${new Date(c.t).toLocaleDateString('hu-HU')}`));
+      const load1 = el('button', 'Betöltés', 'btn-ghost btn-xs'), del = el('button', 'Törlés', 'btn-ghost btn-xs'); load1.type = del.type = 'button';
+      load1.onclick = () => {
+        state.cart = c.cart.filter(x => x && PRICES[x.cat] && RARITIES.includes(x.rar) && x.qty > 0);
+        setMaterialMode(c.mat === 'own' ? 'own' : 'bought'); selectPartner(c.role, c.name); selectStatus(c.status === 'pending' ? 'pending' : 'paid');
+        renderCart(); render(); $('cartsDlg').close(); toast(`Betöltve: ${c.n}`, 'var(--accent)');
+      };
+      del.onclick = () => { storageSet(CARTS_KEY, JSON.stringify(carts().filter(x => x.n !== c.n))); paintCarts(); };
+      acts.append(load1, del); row.append(info, acts); box.appendChild(row);
+    });
+  }
+  $('btnCarts').onclick = () => { paintCarts(); $('cartsDlg').showModal(); };
+  $('cartsClose').onclick = () => $('cartsDlg').close();
+
+  $('minStock').value = localStorage.getItem('zero_min_stock') || '100';
+  $('minStock').oninput = e => { try { localStorage.setItem('zero_min_stock', e.target.value); } catch {} paintStock(); };
+  function paintStock() {
+    const min = Math.max(0, parseInt($('minStock').value, 10) || 0), box = $('dStock'); box.textContent = '';
+    if (!state.invItems.length) { box.appendChild(el('small', 'A leltár üres — vegyél fel készletet a Leltár fülön.')); return; }
+    const top = Math.max(min * 2, ...state.invItems.map(i => i.qty), 1);
+    [...state.invItems].sort((a, b) => a.qty - b.qty).forEach(i => {
+      const row = el('div', null, 'stk' + (i.qty < min ? ' low' : '')), m = el('div', null, 'meter'), f = document.createElement('i');
+      f.style.width = Math.min(100, Math.round(i.qty / top * 100)) + '%'; m.appendChild(f);
+      const cat = (CATEGORIES.find(c => c.id === i.cat) || {}).label || i.cat;
+      row.append(el('span', `${i.cal || cat} · ${i.rar}`), m, el('strong', `${i.qty} db`)); box.appendChild(row);
+    });
+  }
+  const _sd = showDash; showDash = on => { _sd(on); if (on) paintStock(); };
+  const _as3 = window.__afterSend; window.__afterSend = ed => { _as3(ed); paintStock(); };
+  document.addEventListener('DOMContentLoaded', () => { paintTiles(); paintStock(); });
+
+  const ageTxt = hh => hh >= 24 ? `${Math.floor(hh / 24)} napja` : `${hh} órája`;
+  const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+  async function loadOverview() {
+    if (!BOT_API_URL || document.hidden) return;
+    const box = $('ovBox');
+    try {
+      const q = new URLSearchParams({ u: state.discordUserId, usig: state.discordUserSig });
+      const res = await fetchT(`${BOT_API_URL.replace(/\/+$/, '')}/api/overview?${q}`, { headers: { 'X-Kassza-Key': BOT_API_KEY } }, 8000);
+      if (!res.ok) throw new Error(res.status);
+      const d = await res.json(); box.hidden = false; lastOv = d; renderDash();
+      const kp = $('ovKpis'); kp.textContent = '';
+      [['Bevétel', money(d.today.total)], ['Haszon', money(d.today.profit)], ['Eladás', d.today.count + ' db'], ['Nyitott', money(d.today.pending)]]
+        .forEach(([l, v]) => { const c = el('div', null, 'ov-k'); c.append(el('span', l), el('strong', v)); kp.appendChild(c); });
+      const list = $('ovPending'); list.textContent = '';
+      if (!d.pending.length) list.appendChild(el('small', 'Nincs függő tétel.'));
+      d.pending.forEach(p => {
+        const row = el('div', null, 'ov-row'), info = el('div');
+        info.append(el('strong', `${p.mine ? '● ' : ''}${p.partner || '—'} — ${money(p.total)}`), el('br'), el('small', `${ageTxt(p.age_hours)} · ${p.recorder}`));
+        row.appendChild(info);
+        if (p.edit_sig) {
+          const b = el('button', 'Szerkesztés', 'btn-ghost btn-xs'); b.type = 'button';
+          b.onclick = () => { location.search = new URLSearchParams({ u: state.discordUserId, usig: state.discordUserSig, edit: p.id, esig: p.edit_sig }).toString(); };
+          row.appendChild(b);
+        }
+        list.appendChild(row);
+      });
+    } catch { box.hidden = true; }
+  }
+  const _as = window.__afterSend; window.__afterSend = e => { _as(e); setTimeout(loadOverview, 1500); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadOverview(); });
+  document.addEventListener('DOMContentLoaded', () => { loadOverview(); setInterval(loadOverview, 60000); });
 
   window.addEventListener('online', () => checkBotHealth(true));
   window.addEventListener('offline', () => { state.botOnline = false; setLiveIndicator('offline', 'OFFLINE'); });
