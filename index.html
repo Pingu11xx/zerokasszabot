@@ -1992,6 +1992,19 @@
         render();
     }
 
+    /* egyedi partner-szabály (a bot adja): fix % kedvezmény, vagy haszonrész (a tiszta haszon x%-a a partneré) */
+    function ruleFor(role, name) { return role === 'tier' ? (window.__partnerRules || {})[String(name || '').toLowerCase()] : null; }
+    function calcDisc(role, name, rawSell, rawCost) {
+        const r = ruleFor(role, name);
+        if (r && r.mode === 'share') { const v = Math.round(Math.max(0, rawSell - rawCost) * r.pct / 100); return { pct: rawSell ? Math.round(v / rawSell * 100) : 0, val: v }; }
+        if (r) return { pct: r.pct, val: Math.round(rawSell * r.pct / 100) };
+        const p = getDiscountPercent(role, rawSell); return { pct: p, val: Math.round(rawSell * (p / 100)) };
+    }
+    function partnerLabel(role, name, pct) {
+        const r = ruleFor(role, name);
+        return r && r.mode === 'share' ? `${name} (haszonrész: övék ${r.pct}%)` : pct ? `${name} (-${pct}%)` : name;
+    }
+
     function getDiscountPercent(buyerRole, rawSell) {
         if (buyerRole === 'drock') return 50;
         if (buyerRole === 'rustata') return 30;
@@ -2312,8 +2325,8 @@
         });
         const activeMode = getEffectiveMode();
         const costTag = getCostTag(activeMode);
-        const discPct = getDiscountPercent(state.partnerRole, rawSell);
-        const discVal = Math.round(rawSell * (discPct / 100));
+        const dd = calcDisc(state.partnerRole, state.partnerName, rawSell, rawCost);
+        const discPct = dd.pct, discVal = dd.val;
         const total = rawSell - discVal;
         const profit = total - rawCost;
         return { rawSell, rawCost, activeMode, costTag, discPct, discVal, total, profit };
@@ -2325,6 +2338,8 @@
         if (!t.rawSell) { barEl.classList.remove('tier-hit'); quoteEl.innerHTML = 'Vevői végösszeg (csak itt): adj hozzá tételt.'; return; }
         const isActiveTier = state.partnerRole === 'drock' || state.partnerRole === 'rustata' || state.partnerRole === 'tier' || t.rawSell >= TIER_1;
         barEl.classList.toggle('tier-hit', isActiveTier);
+        const rl = ruleFor(state.partnerRole, state.partnerName);
+        if (rl) { barEl.classList.add('tier-hit'); quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · ${escapeHtml(state.partnerName)} (${rl.mode === 'share' ? `haszonrész: övék ${rl.pct}% a tiszta haszonból` : `fix -${rl.pct}%`})`; return; }
         if (state.partnerRole === 'drock') { quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · D-Rock (-50% aktív)`; return; }
         if (state.partnerRole === 'rustata') { quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Rustata (-30% aktív)`; return; }
         if (state.partnerRole === 'tier') {
@@ -2422,15 +2437,16 @@
                 const unitCost = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, x.mode || mode) : x.cost;
                 rawCost += x.qty * unitCost;
             });
-            const discPct = getDiscountPercent(snap.partnerRole || 'other', rawSell);
-            const total = rawSell - Math.round(rawSell * (discPct / 100));
+            const dd = calcDisc(snap.partnerRole || 'other', snap.partnerName, rawSell, rawCost);
+            const discPct = dd.pct;
+            const total = rawSell - dd.val;
             const profit = total - rawCost;
             const costDisplay = `${money(rawCost)} (${getCostTag(mode)})`;
 
             color = snap.status === 'pending' ? 0xf59e0b : 0x10b981;
             title = snap.status === 'pending' ? 'Függőben / Tartozás' : 'Eladás (Kész)';
             fields = [
-                { name: 'Partner', value: discPct ? `${snap.partnerName} (-${discPct}%)` : snap.partnerName, inline: true },
+                { name: 'Partner', value: partnerLabel(snap.partnerRole || 'other', snap.partnerName, discPct), inline: true },
                 { name: 'Bevétel', value: `**+${money(total)}**`, inline: true },
                 { name: 'Tételek', value: items.length ? items.map(x => `• **${x.qty} db** ${x.cal} (${x.rar})`).join('\n') : '*Nincs tétel*', inline: false },
                 { name: 'Önköltség', value: costDisplay, inline: true },
@@ -3302,7 +3318,10 @@
     $('grpOtherLabel').textContent = `Sima vevő (${k(TIER_1)}+: -5% · ${k(TIER_2)}+: -10%)`;
     $('tagOther').textContent = `${k(TIER_1)}: -5% · ${k(TIER_2)}: -10%`;
     $('grpTierLabel').textContent = `Partnerek (<${k(TIER_1)}: -10% · +5%/${k(TIER_1)} · max -${PARTNER_MAX_DISCOUNT}% ${k(PARTNER_CAP_AMOUNT)}+-tól)`;
-    document.querySelectorAll('.p-card[data-role="tier"] .p-tag').forEach(t => t.textContent = `-10% · max -${PARTNER_MAX_DISCOUNT}% (${k(PARTNER_CAP_AMOUNT)})`);
+    document.querySelectorAll('.p-card[data-role="tier"]').forEach(c => {
+      const r = (window.__partnerRules || {})[(c.dataset.name || '').toLowerCase()], t = c.querySelector('.p-tag');
+      if (t) t.textContent = r ? (r.mode === 'share' ? `haszonrész: övék ${r.pct}%` : `fix -${r.pct}%`) : `-10% · max -${PARTNER_MAX_DISCOUNT}% (${k(PARTNER_CAP_AMOUNT)})`;
+    });
   }
   const _sc = window.syncServerConfig;
   window.syncServerConfig = async () => { await _sc(); applyServerExtras(); paintTierLabels(); paintRarityPrices(); };
@@ -3746,11 +3765,13 @@
       if (!EXP_CATS.includes(exp.cat)) exp.cat = EXP_CATS[0];
       paintExpCats();
     }
+    window.__partnerRules = {};
+    Object.entries(cfg.partnerRules || {}).forEach(([n, r]) => { if (r && (r.mode === 'fix' || r.mode === 'share') && r.pct > 0 && r.pct < 100) window.__partnerRules[String(n).toLowerCase()] = { mode: r.mode, pct: Number(r.pct) }; });
     if (!Array.isArray(cfg.partners)) return;
     const names = [...new Set(cfg.partners.map(s => String(s).trim()).filter(Boolean))].slice(0, 60);
     /* a már kiválasztott (esetleg azóta törölt) partner megmarad, hogy egy régi eladás szerkesztése ne változtassa meg az árat */
     if (state.partnerRole === 'tier' && state.partnerName && !names.includes(state.partnerName)) names.push(state.partnerName);
-    const key = JSON.stringify(names); if (key === lastPartners) return; lastPartners = key;
+    const key = JSON.stringify([names, window.__partnerRules]); if (key === lastPartners) return; lastPartners = key;
     const grid = $('grpTierLabel').nextElementSibling; grid.textContent = '';
     names.forEach(n => {
       const b = el('button', null, 'p-card'); b.type = 'button'; b.dataset.role = 'tier'; b.dataset.name = n;
