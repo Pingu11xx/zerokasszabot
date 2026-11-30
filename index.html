@@ -2458,7 +2458,8 @@
             fields = [
                 { name: 'Partner', value: partnerLabel(snap.partnerRole || 'other', snap.partnerName, discPct), inline: true },
                 { name: 'Bevétel', value: `**+${money(total)}**`, inline: true },
-                { name: 'Tételek', value: items.length ? items.map(x => `• **${x.qty} db** ${x.cal} (${x.rar})`).join('\n') : '*Nincs tétel*', inline: false },
+                ...(dd.val > 0 ? [{ name: 'Listaár (kedvezmény nélkül)', value: money(rawSell), inline: true }] : []),
+                { name: 'Tételek', value: items.length ? items.map(x => { const us = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell; return `• **${x.qty} db** ${x.cal} (${x.rar}) — \`${money(x.qty * us)}\``; }).join('\n') : '*Nincs tétel*', inline: false },
                 { name: 'Önköltség', value: costDisplay, inline: true },
                 { name: 'Tiszta haszon', value: `**${profit >= 0 ? '+' : ''}${money(profit)}**`, inline: true }
             ];
@@ -2517,7 +2518,7 @@
         return list.map(x => {
             const meta = getCaliberMeta(x.cat, x.cal);
             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
-            const valSuffix = state.tab === 'inventory' ? (x.used ? '<span style="font-size:.64rem;font-weight:800;color:#a8a29e;border:1px solid #57534e;border-radius:6px;padding:1px 6px;white-space:nowrap">♻️ használt</span>' : `<span style="color:#fde047;font-family:var(--mono);font-size:0.72rem;">— ${money(x.qty * unitSell)}</span>`) : '';
+            const valSuffix = state.tab !== 'inventory' ? `<span style="color:#fde047;font-family:var(--mono);font-size:0.72rem;">— ${money(x.qty * unitSell)}</span>` : (x.used ? '<span style="font-size:.64rem;font-weight:800;color:#a8a29e;border:1px solid #57534e;border-radius:6px;padding:1px 6px;white-space:nowrap">♻️ használt</span>' : `<span style="color:#fde047;font-family:var(--mono);font-size:0.72rem;">— ${money(x.qty * unitSell)}</span>`);
             return `<div class="order-line">${getItemSvg(x.cat, x.cal, true)} • <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''} ${rarityTagHtml(x.rar)} ${valSuffix}</div>`;
         }).join('');
     }
