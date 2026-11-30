@@ -1178,6 +1178,10 @@
                             <span>Kis Viktor</span>
                             <span class="p-tag">-10% · max -30% (400k)</span>
                         </button>
+                        <button type="button" class="p-card" data-role="tier" data-name="Red Zone" onclick="selectPartner('tier', 'Red Zone')">
+                            <span>Red Zone</span>
+                            <span class="p-tag">-10% · max -30% (400k)</span>
+                        </button>
                     </div>
 
                     <div class="p-grp">Fix kedvezmények</div>
@@ -1314,6 +1318,7 @@
                         <div class="sec-head" style="margin-bottom:5px;"><span class="sec-sub">Megszámolt darabszám</span></div>
                         <input type="number" id="invQty" value="1000" min="1" oninput="updateInvAddPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();addInvItem();}">
                         <div class="qty-bar" id="invQtyPresets"></div>
+                        <label class="auto-stock" style="margin:8px 0 0" title="Használt tétel: nem eladható, nem számít az értékbe és a készletbe, de látszik a leltárban"><input type="checkbox" id="invUsed" onchange="updateInvAddPreview()"> ♻️ Használt (nem eladható)</label>
                     </div>
                 </div>
             </div>
@@ -1993,6 +1998,7 @@
     }
 
     /* egyedi partner-szabály (a bot adja): fix % kedvezmény, vagy haszonrész (a tiszta haszon x%-a a partneré) */
+    window.__partnerRules = { 'red zone': { mode: 'share', pct: 40 } };  /* alapból beépítve; a bot listája (config) felülírja */
     function ruleFor(role, name) { return role === 'tier' ? (window.__partnerRules || {})[String(name || '').toLowerCase()] : null; }
     function calcDisc(role, name, rawSell, rawCost) {
         const r = ruleFor(role, name);
@@ -2151,7 +2157,7 @@
         const qty = Math.max(0, parseInt(document.getElementById('invQty').value, 10) || 0);
         state.invQty = qty;
         const sellUnit = PRICES[state.invCategory][state.invRarity].sell;
-        document.getElementById('invAddPreviewPrice').textContent = `Érték: ${money(qty * sellUnit)}`;
+        document.getElementById('invAddPreviewPrice').textContent = document.getElementById('invUsed').checked ? 'Használt · nincs érték' : `Érték: ${money(qty * sellUnit)}`;
     }
 
     function showInvUndo(label, restoreFn) {
@@ -2184,9 +2190,10 @@
         if (qty <= 0) return;
         const sell = PRICES[state.invCategory][state.invRarity].sell;
         const cost = getUnitCost(state.invCategory, state.invRarity, 'own');
-        const existing = state.invItems.find(x => x.cat === state.invCategory && x.cal === state.invCaliber && x.rar === state.invRarity);
+        const used = !!document.getElementById('invUsed').checked;
+        const existing = state.invItems.find(x => x.cat === state.invCategory && x.cal === state.invCaliber && x.rar === state.invRarity && !!x.used === used);
         if (existing) existing.qty += qty;
-        else state.invItems.push({ cat: state.invCategory, cal: state.invCaliber, rar: state.invRarity, qty, cost, sell, mode: 'own' });
+        else state.invItems.push({ cat: state.invCategory, cal: state.invCaliber, rar: state.invRarity, qty, cost, sell, mode: 'own', ...(used ? { used: true } : {}) });
         hideInvUndo();
         saveInventoryState();
         renderInvCart();
@@ -2233,7 +2240,7 @@
             setFeedback('Nincs tétel a leltárban az átadáshoz.', 'var(--warn)');
             return;
         }
-        state.invItems.forEach(x => {
+        state.invItems.filter(x => !x.used).forEach(x => {
             const existing = state.cart.find(c => c.cat === x.cat && c.cal === x.cal && c.rar === x.rar && (c.mode || state.materialMode) === state.materialMode);
             if (existing) existing.qty += x.qty;
             else {
@@ -2268,11 +2275,12 @@
                         <span>${escapeHtml(x.cal)}</span>
                         ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''}
                         ${rarityTagHtml(x.rar)}
+                        ${x.used ? '<span style="font-size:.64rem;font-weight:800;color:#a8a29e;border:1px solid #57534e;border-radius:6px;padding:1px 6px;white-space:nowrap">♻️ használt</span>' : ''}
                     </div>
                     <div class="cart-ctrl">
                         <button type="button" class="step-btn" aria-label="Kevesebb" onclick="stepInvItemQty(${i}, -1)">−</button>
                         <button type="button" class="step-btn" aria-label="Több" onclick="stepInvItemQty(${i}, 1)">+</button>
-                        <span class="cart-sum" style="color:#fde047;">${money(x.qty * unitSell)}</span>
+                        <span class="cart-sum" style="color:${x.used ? '#a8a29e' : '#fde047'};">${x.used ? '—' : money(x.qty * unitSell)}</span>
                         <button type="button" class="step-btn rm" aria-label="Tétel törlése" onclick="removeInvItem(${i})">✕</button>
                     </div>
                 </div>
@@ -2281,8 +2289,9 @@
     }
 
     function getInventoryTotals() {
-        let totalValue = 0, factoryCost = 0, boughtCost = 0, ammoCount = 0, magCount = 0;
+        let totalValue = 0, factoryCost = 0, boughtCost = 0, ammoCount = 0, magCount = 0, usedCount = 0;
         state.invItems.forEach(x => {
+            if (x.used) { usedCount += x.qty; return; }
             const p = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar] : { sell: x.sell || 0, cost: x.cost || 0 };
             const ownUnit = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, 'own') : (x.cost || 0);
             totalValue += x.qty * p.sell;
@@ -2291,7 +2300,7 @@
             if (x.cat === 'ammo' || x.cat === 'shotgun') ammoCount += x.qty;
             else magCount += x.qty;
         });
-        return { totalValue, factoryCost, boughtCost, profit: totalValue - factoryCost, ammoCount, magCount };
+        return { totalValue, factoryCost, boughtCost, profit: totalValue - factoryCost, ammoCount, magCount, usedCount };
     }
 
     async function copyInventorySummary() {
@@ -2299,7 +2308,7 @@
         const t = getInventoryTotals();
         const lines = state.invItems.map(x => {
             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
-            return `• ${x.qty} db ${x.cal} (${x.rar}) — ${money(x.qty * unitSell)}`;
+            return `• ${x.qty} db ${x.cal} (${x.rar}) — ${x.used ? 'használt, nem eladható' : money(x.qty * unitSell)}`;
         });
         const noteLine = state.invNote.trim() ? `Megjegyzés: ${state.invNote.trim()}\n` : '';
         await navigator.clipboard.writeText(`ZERO Leltár\n${lines.join('\n')}\n${noteLine}Gyári önköltség: ${money(t.factoryCost)}\nBecsült haszon: +${money(t.profit)}\nLeltár összérték: ${money(t.totalValue)}`);
@@ -2397,7 +2406,7 @@
 
         if (snap.tab === 'inventory') {
             let totalValue = 0, factoryCost = 0, boughtCost = 0, ammoCount = 0, magCount = 0;
-            items.forEach(x => {
+            items.filter(x => !x.used).forEach(x => {
                 const p = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar] : { sell: x.sell || 0, cost: x.cost || 0 };
                 const ownUnit = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, 'own') : (x.cost || 0);
                 totalValue += x.qty * p.sell;
@@ -2414,17 +2423,18 @@
                 { name: 'Készlet mennyiség', value: `${ammoCount.toLocaleString('hu-HU')} db lőszer · ${magCount.toLocaleString('hu-HU')} db tár`, inline: true },
                 {
                     name: 'Tételek',
-                    value: items.length
-                        ? items.map(x => {
+                    value: items.filter(x => !x.used).length
+                        ? items.filter(x => !x.used).map(x => {
                             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
                             return `• **${x.qty} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell)}\``;
                         }).join('\n')
-                        : '*Nincs tétel*',
+                        : '*Nincs eladható tétel*',
                     inline: false
                 },
                 { name: 'Gyári önköltség', value: `${money(factoryCost)} (vett: ${money(boughtCost)})`, inline: true },
                 { name: 'Becsült haszon', value: `**+${money(profit)}**`, inline: true }
             ];
+            if (items.some(x => x.used)) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `• **${x.qty} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
             if ((snap.saleNote || snap.invNote || '').trim()) {
                 fields.push({ name: 'Megjegyzés', value: (snap.saleNote || snap.invNote).trim(), inline: false });
             }
@@ -2479,7 +2489,7 @@
             updateLocalQuote(t);
         } else {
             const t = getInventoryTotals();
-            document.getElementById('invCountBadge').textContent = `${t.ammoCount.toLocaleString('hu-HU')} db lőszer · ${t.magCount.toLocaleString('hu-HU')} db tár`;
+            document.getElementById('invCountBadge').textContent = `${t.ammoCount.toLocaleString('hu-HU')} db lőszer · ${t.magCount.toLocaleString('hu-HU')} db tár` + (t.usedCount ? ` · ♻️ ${t.usedCount.toLocaleString('hu-HU')} db használt` : '');
             document.getElementById('invFactoryCost').textContent = money(t.factoryCost);
             document.getElementById('invBoughtCost').textContent = money(t.boughtCost);
             document.getElementById('invProfit').textContent = '+' + money(t.profit);
@@ -2502,12 +2512,12 @@
     function formatPreviewValue(name, raw) {
         const clean = raw.replace(/\*\*/g, '').replace(/`/g, '');
         if (name !== 'Tételek') return escapeHtml(clean).replace(/\n/g, '<br>');
-        const list = state.tab === 'inventory' ? state.invItems : state.cart;
+        const list = state.tab === 'inventory' ? state.invItems.filter(x => !x.used) : state.cart;
         if (!list.length) return escapeHtml(clean);
         return list.map(x => {
             const meta = getCaliberMeta(x.cat, x.cal);
             const unitSell = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell;
-            const valSuffix = state.tab === 'inventory' ? `<span style="color:#fde047;font-family:var(--mono);font-size:0.72rem;">— ${money(x.qty * unitSell)}</span>` : '';
+            const valSuffix = state.tab === 'inventory' ? (x.used ? '<span style="font-size:.64rem;font-weight:800;color:#a8a29e;border:1px solid #57534e;border-radius:6px;padding:1px 6px;white-space:nowrap">♻️ használt</span>' : `<span style="color:#fde047;font-family:var(--mono);font-size:0.72rem;">— ${money(x.qty * unitSell)}</span>`) : '';
             return `<div class="order-line">${getItemSvg(x.cat, x.cal, true)} • <strong>${x.qty} db</strong> ${escapeHtml(x.cal)} ${meta.chip ? `<span class="spec-chip ${meta.cls}">${escapeHtml(meta.chip)}</span>` : ''} ${rarityTagHtml(x.rar)} ${valSuffix}</div>`;
         }).join('');
     }
@@ -3536,11 +3546,17 @@
   $('minStock').value = localStorage.getItem('zero_min_stock') || '100';
   $('minStock').oninput = e => { try { localStorage.setItem('zero_min_stock', e.target.value); } catch {} paintStock(); };
   const isLow = i => i.qty <= 0 || (Number.isFinite(i.min) && i.min > 0 && i.qty < i.min);
+  function paintUsedStock(box) {
+    const used = (lastOv && lastOv.stock) ? (lastOv.used || []) : state.invItems.filter(x => x.used);
+    if (!used.length) return;
+    box.appendChild(el('div', '♻️ Használt (nem eladható)', 'sec-title'));
+    used.forEach(i => { const row = el('div', null, 'stk usedrow'), cat = (CATEGORIES.find(c => c.id === i.cat) || {}).label || i.cat; row.append(el('span', `${i.cal || cat} · ${i.rar}`), el('div'), el('strong', `${Number(i.qty).toLocaleString('hu-HU')} db`)); box.appendChild(row); });
+  }
   function paintStock() {
     const localMin = Math.max(0, parseInt($('minStock').value, 10) || 0), box = $('dStock'); box.textContent = '';
-    const server = !!(lastOv && lastOv.stock && lastOv.stock.length), items = server ? lastOv.stock : state.invItems;
+    const server = !!(lastOv && lastOv.stock && lastOv.stock.length), items = server ? lastOv.stock : state.invItems.filter(x => !x.used);
     $('minWrap').hidden = server; $('minNote').hidden = !server;
-    if (!items.length) { box.appendChild(el('small', 'A leltár üres — vegyél fel készletet a Leltár fülön.')); return; }
+    if (!items.length) { box.appendChild(el('small', 'A leltár üres — vegyél fel készletet a Leltár fülön.')); paintUsedStock(box); return; }
     const minOf = i => server && Number.isFinite(i.min) ? i.min : localMin, lowOf = i => i.qty <= 0 || (minOf(i) > 0 && i.qty < minOf(i));
     const top = Math.max(...items.map(i => Math.max(minOf(i) * 2, i.qty)), 1);
     [...items].sort((a, b) => (lowOf(b) - lowOf(a)) || (a.qty - b.qty)).forEach(i => {
@@ -3552,6 +3568,7 @@
       if (server && i.days != null && i.qty > 0 && i.days <= 14) { const f2 = el('small', '🔮 ' + daysTxt(i.days), 'fc' + (i.days <= 2 ? ' soon' : '')); f2.title = `Az utóbbi napok átlagos fogyása: ${i.perDay} db/nap`; name.appendChild(f2); }
       row.append(name, m, el('strong', `${low ? '⚠ ' : ''}${i.qty} db`)); box.appendChild(row);
     });
+    paintUsedStock(box);
   }
   const _sd = showDash; showDash = on => { _sd(on); if (on) paintStock(); };
   const _as3 = window.__afterSend; window.__afterSend = ed => { _as3(ed); paintStock(); };
