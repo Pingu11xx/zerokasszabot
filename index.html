@@ -3562,11 +3562,12 @@
     [...items].sort((a, b) => (lowOf(b) - lowOf(a)) || (a.qty - b.qty)).forEach(i => {
       const mn = minOf(i), low = lowOf(i);
       const row = el('div', null, 'stk' + (low ? ' low' : '')), m = el('div', null, 'meter'), f = document.createElement('i');
-      f.style.width = Math.min(100, Math.round(i.qty / top * 100)) + '%'; m.appendChild(f);
+      f.style.width = Math.max(0, Math.min(100, Math.round(i.qty / top * 100))) + '%'; m.appendChild(f);
       const cat = (CATEGORIES.find(c => c.id === i.cat) || {}).label || i.cat, name = el('span', `${i.cal || cat} · ${i.rar}`);
+      if (i.qty < 0) { const ov = el('small', `túlfogyott ${(-i.qty).toLocaleString('hu-HU')} db`, 'min'); ov.title = 'Többet adtunk el, mint amennyi a legutóbbi leltárban volt — vegyél fel új leltárt.'; name.appendChild(ov); }
       if (mn > 0) name.appendChild(el('small', `min ${mn}`, 'min'));
       if (server && i.days != null && i.qty > 0 && i.days <= 14) { const f2 = el('small', '🔮 ' + daysTxt(i.days), 'fc' + (i.days <= 2 ? ' soon' : '')); f2.title = `Az utóbbi napok átlagos fogyása: ${i.perDay} db/nap`; name.appendChild(f2); }
-      row.append(name, m, el('strong', `${low ? '⚠ ' : ''}${i.qty} db`)); box.appendChild(row);
+      row.append(name, m, el('strong', `${low ? '⚠ ' : ''}${Math.max(0, i.qty)} db`)); box.appendChild(row);
     });
     paintUsedStock(box);
   }
