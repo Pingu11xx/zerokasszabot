@@ -1192,7 +1192,7 @@
                         </button>
                         <button type="button" class="p-card" data-role="drock" data-name="D-Rock" onclick="selectPartner('drock', 'D-Rock')">
                             <span>D-Rock</span>
-                            <span class="p-tag fix-gold">FIX -50%</span>
+                            <span class="p-tag fix-gold">ritkaság: -50/-40/-30%</span>
                         </button>
                     </div>
                 </div>
@@ -1216,6 +1216,14 @@
                 <div class="t-row"><span>Kedvezmény</span><span id="sDisc">0 $</span></div>
                 <div class="t-row t-profit"><span>Tiszta haszon</span><span id="sProfit">0 $</span></div>
                 <div class="t-row t-grand"><span>Végösszeg</span><span id="sTotal">0 $</span></div>
+                <div id="oreBox" hidden style="margin:8px 0 2px;padding:8px 10px;border:1px dashed var(--border, #3f3f46);border-radius:10px">
+                    <div class="t-row"><span>🪨 Érc <small id="oreRateTxt" style="color:var(--text-dim)"></small></span>
+                        <span><input type="number" id="oreQty" min="0" step="1" placeholder="0" style="width:96px" aria-label="Érc mennyisége (db)" oninput="setOre(this.value)"> db
+                        <button type="button" class="btn-ghost btn-xs" id="btnOreAll" onclick="oreAll()" title="Annyi érc, ami az egész rendelést fedezi">Mind ércben</button></span></div>
+                    <div class="t-row"><span>Érc értéke</span><span id="oreVal">0 $</span></div>
+                    <div class="t-row t-grand"><span>Készpénzben fizetendő</span><span id="oreCash">0 $</span></div>
+                    <small id="oreHint" style="color:var(--text-dim)"></small>
+                </div>
                 <div class="quote-bar" id="sQuoteBar">
                     <span id="sQuote">Vevői végösszeg (csak itt): adj hozzá tételt.</span>
                     <button type="button" class="btn-copy" id="btnCopyQuote" onclick="copyCustomerQuote()">Árajánlat másolása</button>
@@ -1424,7 +1432,7 @@
 
 
 <script>
-    const BOT_API_URL = 'https://diego-building-roots-decimal.trycloudflare.com'   ;
+    const BOT_API_URL = 'https://leadership-sand-luxury-uniform.trycloudflare.com' ;
     const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
     const fetchT = (url, opts = {}, ms = 12000) => {
         const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -1605,6 +1613,7 @@
         partnerName: 'Sima vevő',
         status: 'paid',
         saleNote: '',
+        oreQty: 0,
         invCategory: 'ammo',
         invCaliber: CALIBERS.ammo[0].name,
         invRarity: 'Mythic',
@@ -1773,6 +1782,7 @@
                 renderCart();
                 selectPartner(e.partnerRole || 'other', e.partnerName || 'Sima vevő');
                 selectStatus(e.status === 'pending' ? 'pending' : 'paid');
+                state.oreQty = Number(e.oreQty) || 0;
                 state.saleNote = e.saleNote || '';
                 document.getElementById('saleNote').value = state.saleNote;
             } else if (targetTab === 'inventory') {
@@ -1997,17 +2007,36 @@
         render();
     }
 
-    /* egyedi partner-szabály (a bot adja): fix % kedvezmény, vagy haszonrész (a tiszta haszon x%-a a partneré) */
+    /* egyedi partner-szabály (a bot adja): fix %, haszonrész, ritkaság szerinti kedvezmény · érc-árfolyam partnerenként */
     window.__partnerRules = { 'red zone': { mode: 'share', pct: 40 } };  /* alapból beépítve; a bot listája (config) felülírja */
-    function ruleFor(role, name) { return role === 'tier' ? (window.__partnerRules || {})[String(name || '').toLowerCase()] : null; }
-    function calcDisc(role, name, rawSell, rawCost) {
+    window.__partnerOre = null;                                           /* null = még nem jött config: ideiglenesen a név eleje alapján */
+    var DROCK_RULE = { mode: 'rarity', pct: 0, map: { Mythic: 50, Legendary: 40, Epic: 30 } };
+    var RAR_ORDER = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common'];
+    function ruleFor(role, name) {
+        if (role === 'other') return null;
+        const r = (window.__partnerRules || {})[String(name || '').toLowerCase()];
+        return r || (role === 'drock' ? DROCK_RULE : null);
+    }
+    function rarityText(mp) { return RAR_ORDER.filter(r => mp[r]).map(r => `${r} −${mp[r]}%`).join(' · '); }
+    function oreRateFor(role, name) {
+        if (role === 'other') return 0;
+        const n = String(name || '').toLowerCase(), m = window.__partnerOre;
+        if (m) return Number(m[n]) || 0;
+        return /^adam/.test(n) ? 38 : /^frank/.test(n) ? 35 : 0;
+    }
+    function calcDisc(role, name, rawSell, rawCost, items) {
         const r = ruleFor(role, name);
+        if (r && r.mode === 'rarity') {
+            const raw = (items || []).reduce((s, x) => { const us = (x.cat && x.rar && PRICES[x.cat]?.[x.rar]) ? PRICES[x.cat][x.rar].sell : x.sell; return s + x.qty * us * (r.map[x.rar] || 0) / 100; }, 0);
+            const v = Math.round(raw); return { pct: rawSell ? Math.round(v / rawSell * 100) : 0, val: v };
+        }
         if (r && r.mode === 'share') { const v = Math.round(Math.max(0, rawSell - rawCost) * r.pct / 100); return { pct: rawSell ? Math.round(v / rawSell * 100) : 0, val: v }; }
         if (r) return { pct: r.pct, val: Math.round(rawSell * r.pct / 100) };
         const p = getDiscountPercent(role, rawSell); return { pct: p, val: Math.round(rawSell * (p / 100)) };
     }
     function partnerLabel(role, name, pct) {
         const r = ruleFor(role, name);
+        if (r && r.mode === 'rarity') return `${name} (${rarityText(r.map)})`;
         return r && r.mode === 'share' ? `${name} (haszonrész: övék ${r.pct}%)` : pct ? `${name} (-${pct}%)` : name;
     }
 
@@ -2334,11 +2363,33 @@
         });
         const activeMode = getEffectiveMode();
         const costTag = getCostTag(activeMode);
-        const dd = calcDisc(state.partnerRole, state.partnerName, rawSell, rawCost);
+        const dd = calcDisc(state.partnerRole, state.partnerName, rawSell, rawCost, state.cart);
         const discPct = dd.pct, discVal = dd.val;
         const total = rawSell - discVal;
         const profit = total - rawCost;
-        return { rawSell, rawCost, activeMode, costTag, discPct, discVal, total, profit };
+        const oreRate = oreRateFor(state.partnerRole, state.partnerName), oreQty = oreRate ? Math.max(0, Math.floor(Number(state.oreQty) || 0)) : 0;
+        const oreValue = oreQty * oreRate, cashDue = Math.max(0, total - oreValue), oreLeft = Math.max(0, oreValue - total);
+        return { rawSell, rawCost, activeMode, costTag, discPct, discVal, total, profit, oreRate, oreQty, oreValue, cashDue, oreLeft };
+    }
+
+    function setOre(v) { state.oreQty = Math.max(0, Math.floor(Number(v) || 0)); render(); }
+    function oreAll() { const t = getSaleTotals(); if (!t.oreRate || !t.total) return; state.oreQty = Math.ceil(t.total / t.oreRate); render(); }
+    function paintOre(t) {
+        const box = document.getElementById('oreBox'); if (!box) return;
+        const pk = state.partnerRole + '|' + state.partnerName;
+        if (state._orePk !== pk) { state._orePk = pk; state.oreQty = 0; }     /* másik vevő: nulláról indul */
+        const on = t.oreRate > 0; box.hidden = !on;
+        if (!on) { state.oreQty = 0; return; }
+        const inp = document.getElementById('oreQty'), fmt = n => Number(n).toLocaleString('hu-HU');
+        if (document.activeElement !== inp) inp.value = state.oreQty ? state.oreQty : '';
+        document.getElementById('oreRateTxt').textContent = `· ${money(t.oreRate)}/db`;
+        document.getElementById('oreVal').textContent = money(t.oreValue);
+        document.getElementById('oreCash').textContent = money(t.cashDue);
+        document.getElementById('oreHint').textContent = !t.oreQty
+            ? (t.total ? `Ha érccel fizet: ${fmt(Math.ceil(t.total / t.oreRate))} db érc fedezné az egész rendelést.` : 'Add meg, hány db ércet ad — a keretből választhatsz tételeket.')
+            : t.oreLeft >= t.oreRate ? `Még ${money(t.oreLeft)} értékű árut vihet az ércből (≈ ${fmt(Math.floor(t.oreLeft / t.oreRate))} db érc).`
+            : t.cashDue > 0 ? `Az érc a rendelés ${Math.round(t.oreValue / t.total * 100)}%-át fedezi, a többit készpénzben fizeti.` : 'Az érc pontosan fedezi a rendelést.';
+        if (t.oreQty && t.rawSell) document.getElementById('sQuote').innerHTML += ` · érc: <strong>${money(t.oreValue)}</strong> → készpénz: <strong>${money(t.cashDue)}</strong>`;
     }
 
     function updateLocalQuote(t) {
@@ -2348,7 +2399,7 @@
         const isActiveTier = state.partnerRole === 'drock' || state.partnerRole === 'rustata' || state.partnerRole === 'tier' || t.rawSell >= TIER_1;
         barEl.classList.toggle('tier-hit', isActiveTier);
         const rl = ruleFor(state.partnerRole, state.partnerName);
-        if (rl) { barEl.classList.add('tier-hit'); quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · ${escapeHtml(state.partnerName)} (${rl.mode === 'share' ? `haszonrész: övék ${rl.pct}% a tiszta haszonból` : `fix -${rl.pct}%`})`; return; }
+        if (rl) { barEl.classList.add('tier-hit'); quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · ${escapeHtml(state.partnerName)} (${rl.mode === 'rarity' ? escapeHtml(rarityText(rl.map)) : rl.mode === 'share' ? `haszonrész: övék ${rl.pct}% a tiszta haszonból` : `fix -${rl.pct}%`})`; return; }
         if (state.partnerRole === 'drock') { quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · D-Rock (-50% aktív)`; return; }
         if (state.partnerRole === 'rustata') { quoteEl.innerHTML = `Vevői ár: <strong>${money(t.total)}</strong> · Rustata (-30% aktív)`; return; }
         if (state.partnerRole === 'tier') {
@@ -2374,7 +2425,8 @@
             return `• ${x.qty} db ${x.cal} (${x.rar}) — ${money(x.qty * unitSell)}`;
         });
         const discLine = t.discPct ? `Kedvezmény: -${t.discPct}%\n` : '';
-        await navigator.clipboard.writeText(`Árajánlat\n${lines.join('\n')}\n${discLine}Végösszeg: ${money(t.total)}`);
+        const oreLine = t.oreQty ? `\nÉrc: ${t.oreQty} db × ${t.oreRate} $ = ${money(t.oreValue)}\nKészpénzben fizetendő: ${money(t.cashDue)}` : '';
+        await navigator.clipboard.writeText(`Árajánlat\n${lines.join('\n')}\n${discLine}Végösszeg: ${money(t.total)}${oreLine}`);
         setFeedback('Vevői árajánlat vágólapra másolva.', 'var(--ok)');
     }
 
@@ -2391,7 +2443,7 @@
             `Partner: ${state.partnerName}${discPart}\n` +
             `Státusz: ${statusText}\n` +
             `${lines.join('\n')}\n` +
-            `Végösszeg: ${money(t.total)}${noteLine}`;
+            `Végösszeg: ${money(t.total)}${t.oreQty ? `\nÉrc: ${t.oreQty} db × ${t.oreRate} $ = ${money(t.oreValue)}\nKészpénzben: ${money(t.cashDue)}` : ''}${noteLine}`;
         await navigator.clipboard.writeText(text);
         setFeedback('Elszámolási üzenet vágólapra másolva.', 'var(--ok)');
     }
@@ -2447,7 +2499,7 @@
                 const unitCost = (x.cat && x.rar) ? getUnitCost(x.cat, x.rar, x.mode || mode) : x.cost;
                 rawCost += x.qty * unitCost;
             });
-            const dd = calcDisc(snap.partnerRole || 'other', snap.partnerName, rawSell, rawCost);
+            const dd = calcDisc(snap.partnerRole || 'other', snap.partnerName, rawSell, rawCost, items);
             const discPct = dd.pct;
             const total = rawSell - dd.val;
             const profit = total - rawCost;
@@ -2463,6 +2515,12 @@
                 { name: 'Önköltség', value: costDisplay, inline: true },
                 { name: 'Tiszta haszon', value: `**${profit >= 0 ? '+' : ''}${money(profit)}**`, inline: true }
             ];
+            const oRate = oreRateFor(snap.partnerRole || 'other', snap.partnerName), oQty = oRate ? Math.max(0, Math.floor(Number(snap.oreQty) || 0)) : 0;
+            if (oQty) {
+                const oVal = oQty * oRate, oCash = Math.max(0, total - oVal), oLeft = Math.max(0, oVal - total);
+                fields.push({ name: '🪨 Érc', value: `**${oQty.toLocaleString('hu-HU')} db** × ${oRate} $ = **${money(oVal)}**`, inline: true },
+                            { name: '💵 Készpénzben fizetendő', value: oCash > 0 ? `**${money(oCash)}**` : '**nincs — az érc fedezi**' + (oLeft >= oRate ? `\n(még ${money(oLeft)} értékű árut vihet az ércből)` : ''), inline: true });
+            }
             if ((snap.saleNote || '').trim()) fields.push({ name: 'Megjegyzés', value: snap.saleNote.trim(), inline: false });
         }
 
@@ -2488,6 +2546,7 @@
             document.getElementById('sProfit').textContent = (t.profit >= 0 ? '+' : '') + money(t.profit);
             document.getElementById('sTotal').textContent = '+' + money(t.total);
             updateLocalQuote(t);
+            paintOre(t);
         } else {
             const t = getInventoryTotals();
             document.getElementById('invCountBadge').textContent = `${t.ammoCount.toLocaleString('hu-HU')} db lőszer · ${t.magCount.toLocaleString('hu-HU')} db tár` + (t.usedCount ? ` · ♻️ ${t.usedCount.toLocaleString('hu-HU')} db használt` : '');
@@ -2506,7 +2565,8 @@
             partnerName: state.partnerName,
             status: state.status,
             saleNote: state.tab === 'inventory' ? state.invNote : state.saleNote,
-            invNote: state.invNote
+            invNote: state.invNote,
+            oreQty: state.tab === 'inventory' ? 0 : state.oreQty
         });
     }
 
@@ -2800,6 +2860,7 @@
             status: state.status,
             saleNote: isInv ? state.invNote.trim() : state.saleNote.trim(),
             invNote: state.invNote.trim(),
+            oreQty: isInv ? 0 : state.oreQty,
             total
         };
 
@@ -2851,6 +2912,7 @@
             renderCart();
             selectPartner(item.partnerRole || 'other', item.partnerName || 'Sima vevő');
             selectStatus(item.status === 'pending' ? 'pending' : 'paid');
+            state.oreQty = Number(item.oreQty) || 0;
             state.saleNote = item.saleNote || '';
             document.getElementById('saleNote').value = state.saleNote;
         }
@@ -3306,7 +3368,7 @@
   }
   function saveDraft() {
     if (!ready || state.editEntryId) return;
-    storageSet(DRAFT_KEY, JSON.stringify({ cart: state.cart, mat: state.materialMode, role: state.partnerRole, name: state.partnerName, status: state.status, note: state.saleNote }));
+    storageSet(DRAFT_KEY, JSON.stringify({ cart: state.cart, mat: state.materialMode, role: state.partnerRole, name: state.partnerName, status: state.status, note: state.saleNote, ore: state.oreQty }));
   }
   const _r = window.render;
   window.render = () => { _r(); paintSticky(); saveDraft(); };
@@ -3329,9 +3391,11 @@
     $('grpOtherLabel').textContent = `Sima vevő (${k(TIER_1)}+: -5% · ${k(TIER_2)}+: -10%)`;
     $('tagOther').textContent = `${k(TIER_1)}: -5% · ${k(TIER_2)}: -10%`;
     $('grpTierLabel').textContent = `Partnerek (<${k(TIER_1)}: -10% · +5%/${k(TIER_1)} · max -${PARTNER_MAX_DISCOUNT}% ${k(PARTNER_CAP_AMOUNT)}+-tól)`;
-    document.querySelectorAll('.p-card[data-role="tier"]').forEach(c => {
-      const r = (window.__partnerRules || {})[(c.dataset.name || '').toLowerCase()], t = c.querySelector('.p-tag');
-      if (t) t.textContent = r ? (r.mode === 'share' ? `haszonrész: övék ${r.pct}%` : `fix -${r.pct}%`) : `-10% · max -${PARTNER_MAX_DISCOUNT}% (${k(PARTNER_CAP_AMOUNT)})`;
+    document.querySelectorAll('.p-card[data-role="tier"], .p-card[data-role="drock"], .p-card[data-role="rustata"]').forEach(c => {
+      const role = c.dataset.role, nm = c.dataset.name || '', r = ruleFor(role, nm), t = c.querySelector('.p-tag'); if (!t) return;
+      const ore = oreRateFor(role, nm), oreTxt = ore ? ` · 🪨 ${ore}$/db` : '';
+      if (r) t.textContent = (r.mode === 'rarity' ? 'ritkaság: -' + RAR_ORDER.filter(q => r.map[q]).map(q => r.map[q]).join('/-') + '%' : r.mode === 'share' ? `haszonrész: övék ${r.pct}%` : `fix -${r.pct}%`) + oreTxt;
+      else if (role === 'tier') t.textContent = `-10% · max -${PARTNER_MAX_DISCOUNT}% (${k(PARTNER_CAP_AMOUNT)})` + oreTxt;
     });
   }
   const _sc = window.syncServerConfig;
@@ -3407,6 +3471,7 @@
   const today = () => new Date().toLocaleDateString('sv-SE');
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   window.__afterSend = isEditing => {
+    if (!isEditing) state.oreQty = 0;  /* az érc mennyisége a küldés után nulláról indul */
     if (isEditing || state.tab !== 'sale' || !state.cart.length) return;
     const t = load('zero_today', null), cur = t && t.d === today() ? t : { d: today(), total: 0, n: 0 };
     cur.total += getSaleTotals().total; cur.n++;
@@ -3785,12 +3850,16 @@
       paintExpCats();
     }
     window.__partnerRules = {};
-    Object.entries(cfg.partnerRules || {}).forEach(([n, r]) => { if (r && (r.mode === 'fix' || r.mode === 'share') && r.pct > 0 && r.pct < 100) window.__partnerRules[String(n).toLowerCase()] = { mode: r.mode, pct: Number(r.pct) }; });
+    Object.entries(cfg.partnerRules || {}).forEach(([n, r]) => {
+      if (r && r.mode === 'rarity' && r.map && typeof r.map === 'object') { const mp = {}; Object.entries(r.map).forEach(([q, v]) => { if (Number(v) > 0 && Number(v) <= 90) mp[q] = Number(v); }); if (Object.keys(mp).length) window.__partnerRules[String(n).toLowerCase()] = { mode: 'rarity', pct: 0, map: mp }; }
+      else if (r && (r.mode === 'fix' || r.mode === 'share') && r.pct > 0 && r.pct < 100) window.__partnerRules[String(n).toLowerCase()] = { mode: r.mode, pct: Number(r.pct) };
+    });
+    if (cfg.partnerOre && typeof cfg.partnerOre === 'object') { window.__partnerOre = {}; Object.entries(cfg.partnerOre).forEach(([n, v]) => { if (Number(v) > 0) window.__partnerOre[String(n).toLowerCase()] = Number(v); }); }
     if (!Array.isArray(cfg.partners)) return;
     const names = [...new Set(cfg.partners.map(s => String(s).trim()).filter(Boolean))].slice(0, 60);
     /* a már kiválasztott (esetleg azóta törölt) partner megmarad, hogy egy régi eladás szerkesztése ne változtassa meg az árat */
     if (state.partnerRole === 'tier' && state.partnerName && !names.includes(state.partnerName)) names.push(state.partnerName);
-    const key = JSON.stringify([names, window.__partnerRules]); if (key === lastPartners) return; lastPartners = key;
+    const key = JSON.stringify([names, window.__partnerRules, window.__partnerOre]); if (key === lastPartners) return; lastPartners = key;
     const grid = $('grpTierLabel').nextElementSibling; grid.textContent = '';
     names.forEach(n => {
       const b = el('button', null, 'p-card'); b.type = 'button'; b.dataset.role = 'tier'; b.dataset.name = n;
@@ -3870,7 +3939,7 @@
       setMaterialMode(draft.mat === 'own' ? 'own' : 'bought');
       selectPartner(draft.role, draft.name);
       selectStatus(draft.status === 'pending' ? 'pending' : 'paid');
-      state.saleNote = draft.note || ''; $('saleNote').value = state.saleNote;
+      state.saleNote = draft.note || ''; $('saleNote').value = state.saleNote; state.oreQty = Number(draft.ore) || 0;
       renderCart();
       if (state.cart.length) toast('Előző, be nem fejezett kosár visszaállítva.', 'var(--accent)');
     }
