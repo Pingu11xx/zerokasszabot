@@ -923,7 +923,7 @@ async function loadMe() {
 function renderWho() {
   const w = $('who');
   w.classList.toggle('anon', !S.me.u);
-  w.innerHTML = S.me.u ? `👤 ${esc(S.me.name || 'Azonosítva')}${S.me.leader ? ' <small>VEZETŐ</small>' : ''}` : '👤 Nem azonosított';
+  w.innerHTML = S.me.u ? `👤 ${esc(S.me.name || 'Azonosítva')}${S.me.leader ? ' <small>FEJLESZTŐ</small>' : ''}` : '👤 Nem azonosított';
   w.title = S.me.u ? 'A /kassza linkkel azonosítva — a saját tételeidet szerkesztheted' : 'Nyisd meg egyszer a /kassza paranccsal kapott linket';
   $('identityNotice').hidden = !!S.me.u || ls.raw(KEYS.idNote) === '1';
 }
