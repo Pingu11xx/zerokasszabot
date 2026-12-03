@@ -288,7 +288,8 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 
 /* áttekintés */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-@media (max-width: 760px) { .kpis { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi strong { font-size: 19px; } .kpi { padding: 11px 12px; } }
+.kpi { min-width: 0; } .kpi strong { overflow-wrap: anywhere; }
 .kpi { background: var(--card); border: 1px solid var(--border); border-top: 2px solid var(--kc, var(--border-2)); border-radius: 12px; padding: 12px 14px; }
 .kpi span { font: 800 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
 .kpi strong { display: block; font: 800 24px/1.2 var(--mono); margin: 7px 0 3px; color: var(--kc, var(--text)); }
@@ -308,6 +309,18 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .meter-row strong { text-align: right; font-family: var(--mono); }
 @media (max-width: 640px) { .meter-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; } .meter-row .meter { grid-column: 1 / -1; grid-row: 2; } }
 .st { font: 800 10px/1 var(--mono); padding: 4px 7px; border-radius: 7px; }
+.head.wrap { flex-wrap: wrap; gap: 8px; }
+.seg.mini { gap: 4px; } .seg.mini .btn { padding: 6px 11px; font-size: 12px; min-height: 0; }
+.subhead { font: 800 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin: 16px 0 6px; }
+#rChart { margin-top: 14px; height: 120px; gap: 4px; }
+#rChart.dense .bar small { font-size: 9px; }
+.trend { font-weight: 800; } .trend.up { color: var(--ok); } .trend.down { color: var(--err); }
+.rep-cols { gap: 0 var(--gap); }
+.rep-foot { margin-top: 14px; font-size: 12px; color: var(--text-dim); }
+.search-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.search-bar .chk input { width: auto; height: auto; margin: 0; flex: none; }
+.search-bar .chk { font-size: 12.5px; color: var(--text-dim); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+@media (max-width: 640px) { .search-bar { display: flex; flex-wrap: wrap; } .search-bar input { flex: 1 0 100%; } .trow { gap: 7px; font-size: 13px; } .trow-who { line-height: 1.3; overflow-wrap: anywhere; } }
 .st.ok { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-bd); } .st.warn { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-bd); }
 .sid { font: 700 10.5px var(--mono); color: var(--text-muted); cursor: pointer; margin-left: 4px; } .sid:hover { color: var(--accent); }
 
@@ -380,6 +393,7 @@ dialog p { color: var(--text-dim); margin-bottom: 14px; white-space: pre-line; }
     <button type="button" class="btn xs ghost" data-action="dismiss-identity">Értem</button>
   </div>
   <div class="notice err" id="offlineNotice" hidden></div>
+  <div class="notice info" id="versionNotice" hidden></div>
 
   <section class="panel drawer" id="priceDrawer" hidden aria-label="Árlista">
     <div class="drawer-head">
@@ -496,11 +510,39 @@ dialog p { color: var(--text-dim); margin-bottom: 14px; white-space: pre-line; }
       <!-- ================= ÁTTEKINTÉS ================= -->
       <section class="view" data-view="dash" role="tabpanel" hidden>
         <div class="kpis" id="dKpis"></div>
-        <div class="cols2">
-          <div class="block"><div class="head"><div class="title">Elmúlt 7 nap — bevétel</div></div><div class="bars" id="dChart"></div></div>
-          <div class="block"><div class="head"><div class="title">Függőben (tartozások)</div><span class="sub" id="dPendCount"></span></div><div id="dPending"></div></div>
+        <div class="block"><div class="head"><div class="title">Függőben (tartozások)</div><span class="sub" id="dPendCount"></span></div><div id="dPending"></div></div>
+        <div class="block" id="repBox">
+          <div class="head wrap"><div class="title">Kimutatás</div>
+            <div class="seg mini" id="repSeg">
+              <button type="button" class="btn" data-action="rep-period" data-v="ma">Ma</button>
+              <button type="button" class="btn" data-action="rep-period" data-v="het">7 nap</button>
+              <button type="button" class="btn" data-action="rep-period" data-v="honap">30 nap</button>
+              <button type="button" class="btn" data-action="rep-period" data-v="mind">Mind</button>
+            </div>
+          </div>
+          <div class="kpis" id="rKpis"><div class="empty">Betöltés…</div></div>
+          <div class="bars" id="rChart" hidden></div>
+          <div class="cols2 rep-cols">
+            <div><div class="subhead">Legtöbbet fogy</div><div id="rTop"></div></div>
+            <div><div class="subhead">Legjobb vevők</div><div id="rPartners"></div></div>
+            <div><div class="subhead">Rögzítők</div><div id="rRec"></div></div>
+            <div><div class="subhead">Kiadások kategóriánként</div><div id="rExp"></div></div>
+          </div>
+          <div class="rep-foot" id="rFoot"></div>
         </div>
-        <div class="block"><div class="head"><div class="title">Legtöbbet fogy — elmúlt 30 nap</div></div><div id="dTop"></div></div>
+        <div class="block">
+          <div class="head wrap"><div class="title">Keresés</div><span class="sub" id="sCount"></span></div>
+          <div class="search-bar">
+            <input type="search" id="searchQ" placeholder="Partner, rögzítő vagy #azonosító…" autocomplete="off" aria-label="Keresés">
+            <div class="seg mini" id="searchSeg">
+              <button type="button" class="btn" data-action="search-status" data-v="">Mind</button>
+              <button type="button" class="btn pend" data-action="search-status" data-v="pending">Függő</button>
+              <button type="button" class="btn paid" data-action="search-status" data-v="paid">Kész</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="searchMine"> Csak a sajátjaim</label>
+          </div>
+          <div id="searchList"><div class="empty">Írj be egy nevet vagy azonosítót, vagy szűrj állapotra.</div></div>
+        </div>
         <div class="block"><div class="head"><div class="title">Legutóbbi tranzakciók</div></div><div id="dRecent"></div></div>
       </section>
 
@@ -602,11 +644,11 @@ dialog p { color: var(--text-dim); margin-bottom: 14px; white-space: pre-line; }
 'use strict';
 /* ═════════════════════════════════════════════════════════════════════════════
    ZERO // KASSZA — weboldal
-   A bot címe és kulcsa itt van beégetve. Ha a cloudflared tunnel új címet kap, nem kell a fájlt szerkeszteni:
-   elég egyszer így megnyitni az oldalt:  https://pingu11xx.github.io/kassza/#api=https://ÚJ-CÍM.trycloudflare.com
-   (visszaállítás a beégetett címre:  …/#api=reset)
+   A bot címe (Tailscale Funnel, fix cím) és kulcsa itt van beégetve. Ha egyszer mégis más címen lenne a bot,
+   nem kell a fájlt szerkeszteni, elég egyszer így megnyitni az oldalt:  …/#api=https://MÁSIK-CÍM
+   (visszaállítás a beégetett címre:  …/#api=reset). Ha a beégetett cím változik, a régi felülírás magától törlődik.
    ═════════════════════════════════════════════════════════════════════════════ */
-const BOT_API_URL = 'https://meters-specialized-musician-evolution.trycloudflare.com';
+const BOT_API_URL = 'https://server.tail99c9d3.ts.net';
 const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
 
 /* ───────────────────────────── 1. segédek ───────────────────────────── */
@@ -629,7 +671,7 @@ const ls = {
 };
 const KEYS = { rec: 'zero_rec', profiles: 'zero_recorder_profiles_v1', pending: 'zero_pending_orders_v1', recent: 'zero_recent_sent_v1',
   inventory: 'zero_inventory_v1', unsent: 'zero_unsent_queue_v1', imported: 'zero_imported_unsent_ids_v1', draft: 'zero_sale_draft_v1',
-  carts: 'zero_saved_carts', today: 'zero_today', lastSale: 'zero_last_sale', identity: 'zero_identity_v1', api: 'zero_api_url_v1', idNote: 'zero_identity_note_v1' };
+  carts: 'zero_saved_carts', today: 'zero_today', lastSale: 'zero_last_sale', identity: 'zero_identity_v1', api: 'zero_api_url_v1', apiFor: 'zero_api_url_for_v1', idNote: 'zero_identity_note_v1' };
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function btn(label, action, data = {}, cls = 'btn xs') {
@@ -742,7 +784,13 @@ const S = {
   online: null, keyError: false, sending: false, lastSentAt: 0, sendClientId: '',
   me: { u: '', usig: '', identified: false, name: '', leader: false }, edit: null, pins: null, ov: null, lastOrder: null
 };
+/* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
+(() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
 const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
+const MIN_BOT = '2.1.0';   /* a weboldal ennyinél régebbi bottal nem tud mindent */
+const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+S.rep = { period: 'het', data: null, at: 0, busy: false };
+S.search = { q: '', status: '', mine: false, rows: null, seq: 0 };
 
 /* ───────────────────────────── 4. árazás (a bot számításának tükre) ───────────────────────────── */
 function unitSell(x) {
@@ -860,7 +908,7 @@ function setOnline(on) {
     n.innerHTML = S.keyError
       ? '🔑 <b>Hibás API-kulcs:</b> a weboldal kulcsa nem egyezik a bot .env fájljában lévővel (KASSZA_API_KEY).'
       : `⚠️ <b>A bot nem érhető el</b> (${esc(host)}). Az eladások addig a várólistára kerülnek, és magától kimennek, ha a bot újra elérhető.<br>` +
-        `<span class="dim">Ha újraindult a cloudflared, új címet kapott: nyisd meg az oldalt így — <span class="mono">${esc(location.origin + location.pathname)}#api=https://ÚJ-CÍM.trycloudflare.com</span></span>`;
+        `<span class="dim">Fut a bot és a Tailscale a szerveren? Ha a bot más címre költözött: <span class="mono">${esc(location.origin + location.pathname)}#api=https://ÚJ-CÍM</span></span>`;
   }
   if (on && was === false) { syncConfig(); loadOverview(); loadMe(); }
   if (was !== on) renderQueue();
@@ -870,6 +918,11 @@ async function checkHealth(manual = false) {
   if (manual) setLive('busy', 'ELLENŐRZÉS…');
   const r = await api('GET', '/api/health', undefined, 4000);
   setOnline(r.ok);
+  if (r.ok) {
+    const old = verLt(r.data.version, MIN_BOT), vn = $('versionNotice');
+    vn.hidden = !old;
+    if (old) vn.innerHTML = `🔄 <b>A bot régebbi (v${esc(r.data.version || '?')}), mint a weboldal (legalább v${MIN_BOT} kell).</b> A Kimutatás, a Keresés és a „✓ Kész” gomb csak a friss bot.py-val működik — cseréld le és indítsd újra a botot.`;
+  }
   if (manual) toast(r.ok ? `A bot elérhető (v${r.data.version || '?'}).` : (r.data.error || 'A bot nem érhető el.'), r.ok ? 'ok' : 'err');
   return r.ok;
 }
@@ -906,7 +959,7 @@ function initIdentity() {
   if (hash) {
     const v = decodeURIComponent(hash[1]).trim();
     if (v === 'reset') { ls.del(KEYS.api); toast('A bot címe visszaállítva a beégetettre.', 'ok'); }
-    else if (/^https?:\/\/[^\s]+$/.test(v)) { ls.set(KEYS.api, v.replace(/\/+$/, '')); toast('A bot új címe elmentve ebben a böngészőben.', 'ok'); }
+    else if (/^https?:\/\/[^\s]+$/.test(v)) { ls.set(KEYS.api, v.replace(/\/+$/, '')); ls.set(KEYS.apiFor, BOT_API_URL); toast('A bot új címe elmentve ebben a böngészőben.', 'ok'); }
     history.replaceState({}, '', location.pathname + location.search);
   }
 }
@@ -1164,6 +1217,7 @@ function pushRecent(embed, snap) {
 }
 
 /* ───────────────────────────── 10. áttekintés (szerverről) ───────────────────────────── */
+const whenTxt = dt => dt.toDateString() === new Date().toDateString() ? dt.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : dt.toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' });
 const ageTxt = h => h >= 48 ? `${Math.floor(h / 24)} napja` : h >= 24 ? 'tegnap óta' : h >= 1 ? `${h} órája` : 'most';
 let armedSettle = '';
 let ovBusy = false;
@@ -1192,13 +1246,13 @@ function pendingRows(box, rows) {
 }
 async function settleEntry(id, short) {
   if (armedSettle !== id) {
-    armedSettle = id; renderOverview();
-    setTimeout(() => { if (armedSettle === id) { armedSettle = ''; renderOverview(); } }, 4000); return;
+    armedSettle = id; renderOverview(); renderSearch();
+    setTimeout(() => { if (armedSettle === id) { armedSettle = ''; renderOverview(); renderSearch(); } }, 4000); return;
   }
   armedSettle = '';
   const r = await api('POST', `/api/entries/${encodeURIComponent(id)}/settle`, {});
   toast(r.ok ? `#${short} kész — ${money(r.data.cashDue)} bekerült a kasszába.` : (r.data.error || 'Nem sikerült készre váltani.'), r.ok ? 'ok' : 'err');
-  loadOverview();
+  loadOverview(); if (S.search.rows) runSearch(); if (S.tab === 'dash') loadReport(true);
 }
 function renderOverview() {
   const d = S.ov; $('ovBox').hidden = !d || S.tab === 'dash';   /* az Áttekintés fülön a nagy nézet mutatja ugyanezt */ if (!d) { $('dKpis').innerHTML = `<div class="empty">${S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…'}</div>`; return; }
@@ -1214,23 +1268,105 @@ function renderOverview() {
     ['Nyitott tartozás', money(open.total), 'warn', `${open.count} függő tétel (összes)`],
     ['Átlagos eladás', money(t.count ? t.total / t.count : 0), '', 'ma · minden rögzítő']]
     .map(([l, v, c, s]) => `<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
-  const max = Math.max(1, ...d.week.map(w => w.total)), days = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
-  $('dChart').innerHTML = d.week.map((w, i) => `<div class="bar ${i === d.week.length - 1 ? 'today' : ''}" title="${esc(w.d)}: ${money(w.total)} · ${w.count} eladás">
-    <i style="height:${Math.max(2, Math.round(w.total / max * 100))}%"></i><small>${days[new Date(w.d + 'T12:00:00').getDay()]}</small></div>`).join('');
   $('dPendCount').textContent = open.count ? `${open.count} tétel · ${money(open.total)}` : '';
   pendingRows($('dPending'), d.pending);
-  const top = d.top || [], tmax = Math.max(1, ...top.map(x => x.qty));
-  $('dTop').innerHTML = top.length ? top.map((x, i) => `<div class="meter-row"><span>${i + 1}. ${esc(x.label)}</span><div class="meter"><i style="width:${Math.max(3, Math.round(x.qty / tmax * 100))}%"></i></div><strong>${fmtInt(x.qty)} db</strong></div>`).join('')
-    : '<div class="empty">Az elmúlt 30 napban még nem volt eladás.</div>';
   const rc = $('dRecent'); rc.textContent = '';
   if (!d.recent.length) rc.appendChild(el('div', 'empty', 'Még nincs tranzakció.'));
   d.recent.forEach(r => {
     const dt = new Date(r.created_at), row = el('div', 'trow');
-    const when = dt.toDateString() === new Date().toDateString() ? dt.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : dt.toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' });
-    row.innerHTML = `<small class="mono">${when}</small><span style="flex:1">${r.mine ? '<span class="mine-dot">● </span>' : ''}${esc(r.partner_name || '—')} · ${esc(r.recorder)}<span class="sid" data-action="copy-sid" data-v="${esc(r.short)}" title="Másolás — /kereses azonosito">#${esc(r.short)}</span></span>
+    row.innerHTML = `<small class="mono" title="${esc(dt.toLocaleString('hu-HU'))}">${whenTxt(dt)}</small><span class="trow-who" style="flex:1;min-width:0">${r.mine ? '<span class="mine-dot">● </span>' : ''}${esc(r.partner_name || '—')} · ${esc(r.recorder)}<span class="sid" data-action="copy-sid" data-v="${esc(r.short)}" title="Másolás — /kereses azonosito">#${esc(r.short)}</span></span>
       <b class="mono">${money(r.total)}</b><span class="st ${r.status === 'pending' ? 'warn' : 'ok'}">${r.status === 'pending' ? 'Függő' : 'Kész'}</span>`;
     if (r.canEdit) row.appendChild(btn('✏️', 'edit-entry', { v: r.id }, 'btn xs ghost'));
     rc.appendChild(row);
+  });
+}
+
+/* ───────────────────────────── 10/b. kimutatás (időszakválasztóval) ───────────────────────────── */
+const meterRows = (rows, label, val, fmt) => {
+  if (!rows.length) return '<div class="empty">Nincs adat ebben az időszakban.</div>';
+  const mx = Math.max(1, ...rows.map(val));
+  return rows.map((x, i) => `<div class="meter-row"><span>${i + 1}. ${esc(label(x))}</span><div class="meter"><i style="width:${Math.max(3, Math.round(val(x) / mx * 100))}%"></i></div><strong>${fmt(x)}</strong></div>`).join('');
+};
+async function loadReport(force = false) {
+  if (S.rep.busy || !apiBase() || (!force && S.rep.data && S.rep.data.period === S.rep.period && Date.now() - S.rep.at < 55000)) { renderReport(); return; }
+  S.rep.busy = true; const want = S.rep.period;
+  try {
+    const r = await api('GET', `/api/report?period=${want}`, undefined, 12000);
+    if (want !== S.rep.period) return;
+    if (r.ok) { S.rep.data = r.data; S.rep.at = Date.now(); }
+    else if (r.status === 404) S.rep.data = { error: 'A bot még a régi verzió — a kimutatáshoz cseréld le a bot.py-t.' };
+    else if (!S.rep.data || S.rep.data.period !== want) S.rep.data = { error: r.data.error || 'A kimutatás most nem tölthető be.' };
+  } finally { S.rep.busy = false; }
+  renderReport();
+}
+function renderReport() {
+  $$('#repSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.rep.period)));
+  const d = S.rep.data, box = $('rKpis');
+  if (!d || d.error || d.period !== S.rep.period) {
+    box.innerHTML = `<div class="empty">${esc(d && d.error ? d.error : S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…')}</div>`;
+    ['rTop', 'rPartners', 'rRec', 'rExp', 'rFoot'].forEach(id => { $(id).innerHTML = ''; }); $('rChart').hidden = true; return;
+  }
+  const c = d.cur, p = d.prev;
+  const trend = (now, before) => { if (!p || !before) return ''; const pct = Math.round((now - before) / Math.abs(before) * 100); return pct ? ` · <span class="trend ${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%</span>` : ' · ='; };
+  const prevName = { ma: 'tegnaphoz', nap: 'előző naphoz', het: 'előző 7 naphoz', honap: 'előző 30 naphoz' }[d.period] || '';
+  box.innerHTML = [
+    ['Bevétel', money(c.total), 'ok', `${c.count} eladás${trend(c.total, p && p.total)}`],
+    ['Tiszta haszon', money(c.profit), '', `${c.total > 0 ? `árrés ${Math.round(c.profit / c.total * 100)}%` : '—'}${trend(c.profit, p && p.profit)}`],
+    ['Kiadások', money(c.expenses), 'warn', `${c.expenses_n} tétel`],
+    ['Nettó eredmény', signed(c.net), c.net >= 0 ? 'ok' : 'err', 'haszon − kiadások']
+  ].map(([l, v, k, s]) => `<div class="kpi ${k}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
+  const ch = $('rChart'), days = d.days || [];
+  ch.hidden = !days.length;
+  if (days.length) {
+    const mx = Math.max(1, ...days.map(x => x.total)), wd = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'], dense = days.length > 10;
+    ch.classList.toggle('dense', dense); ch.style.gridTemplateColumns = `repeat(${days.length}, minmax(0, 1fr))`;
+    ch.innerHTML = days.map((x, i) => { const dt = new Date(x.d + 'T12:00:00');
+      const lab = dense ? (i % 5 === 4 || i === days.length - 1 ? dt.getDate() : '') : wd[dt.getDay()];
+      return `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${esc(x.d)}: ${money(x.total)} · ${x.count} eladás · haszon ${money(x.profit)}"><i style="height:${Math.max(2, Math.round(x.total / mx * 100))}%"></i><small>${lab}</small></div>`; }).join('');
+  }
+  $('rTop').innerHTML = meterRows(d.top_items, x => x.label, x => x.qty, x => `${fmtInt(x.qty)} db`);
+  $('rPartners').innerHTML = meterRows(d.top_partners, x => x.name, x => x.total, x => money(x.total));
+  $('rRec').innerHTML = meterRows(d.recorders, x => `${x.name} (${x.count})`, x => x.total, x => money(x.total));
+  $('rExp').innerHTML = meterRows(d.expenses_by_cat, x => `${x.cat} (${x.count})`, x => x.amount, x => money(x.amount));
+  const sl = c.settled_later || {}, rd = c.raids || {};
+  $('rFoot').innerHTML = [`Lőszer: <b>${fmtInt(c.ammo)} db</b>`, `Tár: <b>${fmtInt(c.mags)} db</b>`, c.ore_qty ? `Érc: <b>${fmtInt(c.ore_qty)} db</b> (${money(c.ore_value)})` : '',
+    c.pending_count ? `Ebből függő: <b>${c.pending_count} db</b> (${money(c.pending)})` : '', sl.count ? `Korábbi függőből kész lett: <b>${sl.count} db</b> (${money(sl.total)})` : '',
+    (rd.won || rd.lost || rd.partial) ? `Támadások: ${rd.won} megvédve · ${rd.partial} részben · ${rd.lost} elveszett` : '',
+    p && prevName && (p.total || p.profit) ? `<span class="muted">A ▲▼ az ${prevName} képest.</span>` : ''].filter(Boolean).join(' · ');
+}
+
+/* ───────────────────────────── 10/c. keresés ───────────────────────────── */
+let searchTimer = 0;
+function scheduleSearch(delay = 300) { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, delay); }
+async function runSearch() {
+  const s = S.search; s.q = $('searchQ').value.trim(); s.mine = $('searchMine').checked;
+  $$('#searchSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.status)));
+  if (!s.q && !s.status && !s.mine) { s.rows = null; renderSearch(); return; }
+  if (s.mine && !S.me.u) { s.rows = []; renderSearch('A „csak a sajátjaim” szűréshez nyisd meg egyszer a /kassza linket.'); return; }
+  const seq = ++s.seq, qs = new URLSearchParams({ q: s.q, status: s.status, mine: s.mine ? '1' : '' });
+  $('sCount').textContent = 'keresés…';
+  const r = await api('GET', `/api/search?${qs}`, undefined, 10000);
+  if (seq !== s.seq) return;   /* közben újabb keresés indult */
+  if (r.ok) { s.rows = r.data.results; renderSearch(); }
+  else { s.rows = []; renderSearch(r.status === 404 ? 'A kereséshez cseréld le a bot.py-t a friss verzióra.' : (r.data.error || 'A keresés nem sikerült.')); }
+}
+function renderSearch(msg = '') {
+  const box = $('searchList'), rows = S.search.rows; box.textContent = '';
+  $$('#searchSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.search.status)));
+  $('sCount').textContent = rows && rows.length ? `${rows.length}${rows.length >= 40 ? '+' : ''} találat` : '';
+  if (msg) { box.appendChild(el('div', 'empty', msg)); return; }
+  if (rows === null) { box.appendChild(el('div', 'empty', 'Írj be egy nevet vagy azonosítót, vagy szűrj állapotra.')); return; }
+  if (!rows.length) { box.appendChild(el('div', 'empty', 'Nincs találat.')); return; }
+  rows.forEach(r => {
+    const dt = new Date(r.created_at), row = el('div', 'trow');
+    row.innerHTML = `<small class="mono" title="${esc(dt.toLocaleString('hu-HU'))}">${whenTxt(dt)}</small>
+      <span class="trow-who" style="flex:1;min-width:0">${r.mine ? '<span class="mine-dot">● </span>' : ''}${esc(r.partner_name || '—')} · ${esc(r.recorder)}<span class="sid" data-action="copy-sid" data-v="${esc(r.short)}" title="Azonosító másolása">#${esc(r.short)}</span></span>
+      <b class="mono">${money(r.total)}</b><span class="st ${r.status === 'pending' ? 'warn' : 'ok'}">${r.status === 'pending' ? 'Függő' : 'Kész'}</span>`;
+    if (r.canEdit) {
+      if (r.status === 'pending') row.appendChild(btn(armedSettle === r.id ? 'Biztos? ✓' : '✓', 'settle-entry', { v: r.id, s: r.short }, 'btn xs ok' + (armedSettle === r.id ? ' armed' : '')));
+      row.appendChild(btn('✏️', 'edit-entry', { v: r.id }, 'btn xs ghost'));
+    }
+    box.appendChild(row);
   });
 }
 
@@ -1457,6 +1593,7 @@ function exportQueue() {
 /* ───────────────────────────── 15. műveletek (egy helyen, data-action alapján) ───────────────────────────── */
 function setTab(tab) {
   S.tab = tab; S.ddOpen = ''; renderTabs(); update(); renderOverview();
+  if (tab === 'dash') loadReport();
   if (['dash', 'raid', 'expense'].includes(tab)) loadOverview();
   if (tab === 'sale') loadLastOrderInfo();
 }
@@ -1574,6 +1711,8 @@ const ACTIONS = {
   'clear-inv': () => { if (!S.inv.items.length) return; const prev = S.inv.items; S.inv.items = []; setUndo('inv', `Leltár ürítve (${prev.length} tétel)`, () => { S.inv.items = prev; }); saveInventory(); update(); },
   'edit-entry': b => openEdit(b.dataset.v),
   'settle-entry': b => settleEntry(b.dataset.v, b.dataset.s),
+  'rep-period': b => { S.rep.period = b.dataset.v; loadReport(); },
+  'search-status': b => { S.search.status = S.search.status === b.dataset.v ? '' : b.dataset.v; scheduleSearch(0); },
   'go-dash': () => { setTab('dash'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   'copy-sid': b => copyText(b.dataset.v, `Azonosító másolva: #${b.dataset.v}`),
   'raid-cat': b => { S.raid.cat = b.dataset.v; $('raidQty').value = isAmmo(b.dataset.v) ? 1000 : 5; renderRaid(); },
@@ -1658,6 +1797,9 @@ onInput('invNote', e => { S.inv.note = e.target.value; saveInventory(); renderPr
 onInput('oreQty', e => { S.ore = Math.max(0, Math.floor(Number(e.target.value) || 0)); update(); });
 onInput('partnerFilter', renderPartners);
 onInput('priceFilter', renderPriceTable);
+onInput('searchQ', () => scheduleSearch());
+$('searchQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); scheduleSearch(0); } });
+$('searchMine').addEventListener('change', () => scheduleSearch(0));
 onInput('recorder', e => { e.target.classList.remove('invalid'); ls.set(KEYS.rec, e.target.value.trim()); renderRecChips(); renderPreview(); });
 $('importInput').addEventListener('change', async e => { const files = [...(e.target.files || [])]; if (files.length) await importFiles(files); e.target.value = ''; });
 [['qty', 'add-item'], ['invQty', 'add-inv'], ['expAmount', 'expense-send'], ['expNote', 'expense-send'], ['raidQty', 'raid-add']].forEach(([id, act]) =>
@@ -1692,7 +1834,7 @@ window.addEventListener('offline', () => setOnline(false));
   if (online) { await syncConfig(); await loadMe(); loadOverview(); if (editId) await openEdit(editId); loadLastOrderInfo(); }
   else if (editId) feedback('A szerkesztéshez kapcsolat kell a bottal.', 'err');
   setInterval(() => { if (!document.hidden && !S.sending) checkHealth(); }, 30000);
-  setInterval(() => { if (!document.hidden) loadOverview(); }, 60000);
+  setInterval(() => { if (!document.hidden) { loadOverview(); if (S.tab === 'dash') loadReport(); } }, 60000);
   setInterval(() => { if (!document.hidden && S.online) syncConfig(); }, 300000);
   setInterval(() => { renderQueue(); if (S.online && getQueue().length && !S.sending) flushQueue(true); }, 10000);
 })();
