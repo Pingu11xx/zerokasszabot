@@ -8,7 +8,8 @@
 <title>ZERO // KASSZA — Lőszergyár</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root {
   --bg: #07080b; --panel: rgba(13, 16, 22, .92); --card: #12161f; --surface: #181d29; --hover: #212838; --input: #0b0e14;
@@ -44,7 +45,7 @@ button { cursor: pointer; }
 /* ---------- elrendezés ---------- */
 .shell { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
-.panel { background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border);
+.panel { background: var(--panel); border: 1px solid var(--border);   /* nincs backdrop-filter: görgetéskor minden képkockán újra kellene mosni a hátteret */
   border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow); position: relative; }
 aside.panel { display: grid; gap: var(--gap); position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; scrollbar-width: thin; }
 @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } aside.panel { position: static; max-height: none; } }
@@ -88,10 +89,8 @@ body.test-mode #btnSend { background: linear-gradient(180deg, #c084fc, #9333ea);
 .kbd-btn { font-family: var(--mono); font-size: 12px; }
 @media (max-width: 640px) { .kbd-btn { display: none; } }
 .cl-wrap { overflow-x: auto; }
-.ico.rg-Legendary { filter: drop-shadow(0 0 2.5px rgba(250, 204, 21, .9)) drop-shadow(0 0 6px rgba(250, 204, 21, .45)); }
-.ico.rg-Mythic { filter: drop-shadow(0 0 2.5px rgba(251, 113, 133, .95)) drop-shadow(0 0 7px rgba(251, 113, 133, .5)); animation: mythic 2.4s ease-in-out infinite; }
-@keyframes mythic { 50% { filter: drop-shadow(0 0 3.5px rgba(251, 113, 133, 1)) drop-shadow(0 0 11px rgba(244, 63, 94, .7)); } }
-@media (prefers-reduced-motion: reduce) { .ico.rg-Mythic { animation: none; } }
+/* képernyőn kívüli blokkok: a böngésző kihagyja a rajzolásukat, amíg nem görgetsz oda (web.dev: content-visibility) */
+aside.panel .block, [data-view] > .block:not(:has(.dd)), [data-view] .cols2 > .block:not(:has(.dd)) { content-visibility: auto; contain-intrinsic-size: auto 280px; }
 .ip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .ip-head small { font: 600 11.5px/1.3 var(--sans, inherit); letter-spacing: 0; text-transform: none; color: var(--text-dim); }
 .ip-wrap { overflow-x: auto; margin: 0 -4px; }
@@ -141,8 +140,7 @@ input[type=text], input[type=number], input[type=search], select {
   width: 100%; background: var(--input); border: 1px solid var(--border-2); border-radius: 10px; padding: 10px 12px; color: var(--text);
   transition: border-color .15s, box-shadow .15s; min-height: 42px; }
 input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-input.invalid { border-color: var(--err); box-shadow: 0 0 0 3px var(--err-bg); animation: shake .3s; }
-@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+input.invalid { border-color: var(--err); box-shadow: 0 0 0 3px var(--err-bg); }
 input[type=number] { font-family: var(--mono); font-weight: 700; }
 input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; border: 1px solid var(--border-2);
@@ -214,21 +212,15 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
   border: 0; background: transparent; text-align: left; }
 .dd-opt:hover, .dd-opt:focus { background: var(--surface); outline: none; }
 .dd-opt[aria-selected=true] { background: var(--accent-bg); }
-.ico { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); } .ico.sm { width: 24px; height: 24px; }
-.ico.lg { width: 46px; height: 46px; padding: 4px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--fam) 22%, transparent), transparent 70%); }
+.ico { width: 30px; height: 30px; flex: none; } .ico.sm { width: 24px; height: 24px; }
+.ico.lg { width: 46px; height: 46px; padding: 4px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(226, 168, 86, .14), transparent 70%); }
 .tile { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; }
 .tile .t-txt { display: grid; gap: 3px; min-width: 0; }
 .tile small { white-space: nowrap; }
 @media (max-width: 520px) { .ico.lg { width: 38px; height: 38px; padding: 2px; } .tile { column-gap: 8px; padding: 9px 10px; } }
-.line { box-shadow: inset 3px 0 0 var(--fam, transparent); }
+.line { box-shadow: inset 3px 0 0 var(--rar, transparent); contain: layout style; }   /* bal szél: a ritkaság színe; egy sor változása nem rendezi újra a többit */
 .chip-spec { font: 800 9.5px/1 var(--mono); letter-spacing: .06em; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(203, 213, 225, .25);
   background: rgba(203, 213, 225, .08); color: #cbd5e1; white-space: nowrap; }
-.chip-spec.nato556 { background: rgba(96, 165, 250, .14); color: #93c5fd; border-color: rgba(96, 165, 250, .34); }
-.chip-spec.nato762 { background: rgba(245, 158, 11, .15); color: #fcd34d; border-color: rgba(245, 158, 11, .36); }
-.chip-spec.ak762 { background: rgba(45, 212, 168, .14); color: #5eead4; border-color: rgba(45, 212, 168, .34); }
-.chip-spec.acp45 { background: rgba(251, 146, 60, .14); color: #fdba74; border-color: rgba(251, 146, 60, .36); }
-.chip-spec.sg12 { background: rgba(248, 113, 113, .14); color: #fca5a5; border-color: rgba(248, 113, 113, .36); }
-.chip-spec.mag44 { background: rgba(192, 132, 252, .14); color: #e9d5ff; border-color: rgba(192, 132, 252, .34); }
 
 /* ritkaság */
 .c-Common { color: #d1d5db; } .c-Uncommon { color: #4ade80; } .c-Rare { color: #60a5fa; } .c-Epic { color: #c084fc; } .c-Legendary { color: #facc15; } .c-Mythic { color: #fb7185; }
@@ -247,8 +239,8 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
   border: 1px solid var(--gold-bd); background: linear-gradient(180deg, rgba(240, 192, 101, .14), rgba(240, 192, 101, .04)); font: 700 15px var(--display); }
 .add-btn:hover { background: linear-gradient(180deg, rgba(240, 192, 101, .22), rgba(240, 192, 101, .07)); }
 .add-btn .price { font: 800 16px/1 var(--mono); color: var(--gold); padding: 7px 10px; border-radius: 9px; background: rgba(0, 0, 0, .25); }
-.add-btn .price.bump { animation: bump .35s; }
-@keyframes bump { 40% { transform: scale(1.08); } }
+
+
 
 /* kosár-sorok */
 .lines { display: grid; gap: 7px; }
@@ -299,7 +291,7 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 
 /* alsó (ragadós) sáv */
 .actionbar { position: sticky; bottom: 0; z-index: 20; margin: var(--gap) -18px -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border-hi); border-radius: 0 0 var(--r-lg) var(--r-lg); background: rgba(10, 12, 17, .96); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-hi); border-radius: 0 0 var(--r-lg) var(--r-lg); background: rgba(10, 12, 17, .97);
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 .ab-sum { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ab-label { font-size: 13px; font-weight: 700; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -312,8 +304,7 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .ab-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-dim); }
 .ab-foot:has(.feedback:empty):has(.today[hidden]) { display: none; }
 .feedback { font-size: 12.5px; font-weight: 700; } .feedback.ok { color: var(--ok); } .feedback.warn { color: var(--warn); } .feedback.err { color: var(--err); }
-.feedback.flash { animation: fbin .35s ease-out; }
-@keyframes fbin { from { opacity: 0; transform: translateY(4px); } }
+
 .today { margin-left: auto; white-space: nowrap; }
 
 /* jobb oszlop */
@@ -443,6 +434,8 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
   <linearGradient id="g-steel" x1="0" x2="1"><stop offset="0" stop-color="#36402f"/><stop offset=".33" stop-color="#a8b597"/><stop offset=".66" stop-color="#6c7a5d"/><stop offset="1" stop-color="#262d20"/></linearGradient>
   <linearGradient id="g-red" x1="0" x2="1"><stop offset="0" stop-color="#6d1616"/><stop offset=".33" stop-color="#f87171"/><stop offset=".66" stop-color="#b91c1c"/><stop offset="1" stop-color="#4c0f0f"/></linearGradient>
   <linearGradient id="g-mag" x1="0" x2="1"><stop offset="0" stop-color="#1b1f28"/><stop offset=".35" stop-color="#4a5262"/><stop offset=".7" stop-color="#2a303b"/><stop offset="1" stop-color="#13161d"/></linearGradient>
+  <radialGradient id="g-glow-Mythic"><stop offset="0" stop-color="#fb7185" stop-opacity=".55"/><stop offset=".55" stop-color="#f43f5e" stop-opacity=".2"/><stop offset="1" stop-color="#f43f5e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g-glow-Legendary"><stop offset="0" stop-color="#facc15" stop-opacity=".5"/><stop offset=".55" stop-color="#eab308" stop-opacity=".18"/><stop offset="1" stop-color="#eab308" stop-opacity="0"/></radialGradient>
   <linearGradient id="g-mag-ak" x1="0" x2="1"><stop offset="0" stop-color="#3a2416"/><stop offset=".35" stop-color="#8a5a35"/><stop offset=".7" stop-color="#5c3a22"/><stop offset="1" stop-color="#2a190f"/></linearGradient>
 </defs></svg>
 <div class="shell">
@@ -813,7 +806,7 @@ function feedback(msg, kind = 'info') {
   if (kind === 'err') sfx('err');
   if (bar.hidden) { toast(msg, kind); return; }
   f.textContent = msg; f.className = `feedback ${kind}`;
-  void f.offsetWidth; f.classList.add('flash');
+  if (f.animate) f.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
   f._t = setTimeout(() => { f.textContent = ''; f.className = 'feedback'; }, kind === 'err' || kind === 'warn' ? 15000 : 8000);
 }
 async function copyText(text, okMsg) {
@@ -873,13 +866,15 @@ const calMeta = (cat, name) => { const m = (CALIBERS[cat] || []).find(c => c[0] 
 const validItem = x => x && PRICES[x.cat] && RARITIES.includes(x.rar) && Number(x.qty) > 0;
 
 /* ── Ikonok: saját rajzolású, árnyalt SVG-k. Minden kaliber-családnak saját színe és formája van (a kártyákon, a listákban és a csipeken is). */
-const FAM_COLOR = { p9: '#cbd5e1', acp45: '#fb923c', mag44: '#c084fc', nato556: '#60a5fa', ak762: '#34d399', nato762: '#fbbf24', sg12: '#f87171' };
+/* A SZÍN MINDENHOL A RITKASÁGOT JELENTI (mint a játékban): Common szürke · Uncommon zöld · Rare kék · Epic lila · Legendary sárga · Mythic piros.
+   A kalibert az ikon formája és anyaga, meg a felirat különbözteti meg — így a kettő nem keveredik. */
+const RAR_COLOR = { Common: '#d1d5db', Uncommon: '#4ade80', Rare: '#60a5fa', Epic: '#c084fc', Legendary: '#facc15', Mythic: '#fb7185' };
+const rarColor = r => RAR_COLOR[r] || '#7c8595';
+const RAR_DOT = { Common: '⬜', Uncommon: '🟩', Rare: '🟦', Epic: '🟪', Legendary: '🟨', Mythic: '🟥' };   /* ugyanaz, mint a bot Discord-üzeneteiben */
+const rarDot = r => RAR_DOT[r] || '▫️';
 const famOf = (cat, cal) => { const c = String(cal || '').toLowerCase();
   return cat === 'shotgun' || c.includes('sörét') ? 'sg12' : c.includes('5.56') ? 'nato556' : c.includes('7.62×51') ? 'nato762' : c.includes('7.62×39') ? 'ak762'
     : (c.includes('.44') || c.includes('desert')) ? 'mag44' : c.includes('.45') ? 'acp45' : 'p9'; };
-const famColor = (cat, cal) => FAM_COLOR[famOf(cat, cal)];
-const FAM_DOT = { p9: '⬜', acp45: '🟧', mag44: '🟪', nato556: '🟦', ak762: '🟩', nato762: '🟨', sg12: '🟥' };   /* ugyanaz, mint a bot Discord-üzeneteiben */
-const famDot = (cat, cal) => FAM_DOT[famOf(cat, cal)];
 const REP_CAL = { ammo: '5.56×45 mm NATO', shotgun: 'Sörétes lőszer', emptyPistol: '9×19 mm Parabellum tár', emptyBig: '5.56×45 mm NATO tár',
   fullPistol: '9×19 mm Parabellum tár (töltött)', fullBig: '5.56×45 mm NATO tár (töltött)' };
 const ROUND = {   /* hüvely szélesség/hossz, nyak, lövedék, alak, anyagok — valós arányokat követve */
@@ -918,8 +913,8 @@ function shellSvg() {
     <rect x="9.2" y="21" width="13.6" height="7" rx=".8" fill="url(#g-brass)"/><rect x="8.6" y="27.6" width="14.8" height="2" rx=".7" fill="url(#g-brass)"/>
     <rect x="11.2" y="4.5" width=".9" height="15.5" rx=".45" fill="#fff" opacity=".35"/>`;
 }
-function magazineSvg(kind, fam, loaded) {
-  const acc = FAM_COLOR[fam], caseG = fam === 'ak762' ? 'g-steel' : fam === 'mag44' ? 'g-nickel' : 'g-brass', body = fam === 'ak762' ? 'g-mag-ak' : 'g-mag';
+function magazineSvg(kind, fam, loaded, acc) {
+  const caseG = fam === 'ak762' ? 'g-steel' : fam === 'mag44' ? 'g-nickel' : 'g-brass', body = fam === 'ak762' ? 'g-mag-ak' : 'g-mag';
   const SH = {   /* test, talplemez, a felső töltény helye (x, y, szélesség), ablakok x és y-ok */
     pistol: ['M11.4 5.2H20.6L19.6 26.2H10.4Z', 'M9.4 26H21.6L21.9 29.4H9.1Z', [11.6, 2.4, 8.6], 17.4, [10, 14, 18, 22]],
     deagle: ['M10.6 5H21.4L20.6 26.2H9.8Z', 'M8.8 26H22.4L22.7 29.4H8.5Z', [11, 2.2, 9.8], 18, [10, 14, 18, 22]],
@@ -943,17 +938,44 @@ function magazineSvg(kind, fam, loaded) {
   return `<path d="${path}" fill="url(#${body})" stroke="${acc}" stroke-width="1.1" stroke-linejoin="round"${loaded ? '' : ' opacity=".9"'}/><path d="${base}" fill="#151922" stroke="${acc}" stroke-width=".9" stroke-linejoin="round"/>
     ${holes}${top}${loaded ? `<circle cx="27" cy="6" r="3.6" fill="#10b981"/><path d="M27 4.3V7.7M25.3 6H28.7" stroke="#04130e" stroke-width="1.3" stroke-linecap="round"/>` : ''}`;
 }
+const ICON_CACHE = new Map();   /* egy ikon SVG-szövege csak egyszer készül el */
 function icon(cat, cal = '', size = false, rar = '') {
-  const c = cal || REP_CAL[cat] || '', fam = famOf(cat, c), glow = rar === 'Mythic' || rar === 'Legendary' ? ` rg-${rar}` : '';
-  const cls = (size === 'lg' ? 'ico lg' : size ? 'ico sm' : 'ico') + glow;
-  const wrap = body => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true" style="--fam:${FAM_COLOR[fam]}">${body}</svg>`;
+  const key = `${cat}|${cal}|${size}|${rar}`, hit = ICON_CACHE.get(key); if (hit) return hit;
+  const c = cal || REP_CAL[cat] || '', fam = famOf(cat, c), shine = rar === 'Mythic' || rar === 'Legendary';
+  const cls = (size === 'lg' ? 'ico lg' : size ? 'ico sm' : 'ico') + (shine ? ` rg-${rar}` : '');
+  /* ritkaság-ragyogás: az SVG-be rajzolt színátmenet — nincs CSS-szűrő és animáció, ami minden képkockán újrarajzolást okozna */
+  const halo = shine ? `<circle cx="16" cy="16" r="15.6" fill="url(#g-glow-${rar})"/>` : '';
+  const wrap = body => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">${halo}${body}</svg>`;
   const tilt = body => `<g transform="rotate(38 16 16) translate(16 16) scale(1.12) translate(-16 -16)">${body}</g>`;   /* ferdén: jobban kitölti a helyet */
-  if (cat === 'shotgun') return wrap(tilt(shellSvg()));
-  if (cat === 'ammo') return wrap(tilt(cartridgeSvg(ROUND[fam] || ROUND.p9)));
-  const lc = c.toLowerCase(), loaded = cat === 'fullPistol' || cat === 'fullBig';
-  const kind = lc.includes('dob') ? 'drum' : lc.includes('géppisztoly') ? 'smg' : (cat === 'emptyPistol' || cat === 'fullPistol') ? (fam === 'mag44' ? 'deagle' : 'pistol')
-    : fam === 'nato556' ? 'stanag' : fam === 'ak762' ? 'ak' : 'box';
-  return wrap(magazineSvg(kind, fam, loaded));
+  let out;
+  if (cat === 'shotgun') out = wrap(tilt(shellSvg()));
+  else if (cat === 'ammo') out = wrap(tilt(cartridgeSvg(ROUND[fam] || ROUND.p9)));
+  else {
+    const lc = c.toLowerCase(), loaded = cat === 'fullPistol' || cat === 'fullBig';
+    const kind = lc.includes('dob') ? 'drum' : lc.includes('géppisztoly') ? 'smg' : (cat === 'emptyPistol' || cat === 'fullPistol') ? (fam === 'mag44' ? 'deagle' : 'pistol')
+      : fam === 'nato556' ? 'stanag' : fam === 'ak762' ? 'ak' : 'box';
+    out = wrap(magazineSvg(kind, fam, loaded, rar ? rarColor(rar) : '#7c8595'));   /* a tár kerete: a ritkaság színe (ha van) */
+  }
+  ICON_CACHE.set(key, out);
+  return out;
+}
+
+/* ── Gyors DOM-frissítés: csak azt írjuk át, ami tényleg megváltozott (web.dev: kevesebb stílus-/elrendezés-/rajzolási munka) */
+const anim = (e, frames, ms) => { if (e && e.animate) e.animate(frames, { duration: ms, easing: 'ease-out' }); };
+function setHtml(node, html) { if (node._h !== html) { node.innerHTML = html; node._h = html; } }
+function setText(node, txt) { txt = String(txt); if (node.textContent !== txt) node.textContent = txt; }
+const tplEl = document.createElement('template');
+/* listák (kosár, leltár, támadás): soronként hasonlít, és csak a megváltozott sort cseréli — a többi sor (és ikonja) érintetlen marad */
+function patchList(box, htmls, emptyHtml) {
+  if (!htmls.length) { setHtml(box, emptyHtml); return; }
+  if (box._h !== undefined) { box.textContent = ''; box._h = undefined; }
+  const kids = box.children;
+  for (let i = 0; i < htmls.length; i++) {
+    const cur = kids[i]; if (cur && cur._h === htmls[i]) continue;
+    tplEl.innerHTML = htmls[i]; const node = tplEl.content.firstElementChild; node._h = htmls[i];
+    if (cur) box.replaceChild(node, cur); else box.appendChild(node);
+  }
+  while (kids.length > htmls.length) box.lastElementChild.remove();
 }
 const rarTag = r => `<span class="rtag c-${RARITIES.includes(r) ? r : 'Uncommon'}">${esc(r)}</span>`;
 
@@ -977,7 +999,7 @@ const S = {
 /* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
 (() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
 const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
-const MIN_BOT = '2.5.0';   /* a weboldal ennyinél régebbi bottal nem tud mindent */
+const MIN_BOT = '2.6.0';   /* a weboldal ennyinél régebbi bottal nem tud mindent */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 S.rep = { period: 'het', data: null, at: 0, busy: false };
 S.test = ls.raw(KEYS.test) === '1';
@@ -1061,7 +1083,7 @@ function invTotals(items = S.inv.items) {
 /* a Discord-üzenet előnézete — ugyanazok a mezők, mint amit a bot küld */
 function buildEmbed(snap) {
   const rec = (snap.recorder || '').trim().toUpperCase() || '—', desc = `👤 **Rögzítette:** \`${rec}\``, items = (snap.cart || []).filter(validItem);
-  const line = x => `${famDot(x.cat, x.cal)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell(x))}\``;
+  const line = x => `${rarDot(x.rar)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell(x))}\``;
   if (snap.tab === 'inventory') {
     const t = invTotals(items), fields = [
       { name: 'Leltár érték', value: `**${money(t.value)}**`, inline: true },
@@ -1069,7 +1091,7 @@ function buildEmbed(snap) {
       { name: 'Tételek', value: items.filter(x => !x.used).map(line).join('\n') || '*Nincs eladható tétel*', inline: false },
       { name: 'Gyári önköltség', value: `${money(t.factory)} (vett: ${money(t.bought)})`, inline: true },
       { name: 'Becsült haszon', value: `**${signed(t.profit)}**`, inline: true }];
-    if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `${famDot(x.cat, x.cal)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
+    if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `${rarDot(x.rar)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
     const note = (snap.saleNote || snap.invNote || '').trim(); if (note) fields.push({ name: 'Megjegyzés', value: note, inline: false });
     return { color: 0xeab308, title: 'Leltár', description: desc, fields, total: t.value };
   }
@@ -1216,7 +1238,7 @@ function renderRecChips() {
 function recorderOk() {
   const r = $('recorder'), v = r.value.trim();
   if (v) { r.classList.remove('invalid'); return v.toUpperCase(); }
-  r.classList.remove('invalid'); void r.offsetWidth; r.classList.add('invalid'); r.focus();
+  r.classList.add('invalid'); anim(r, [{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 300); r.focus();
   feedback('Add meg a rögzítő nevét (fent, jobb oldalt)!', 'err'); return '';
 }
 
@@ -1250,7 +1272,8 @@ function rarsInto(box, cat, selected, action) {
 function presetsInto(box, values, action) {
   box.textContent = ''; values.forEach(n => box.appendChild(btn(fmtInt(n), action, { v: n }, 'btn')));
 }
-function bump(id) { const e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+/* rövid „pattanás” — Web Animations API: nem kényszerít ki szinkron elrendezést (a régi offsetWidth-trükk minden billentyűnél újrarendezte az oldalt) */
+function bump(id) { anim($(id), [{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: .4 }, { transform: 'scale(1)' }], 350); }
 
 function renderSalePicker() {
   $$('#matSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mat)));
@@ -1266,7 +1289,7 @@ function renderAddPrice() {
 }
 function lineHtml(x, i, scope) {
   const m = calMeta(x.cat, x.cal), used = scope === 'inv' && x.used;
-  return `<div class="line" style="--fam:${famColor(x.cat, x.cal)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>
+  return `<div class="line" style="--rar:${rarColor(x.rar)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>
     ${m.chip ? `<span class="chip-spec ${m.cls}">${esc(m.chip)}</span>` : ''}${rarTag(x.rar)}
     ${scope === 'sale' ? `<span class="src ${x.mode === 'own' ? 'own' : ''}">${x.mode === 'own' ? 'gyári' : 'vett'}</span>` : ''}${used ? '<span class="used-tag">♻️ használt</span>' : ''}</div>
     <div class="line-ctrl"><button type="button" class="step" data-action="step" data-scope="${scope}" data-i="${i}" data-d="-1" aria-label="Kevesebb">−</button>
@@ -1275,7 +1298,7 @@ function lineHtml(x, i, scope) {
     <button type="button" class="step rm" data-action="rm" data-scope="${scope}" data-i="${i}" aria-label="Tétel törlése">✕</button></div></div>`;
 }
 function renderCart() {
-  $('cart').innerHTML = S.cart.length ? S.cart.map((x, i) => lineHtml(x, i, 'sale')).join('') : '<div class="empty">A kosár üres — válassz terméket fent, és nyomd meg a „+ Tétel a kosárba” gombot.</div>';
+  patchList($('cart'), S.cart.map((x, i) => lineHtml(x, i, 'sale')), '<div class="empty">A kosár üres — válassz terméket fent, és nyomd meg a „+ Tétel a kosárba” gombot.</div>');
 }
 function partnerTag(role, name) {
   const r = ruleFor(role, name), ore = oreRateFor(role, name), oreTxt = ore ? ` · 🪨 ${ore}$/db` : '';
@@ -1287,46 +1310,44 @@ function partnerTag(role, name) {
   return [`-10% · max -${CFG.maxDisc}% (${kfmt(CFG.cap)})${oreTxt}`, ''];
 }
 function renderPartners() {
-  const q = ($('partnerFilter').value || '').trim().toLowerCase(), box = $('partners'); box.textContent = '';
+  const q = ($('partnerFilter').value || '').trim().toLowerCase(), box = $('partners');
   const tierNames = [...CFG.partners]; if (S.role === 'tier' && !tierNames.includes(S.partner)) tierNames.push(S.partner);
   const groups = [[`Sima vevő (${kfmt(CFG.tier1)}+: -5% · ${kfmt(CFG.tier2)}+: -10%)`, [['other', 'Sima vevő']]],
     [`Partnerek (<${kfmt(CFG.tier1)}: -10% · +5%/${kfmt(CFG.tier1)} · max -${CFG.maxDisc}% ${kfmt(CFG.cap)}+-tól)`, tierNames.map(n => ['tier', n])],
     ['Egyedi kedvezmények', [['rustata', 'Rustata'], ['drock', 'D-Rock']]]];
-  let shown = 0;
+  let shown = 0, html = '';
   groups.forEach(([title, list]) => {
     const items = list.filter(([, n]) => !q || n.toLowerCase().includes(q)); if (!items.length) return;
-    box.appendChild(el('div', 'p-grp', title)); const wrap = el('div', 'p-list');
-    items.forEach(([role, name]) => {
-      const [tag, cls] = partnerTag(role, name), b = btn('', 'partner', { role, name }, 'p-card');
-      b.setAttribute('aria-pressed', String(S.role === role && S.partner === name));
-      b.innerHTML = `<span>${esc(name)}</span><span class="p-tag ${cls}">${esc(tag)}</span>`; wrap.appendChild(b); shown++;
-    });
-    box.appendChild(wrap);
+    html += `<div class="p-grp">${esc(title)}</div><div class="p-list">` + items.map(([role, name]) => {
+      const [tag, cls] = partnerTag(role, name); shown++;
+      return `<button type="button" class="p-card" data-action="partner" data-role="${role}" data-name="${esc(name)}" aria-pressed="${S.role === role && S.partner === name}"><span>${esc(name)}</span><span class="p-tag ${cls}">${esc(tag)}</span></button>`;
+    }).join('') + '</div>';
   });
-  if (!shown) box.appendChild(el('div', 'empty', 'Nincs ilyen nevű vevő.'));
+  if (!shown) html += '<div class="empty">Nincs ilyen nevű vevő.</div>';
+  setHtml(box, html);
 }
 function renderStatus() { $$('#statusSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.status))); }
 function renderTotals() {
   const t = saleTotals();
-  $('sCost').textContent = `${money(t.rawCost)} (${t.costTag})`;
-  $('sDisc').textContent = t.discVal ? `−${money(t.discVal)} (${t.discPct}%)` : '0 $';
-  $('sProfit').textContent = signed(t.profit);
-  $('sTotal').textContent = '+' + money(t.total);
+  setText($('sCost'), `${money(t.rawCost)} (${t.costTag})`);
+  setText($('sDisc'), t.discVal ? `−${money(t.discVal)} (${t.discPct}%)` : '0 $');
+  setText($('sProfit'), signed(t.profit));
+  setText($('sTotal'), '+' + money(t.total));
   /* érc */
   const pk = S.role + '|' + S.partner;
   if (S.orePk !== pk) { if (S.orePk) S.ore = 0; S.orePk = pk; }
   const box = $('oreBox'); box.hidden = !t.oreRate;
   if (t.oreRate) {
     const inp = $('oreQty'); if (document.activeElement !== inp) inp.value = S.ore ? S.ore : '';
-    $('oreRate').textContent = `· ${money(t.oreRate)}/db`; $('oreVal').textContent = money(t.oreValue); $('oreCash').textContent = money(t.cashDue);
-    $('oreHint').textContent = !t.oreQty ? (t.total ? `Ha érccel fizet: ${fmtInt(Math.ceil(t.total / t.oreRate))} db érc fedezné az egész rendelést.` : 'Add meg, hány db ércet hoz — a keretből választhatsz tételeket.')
+    setText($('oreRate'), `· ${money(t.oreRate)}/db`); setText($('oreVal'), money(t.oreValue)); setText($('oreCash'), money(t.cashDue));
+    setText($('oreHint'), !t.oreQty ? (t.total ? `Ha érccel fizet: ${fmtInt(Math.ceil(t.total / t.oreRate))} db érc fedezné az egész rendelést.` : 'Add meg, hány db ércet hoz — a keretből választhatsz tételeket.')
       : t.oreLeft >= t.oreRate ? `Még ${money(t.oreLeft)} értékű árut vihet az ércből (≈ ${fmtInt(Math.floor(t.oreLeft / t.oreRate))} db érc).`
-      : t.cashDue > 0 ? `Az érc a rendelés ${Math.round(t.oreValue / t.total * 100)}%-át fedezi, a többit készpénzben fizeti.` : 'Az érc pontosan fedezi a rendelést.';
+      : t.cashDue > 0 ? `Az érc a rendelés ${Math.round(t.oreValue / t.total * 100)}%-át fedezi, a többit készpénzben fizeti.` : 'Az érc pontosan fedezi a rendelést.');
   } else S.ore = 0;
   /* vevői ár-sáv */
   const qb = $('quote'), qt = $('quoteText');
   qb.classList.toggle('hit', !!t.rawSell && (t.discPct > 0 || S.role !== 'other'));
-  if (!t.rawSell) qt.textContent = 'Adj hozzá tételt a vevői árhoz.';
+  if (!t.rawSell) setHtml(qt, 'Adj hozzá tételt a vevői árhoz.');
   else {
     let s = `Vevői ár: <strong>${money(t.total)}</strong>`;
     if (t.rule) s += ` · ${esc(S.partner)} (${t.rule.mode === 'rarity' ? esc(rarityText(t.rule.map)) : t.rule.mode === 'share' ? `haszonrész: övék ${t.rule.pct}% a tiszta haszonból` : `fix -${t.rule.pct}%`})`;
@@ -1337,7 +1358,7 @@ function renderTotals() {
     } else if (t.rawSell >= CFG.tier2) s += ' · sima vevő max sáv (-10%)';
     else s += ` (${t.discPct ? '-5%' : '0%'}) · még <strong>${money((t.rawSell >= CFG.tier1 ? CFG.tier2 : CFG.tier1) - t.rawSell)}</strong> a <strong>${t.rawSell >= CFG.tier1 ? '-10%' : '-5%'}</strong>-hoz`;
     if (t.oreQty) s += ` · érc: <strong>${money(t.oreValue)}</strong> → készpénz: <strong>${money(t.cashDue)}</strong>`;
-    qt.innerHTML = s;
+    setHtml(qt, s);
   }
 }
 function renderInvPicker() {
@@ -1352,10 +1373,10 @@ function renderInvAddPrice() {
   $('invAddPrice').textContent = $('invUsed').checked ? 'Használt · nincs érték' : money(q * PRICES[S.inv.cat][S.inv.rar].sell); bump('invAddPrice');
 }
 function renderInv() {
-  $('invList').innerHTML = S.inv.items.length ? S.inv.items.map((x, i) => lineHtml(x, i, 'inv')).join('') : '<div class="empty">Még nincs tétel a leltárban. A lista ebben a böngészőben megmarad.</div>';
+  patchList($('invList'), S.inv.items.map((x, i) => lineHtml(x, i, 'inv')), '<div class="empty">Még nincs tétel a leltárban. A lista ebben a böngészőben megmarad.</div>');
   const t = invTotals();
-  $('invBadge').textContent = `${fmtInt(t.ammo)} db lőszer · ${fmtInt(t.mags)} db tár` + (t.used ? ` · ♻️ ${fmtInt(t.used)} db használt` : '');
-  $('invFactory').textContent = money(t.factory); $('invBought').textContent = money(t.bought); $('invProfit').textContent = signed(t.profit); $('invTotal').textContent = money(t.value);
+  setText($('invBadge'), `${fmtInt(t.ammo)} db lőszer · ${fmtInt(t.mags)} db tár` + (t.used ? ` · ♻️ ${fmtInt(t.used)} db használt` : ''));
+  setText($('invFactory'), money(t.factory)); setText($('invBought'), money(t.bought)); setText($('invProfit'), signed(t.profit)); setText($('invTotal'), money(t.value));
 }
 function snapshot() {
   const inv = S.tab === 'inventory';
@@ -1366,24 +1387,24 @@ function snapshot() {
 function renderPreview() {
   const box = $('pvBox'); box.hidden = !(S.tab === 'sale' || S.tab === 'inventory'); if (box.hidden) return;
   const snap = snapshot(), e = buildEmbed(snap);
-  $('pv').style.borderLeftColor = '#' + e.color.toString(16).padStart(6, '0');
-  $('pvTitle').textContent = e.title; $('pvDesc').textContent = e.description.replace(/\*\*|`/g, '');
+  const col = '#' + e.color.toString(16).padStart(6, '0'); if ($('pv')._c !== col) { $('pv').style.borderLeftColor = col; $('pv')._c = col; }
+  setText($('pvTitle'), e.title); setText($('pvDesc'), e.description.replace(/\*\*|`/g, ''));
   const badge = $('pvBadge');
-  badge.textContent = snap.tab === 'inventory' ? 'LELTÁR' : snap.status === 'pending' ? 'FÜGGŐBEN' : 'KÉSZ / BEVÉTEL';
+  setText(badge, snap.tab === 'inventory' ? 'LELTÁR' : snap.status === 'pending' ? 'FÜGGŐBEN' : 'KÉSZ / BEVÉTEL');
   badge.style.color = snap.tab === 'inventory' ? 'var(--gold)' : snap.status === 'pending' ? 'var(--warn)' : 'var(--ok)';
-  $('pvFields').innerHTML = e.fields.map(f => `<div class="dc-f ${f.inline ? '' : 'full'}"><div class="dc-k">${esc(f.name)}</div><div class="dc-v">${
-    esc(f.value).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+)\*/g, '<i>$1</i>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>')}</div></div>`).join('');
+  setHtml($('pvFields'), e.fields.map(f => `<div class="dc-f ${f.inline ? '' : 'full'}"><div class="dc-k">${esc(f.name)}</div><div class="dc-v">${
+    esc(f.value).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+)\*/g, '<i>$1</i>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>')}</div></div>`).join(''));
 }
 function renderActionbar() {
   const shown = S.tab === 'sale' || S.tab === 'inventory', inv = S.tab === 'inventory';
   $('actionbar').hidden = !shown; if (!shown) return;
   const list = inv ? S.inv.items : S.cart;
   $('abSum').classList.toggle('inv', inv);
-  $('abLabel').textContent = `${inv ? 'Leltár' : 'Kosár'}: ${list.length ? list.length + ' tétel' : 'üres'}` + (S.edit ? ` · #${S.edit.short} szerkesztése` : '');
-  $('abTotal').textContent = money(inv ? invTotals().value : saleTotals().total);
+  setText($('abLabel'), `${inv ? 'Leltár' : 'Kosár'}: ${list.length ? list.length + ' tétel' : 'üres'}` + (S.edit ? ` · #${S.edit.short} szerkesztése` : ''));
+  setText($('abTotal'), money(inv ? invTotals().value : saleTotals().total));
   const send = $('btnSend'), editing = !!S.edit;
-  send.textContent = editing ? 'Módosítás mentése' : S.test ? (inv ? '🧪 Teszt leltár küldése' : '🧪 Teszt küldése') : inv ? 'Leltár küldése Discordra' : 'Küldés Discordra';
-  send.className = 'btn big ' + (inv && !editing ? 'gold' : 'ok');
+  setText(send, editing ? 'Módosítás mentése' : S.test ? (inv ? '🧪 Teszt leltár küldése' : '🧪 Teszt küldése') : inv ? 'Leltár küldése Discordra' : 'Küldés Discordra');
+  const scls = 'btn big ' + (inv && !editing ? 'gold' : 'ok'); if (send.className !== scls) send.className = scls;
   send.disabled = S.sending;
   $('btnQueue').hidden = editing || S.test; $('btnCancelEdit').hidden = !editing; $('editBadge').hidden = !editing;
   $('btnSaveCart').hidden = $('btnOpenCarts').hidden = inv || editing;
@@ -1411,17 +1432,17 @@ function renderQueue() {
   const q = getQueue(), box = $('queueList');
   $('qCount').textContent = `${q.length} db`; $('btnFlush').hidden = !q.length;
   $('xferBox').hidden = !(S.xferOpen || (q.length && S.online === false));
-  if (!q.length) { box.innerHTML = '<div class="empty">Nincs be nem küldött tétel.</div>'; return; }
-  box.innerHTML = q.map(o => `<div class="card-q unsent"><div class="top"><span class="tag-unsent">HELYI · NINCS DISCORDON</span><span class="val">${money(o.total || 0)}</span></div>
+  if (!q.length) { setHtml(box, '<div class="empty">Nincs be nem küldött tétel.</div>'); return; }
+  setHtml(box, q.map(o => `<div class="card-q unsent"><div class="top"><span class="tag-unsent">HELYI · NINCS DISCORDON</span><span class="val">${money(o.total || 0)}</span></div>
     <div class="meta"><b>${esc(o.tab === 'inventory' ? 'Leltár' : (o.partnerName || 'Sima vevő'))}</b> · ${esc(o.recorder || '—')} · ${esc(o.createdAt || '')}${o.saleNote ? ' · ' + esc(o.saleNote) : ''}</div>
     ${miniLines(o.cart)}<div class="row-actions"><button type="button" class="btn xs ok" data-action="q-send" data-v="${esc(o.id)}">Küldés most</button>
     <button type="button" class="btn xs" data-action="q-edit" data-v="${esc(o.id)}">Szerkesztés</button>
-    <button type="button" class="btn xs danger" data-action="q-del" data-v="${esc(o.id)}">${armedDelete === o.id ? 'Biztos? ✕' : '✕'}</button></div></div>`).join('');
+    <button type="button" class="btn xs danger" data-action="q-del" data-v="${esc(o.id)}">${armedDelete === o.id ? 'Biztos? ✕' : '✕'}</button></div></div>`).join(''));
 }
 function renderRecent() {
   const list = ls.get(KEYS.recent, []), box = $('recentList'); $('recentCount').textContent = `${list.length} db`;
-  box.innerHTML = list.length ? list.map(r => `<div class="trow"><span><b>${esc(r.time)}</b> · ${esc(r.who || r.title)}</span><b class="mono" style="color:${r.isGold ? 'var(--gold)' : 'var(--ok)'}">${esc(r.amount)}</b></div>`).join('')
-    : '<div class="empty">Még nincs elküldött tétel.</div>';
+  setHtml(box, list.length ? list.map(r => `<div class="trow"><span><b>${esc(r.time)}</b> · ${esc(r.who || r.title)}</span><b class="mono" style="color:${r.isGold ? 'var(--gold)' : 'var(--ok)'}">${esc(r.amount)}</b></div>`).join('')
+    : '<div class="empty">Még nincs elküldött tétel.</div>');
 }
 function pushRecent(embed, snap) {
   const isInv = snap.tab === 'inventory';
@@ -1471,17 +1492,17 @@ async function settleEntry(id, short) {
 function renderOverview() {
   const d = S.ov; $('ovBox').hidden = !d || S.tab === 'dash';   /* az Áttekintés fülön a nagy nézet mutatja ugyanezt */ if (!d) { $('dKpis').innerHTML = `<div class="empty">${S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…'}</div>`; return; }
   const t = d.today, open = d.open || { count: d.pending.length, total: d.pending.reduce((s, p) => s + p.total, 0) };
-  $('ovKpis').innerHTML = [['Mai bevétel', money(t.total)], ['Mai haszon', money(t.profit)], ['Eladás ma', t.count + ' db'], ['Nyitott tartozás', money(open.total)]]
-    .map(([l, v]) => `<div class="mk"><span>${l}</span><strong>${v}</strong></div>`).join('');
+  setHtml($('ovKpis'), [['Mai bevétel', money(t.total)], ['Mai haszon', money(t.profit)], ['Eladás ma', t.count + ' db'], ['Nyitott tartozás', money(open.total)]]
+    .map(([l, v]) => `<div class="mk"><span>${l}</span><strong>${v}</strong></div>`).join(''));
   $('ovPendCount').textContent = open.count ? `${open.count} db` : '';
   pendingRows($('ovPending'), d.pending.slice(0, 6));
   if (d.pending.length > 6) $('ovPending').appendChild(btn(`+ ${d.pending.length - 6} további → Áttekintés`, 'go-dash', {}, 'btn xs ghost more'));
   const margin = t.total > 0 ? Math.round(t.profit / t.total * 100) : 0;
-  $('dKpis').innerHTML = [['Mai bevétel', money(t.total), 'ok', `${t.count} eladás${t.pending ? ` · ebből függő ${money(t.pending)}` : ''}`],
+  setHtml($('dKpis'), [['Mai bevétel', money(t.total), 'ok', `${t.count} eladás${t.pending ? ` · ebből függő ${money(t.pending)}` : ''}`],
     ['Mai tiszta haszon', money(t.profit), '', t.total > 0 ? `árrés: ${margin}%` : 'még nincs eladás'],
     ['Nyitott tartozás', money(open.total), 'warn', `${open.count} függő tétel (összes)`],
     ['Átlagos eladás', money(t.count ? t.total / t.count : 0), '', 'ma · minden rögzítő']]
-    .map(([l, v, c, s]) => `<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
+    .map(([l, v, c, s]) => `<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join(''));
   const goals = d.goals || [];
   $('goalBox').hidden = !goals.length;
   $('goalList').innerHTML = goals.map(g => { const pct = g.target > 0 ? Math.max(0, Math.min(100, Math.round(g.current / g.target * 100))) : 0, done = g.current >= g.target;
@@ -1568,7 +1589,7 @@ function renderItemProfit() {
   $('ipSum').textContent = `${rows.length} féle tétel · összes kedvezmény: ${money(sum('disc'))} · átlagos árrés: ${rev > 0 ? Math.round(prof / rev * 100) : 0}%`;
   const mcls = m => m >= 40 ? 'ok' : m >= 20 ? 'warn' : 'err';
   $('ipTable').innerHTML = `<thead><tr>${IP_COLS.map(([k, l, num]) => `<th class="${num ? 'num' : ''} c-${k}${k === key ? ' on' : ''}" data-action="ip-sort" data-v="${k}" title="Rendezés: ${l}">${l}${k === key ? ' ▾' : ''}</th>`).join('')}</tr></thead>
-    <tbody>${shown.map(r => `<tr><td class="c-label"><span class="ip-item">${icon(r.cat, r.cal, true, r.rar)}<span><b>${esc(String(r.cal || ''))}</b> ${rarTag(r.rar)}<i class="ip-bar" style="--w:${Math.max(2, Math.round(Math.abs(r.profit) / maxP * 100))}%;--c:${r.profit < 0 ? 'var(--err)' : famColor(r.cat, r.cal)}"></i></span></span></td>
+    <tbody>${shown.map(r => `<tr><td class="c-label"><span class="ip-item">${icon(r.cat, r.cal, true, r.rar)}<span><b>${esc(String(r.cal || ''))}</b> ${rarTag(r.rar)}<i class="ip-bar" style="--w:${Math.max(2, Math.round(Math.abs(r.profit) / maxP * 100))}%;--c:${r.profit < 0 ? 'var(--err)' : rarColor(r.rar)}"></i></span></span></td>
       <td class="num c-qty">${fmtInt(r.qty)}</td><td class="num c-revenue">${money(r.revenue)}</td><td class="num c-disc">${r.disc >= 0.5 ? '−' + money(r.disc) : '—'}</td><td class="num c-cost">${money(r.cost)}</td>
       <td class="num c-profit"><b class="${r.profit < 0 ? 'neg' : ''}">${signed(r.profit)}</b></td><td class="num c-margin"><span class="mbadge ${mcls(r.margin)}">${r.margin}%</span></td><td class="num c-unit">${money(r.unit)}</td></tr>`).join('')}</tbody>`;
   $('ipMore').hidden = rows.length <= 10; $('ipMore').textContent = S.ipAll ? 'Kevesebb' : `Mind a ${rows.length} tétel`;
@@ -1691,8 +1712,8 @@ function renderRaid() {
   const sel = $('raidCal'), keep = sel.value; sel.innerHTML = (CALIBERS[S.raid.cat] || []).map(([n]) => `<option>${esc(n)}</option>`).join('');
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
   const rs = $('raidRar'); if (!rs.options.length) rs.innerHTML = RARITIES.map(r => `<option>${r}</option>`).join('');
-  $('raidList').innerHTML = S.raid.items.length ? S.raid.items.map((x, i) => `<div class="line" style="--fam:${famColor(x.cat, x.cal)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>${rarTag(x.rar)}</div>
-    <div class="line-ctrl"><button type="button" class="step rm" data-action="raid-rm" data-i="${i}" aria-label="Törlés">✕</button></div></div>`).join('') : '<div class="empty">Még nincs hozzáadott tétel.</div>';
+  patchList($('raidList'), S.raid.items.map((x, i) => `<div class="line" style="--rar:${rarColor(x.rar)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>${rarTag(x.rar)}</div>
+    <div class="line-ctrl"><button type="button" class="step rm" data-action="raid-rm" data-i="${i}" aria-label="Törlés">✕</button></div></div>`), '<div class="empty">Még nincs hozzáadott tétel.</div>');
   $('raidStart').disabled = !S.raid.items.length;
   const box = $('raidOpen'), ops = (S.ov && S.ov.loot_open) || []; box.textContent = '';
   if (!ops.length) { box.appendChild(el('div', 'empty', S.ov ? 'Nincs nyitott támadás.' : 'Betöltés…')); return; }
