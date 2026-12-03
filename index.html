@@ -88,6 +88,27 @@ body.test-mode #btnSend { background: linear-gradient(180deg, #c084fc, #9333ea);
 .kbd-btn { font-family: var(--mono); font-size: 12px; }
 @media (max-width: 640px) { .kbd-btn { display: none; } }
 .cl-wrap { overflow-x: auto; }
+.ico.rg-Legendary { filter: drop-shadow(0 0 2.5px rgba(250, 204, 21, .9)) drop-shadow(0 0 6px rgba(250, 204, 21, .45)); }
+.ico.rg-Mythic { filter: drop-shadow(0 0 2.5px rgba(251, 113, 133, .95)) drop-shadow(0 0 7px rgba(251, 113, 133, .5)); animation: mythic 2.4s ease-in-out infinite; }
+@keyframes mythic { 50% { filter: drop-shadow(0 0 3.5px rgba(251, 113, 133, 1)) drop-shadow(0 0 11px rgba(244, 63, 94, .7)); } }
+@media (prefers-reduced-motion: reduce) { .ico.rg-Mythic { animation: none; } }
+.ip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ip-head small { font: 600 11.5px/1.3 var(--sans, inherit); letter-spacing: 0; text-transform: none; color: var(--text-dim); }
+.ip-wrap { overflow-x: auto; margin: 0 -4px; }
+.ip-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ip-table th { font: 800 10px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-dim); padding: 8px 6px; border-bottom: 1px solid var(--border);
+  text-align: left; cursor: pointer; white-space: nowrap; user-select: none; }
+.ip-table th.num, .ip-table td.num { text-align: right; } .ip-table th.on { color: var(--gold); } .ip-table th:hover { color: var(--text); }
+.ip-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); font-family: var(--mono); white-space: nowrap; vertical-align: middle; }
+.ip-table td.c-label { font-family: inherit; white-space: normal; min-width: 170px; }
+.ip-item { display: flex; align-items: center; gap: 8px; } .ip-item > span { display: grid; gap: 3px; min-width: 0; justify-items: start; } .ip-bar { justify-self: stretch; }
+.ip-bar { display: block; height: 3px; width: var(--w); background: var(--c); border-radius: 2px; opacity: .85; }
+.ip-table b.neg { color: var(--err); }
+.mbadge { font: 800 11px/1 var(--mono); padding: 3px 6px; border-radius: 6px; }
+.mbadge.ok { color: var(--ok); background: var(--ok-bg); } .mbadge.warn { color: var(--warn); background: rgba(251, 191, 36, .12); } .mbadge.err { color: var(--err); background: var(--err-bg); }
+@media (max-width: 760px) { .ip-table .c-disc, .ip-table .c-cost, .ip-table .c-unit { display: none; } .ip-table td.c-label { min-width: 130px; } }
+@media (max-width: 520px) { .ip-table .c-qty, .ip-table .c-revenue { display: none; } }
+#btnSound[aria-pressed=false] { opacity: .55; }
 .goal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .goal-row:last-child { border-bottom: 0; }
 .goal-row .meter { grid-column: 1 / -1; height: 9px; }
@@ -606,6 +627,11 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
             <div><div class="subhead">Rögzítők</div><div id="rRec"></div></div>
             <div><div class="subhead">Kiadások kategóriánként</div><div id="rExp"></div></div>
           </div>
+          <div id="ipBox" hidden>
+            <div class="subhead ip-head"><span>Tételenkénti haszon</span><small id="ipSum"></small></div>
+            <div class="ip-wrap"><table class="ip-table" id="ipTable"></table></div>
+            <button type="button" class="btn xs ghost more" id="ipMore" data-action="ip-all" hidden></button>
+          </div>
           <div class="rep-foot" id="rFoot"></div>
         </div>
         <div class="block">
@@ -671,6 +697,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
             <button type="button" class="btn xs" id="btnRepeat" data-action="repeat-last" hidden title="Az előző eladás kosarának betöltése">↻<span class="lbl"> Előző újra</span></button>
             <button type="button" class="btn xs" id="btnSaveCart" data-action="save-cart" title="A mostani kosár mentése névvel">💾<span class="lbl"> Mentés</span></button>
             <button type="button" class="btn xs" id="btnOpenCarts" data-action="open-carts" title="Mentett kosarak">📂<span class="lbl"> Mentettek</span></button>
+            <button type="button" class="btn xs" id="btnSound" data-action="toggle-sound" title="Hang és rezgés visszajelzés be/ki">🔊</button>
           </span>
           <strong class="ab-total" id="abTotal">0 $</strong>
         </div>
@@ -783,6 +810,7 @@ function feedback(msg, kind = 'info') {
   const f = $('feedback'), bar = $('actionbar');
   clearTimeout(f._t); f.textContent = ''; f.className = 'feedback';
   if (!msg) return;
+  if (kind === 'err') sfx('err');
   if (bar.hidden) { toast(msg, kind); return; }
   f.textContent = msg; f.className = `feedback ${kind}`;
   void f.offsetWidth; f.classList.add('flash');
@@ -850,6 +878,8 @@ const famOf = (cat, cal) => { const c = String(cal || '').toLowerCase();
   return cat === 'shotgun' || c.includes('sörét') ? 'sg12' : c.includes('5.56') ? 'nato556' : c.includes('7.62×51') ? 'nato762' : c.includes('7.62×39') ? 'ak762'
     : (c.includes('.44') || c.includes('desert')) ? 'mag44' : c.includes('.45') ? 'acp45' : 'p9'; };
 const famColor = (cat, cal) => FAM_COLOR[famOf(cat, cal)];
+const FAM_DOT = { p9: '⬜', acp45: '🟧', mag44: '🟪', nato556: '🟦', ak762: '🟩', nato762: '🟨', sg12: '🟥' };   /* ugyanaz, mint a bot Discord-üzeneteiben */
+const famDot = (cat, cal) => FAM_DOT[famOf(cat, cal)];
 const REP_CAL = { ammo: '5.56×45 mm NATO', shotgun: 'Sörétes lőszer', emptyPistol: '9×19 mm Parabellum tár', emptyBig: '5.56×45 mm NATO tár',
   fullPistol: '9×19 mm Parabellum tár (töltött)', fullBig: '5.56×45 mm NATO tár (töltött)' };
 const ROUND = {   /* hüvely szélesség/hossz, nyak, lövedék, alak, anyagok — valós arányokat követve */
@@ -913,8 +943,9 @@ function magazineSvg(kind, fam, loaded) {
   return `<path d="${path}" fill="url(#${body})" stroke="${acc}" stroke-width="1.1" stroke-linejoin="round"${loaded ? '' : ' opacity=".9"'}/><path d="${base}" fill="#151922" stroke="${acc}" stroke-width=".9" stroke-linejoin="round"/>
     ${holes}${top}${loaded ? `<circle cx="27" cy="6" r="3.6" fill="#10b981"/><path d="M27 4.3V7.7M25.3 6H28.7" stroke="#04130e" stroke-width="1.3" stroke-linecap="round"/>` : ''}`;
 }
-function icon(cat, cal = '', size = false) {
-  const c = cal || REP_CAL[cat] || '', fam = famOf(cat, c), cls = size === 'lg' ? 'ico lg' : size ? 'ico sm' : 'ico';
+function icon(cat, cal = '', size = false, rar = '') {
+  const c = cal || REP_CAL[cat] || '', fam = famOf(cat, c), glow = rar === 'Mythic' || rar === 'Legendary' ? ` rg-${rar}` : '';
+  const cls = (size === 'lg' ? 'ico lg' : size ? 'ico sm' : 'ico') + glow;
   const wrap = body => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true" style="--fam:${FAM_COLOR[fam]}">${body}</svg>`;
   const tilt = body => `<g transform="rotate(38 16 16) translate(16 16) scale(1.12) translate(-16 -16)">${body}</g>`;   /* ferdén: jobban kitölti a helyet */
   if (cat === 'shotgun') return wrap(tilt(shellSvg()));
@@ -946,10 +977,29 @@ const S = {
 /* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
 (() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
 const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
-const MIN_BOT = '2.3.0';   /* a weboldal ennyinél régebbi bottal nem tud mindent */
+const MIN_BOT = '2.5.0';   /* a weboldal ennyinél régebbi bottal nem tud mindent */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 S.rep = { period: 'het', data: null, at: 0, busy: false };
 S.test = ls.raw(KEYS.test) === '1';
+S.sound = ls.raw('zero_sound_v1') !== '0';
+S.ipSort = 'profit'; S.ipAll = false;
+/* Hang + rezgés: rövid, halk jelzések (Web Audio — nincs letöltendő hangfájl). Kikapcsolható: 🔊 gomb / Ctrl+K. */
+let audioCtx = null;
+function sfx(kind) {
+  if (!S.sound) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(kind === 'ok' ? 35 : kind === 'err' ? [90, 50, 90] : 60);
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = { ok: [[660, 0], [990, .09]], err: [[220, 0], [165, .13]], warn: [[520, 0], [520, .12]], tap: [[880, 0]] }[kind] || [[700, 0]];
+    notes.forEach(([f, t]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), at = audioCtx.currentTime + t;
+      o.type = kind === 'err' ? 'square' : 'sine'; o.frequency.setValueAtTime(f, at);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(kind === 'err' ? .05 : .09, at + .015); g.gain.exponentialRampToValueAtTime(0.0001, at + .16);
+      o.connect(g).connect(audioCtx.destination); o.start(at); o.stop(at + .18);
+    });
+  } catch { /* nincs hang — nem baj */ }
+}
 S.seq = null; S.cl = null;
 S.search = { q: '', status: '', mine: false, rows: null, seq: 0, sel: new Set(), armed: false };
 const plink = name => name ? `<span class="plink" data-action="partner-info" data-v="${esc(name)}" title="Partner adatlapja">${esc(name)}</span>` : '—';
@@ -1011,7 +1061,7 @@ function invTotals(items = S.inv.items) {
 /* a Discord-üzenet előnézete — ugyanazok a mezők, mint amit a bot küld */
 function buildEmbed(snap) {
   const rec = (snap.recorder || '').trim().toUpperCase() || '—', desc = `👤 **Rögzítette:** \`${rec}\``, items = (snap.cart || []).filter(validItem);
-  const line = x => `• **${fmtInt(x.qty)} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell(x))}\``;
+  const line = x => `${famDot(x.cat, x.cal)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell(x))}\``;
   if (snap.tab === 'inventory') {
     const t = invTotals(items), fields = [
       { name: 'Leltár érték', value: `**${money(t.value)}**`, inline: true },
@@ -1019,7 +1069,7 @@ function buildEmbed(snap) {
       { name: 'Tételek', value: items.filter(x => !x.used).map(line).join('\n') || '*Nincs eladható tétel*', inline: false },
       { name: 'Gyári önköltség', value: `${money(t.factory)} (vett: ${money(t.bought)})`, inline: true },
       { name: 'Becsült haszon', value: `**${signed(t.profit)}**`, inline: true }];
-    if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `• **${fmtInt(x.qty)} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
+    if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `${famDot(x.cat, x.cal)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
     const note = (snap.saleNote || snap.invNote || '').trim(); if (note) fields.push({ name: 'Megjegyzés', value: note, inline: false });
     return { color: 0xeab308, title: 'Leltár', description: desc, fields, total: t.value };
   }
@@ -1216,7 +1266,7 @@ function renderAddPrice() {
 }
 function lineHtml(x, i, scope) {
   const m = calMeta(x.cat, x.cal), used = scope === 'inv' && x.used;
-  return `<div class="line" style="--fam:${famColor(x.cat, x.cal)}"><div class="line-info">${icon(x.cat, x.cal, true)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>
+  return `<div class="line" style="--fam:${famColor(x.cat, x.cal)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>
     ${m.chip ? `<span class="chip-spec ${m.cls}">${esc(m.chip)}</span>` : ''}${rarTag(x.rar)}
     ${scope === 'sale' ? `<span class="src ${x.mode === 'own' ? 'own' : ''}">${x.mode === 'own' ? 'gyári' : 'vett'}</span>` : ''}${used ? '<span class="used-tag">♻️ használt</span>' : ''}</div>
     <div class="line-ctrl"><button type="button" class="step" data-action="step" data-scope="${scope}" data-i="${i}" data-d="-1" aria-label="Kevesebb">−</button>
@@ -1354,7 +1404,7 @@ function renderAll() {
 
 /* ───────────────────────────── 9. oldalsáv: várólista, helyi függők, legutóbb elküldve ───────────────────────────── */
 function miniLines(items) {
-  return `<div class="mini-lines">${(items || []).filter(validItem).map(x => `<div>${icon(x.cat, x.cal, true)} <b>${fmtInt(x.qty)} db</b> ${esc(x.cal)} ${rarTag(x.rar)}</div>`).join('')}</div>`;
+  return `<div class="mini-lines">${(items || []).filter(validItem).map(x => `<div>${icon(x.cat, x.cal, true, x.rar)} <b>${fmtInt(x.qty)} db</b> ${esc(x.cal)} ${rarTag(x.rar)}</div>`).join('')}</div>`;
 }
 let armedDelete = '';
 function renderQueue() {
@@ -1415,7 +1465,7 @@ async function settleEntry(id, short) {
   }
   armedSettle = '';
   const r = await api('POST', `/api/entries/${encodeURIComponent(id)}/settle`, {});
-  toast(r.ok ? `#${short} kész — ${money(r.data.cashDue)} bekerült a kasszába.` : (r.data.error || 'Nem sikerült készre váltani.'), r.ok ? 'ok' : 'err');
+  toast(r.ok ? `#${short} kész — ${money(r.data.cashDue)} bekerült a kasszába.` : (r.data.error || 'Nem sikerült készre váltani.'), r.ok ? 'ok' : 'err'); sfx(r.ok ? 'ok' : 'err');
   loadOverview(); if (S.search.rows) runSearch(); if (S.tab === 'dash') loadReport(true);
 }
 function renderOverview() {
@@ -1497,11 +1547,31 @@ function renderReport() {
   $('rPartners').innerHTML = meterRows(d.top_partners, x => x.name, x => x.total, x => money(x.total), true);
   $('rRec').innerHTML = meterRows(d.recorders, x => `${x.name} (${x.count})`, x => x.total, x => money(x.total));
   $('rExp').innerHTML = meterRows(d.expenses_by_cat, x => `${x.cat} (${x.count})`, x => x.amount, x => money(x.amount));
+  renderItemProfit();
   const sl = c.settled_later || {}, rd = c.raids || {};
   $('rFoot').innerHTML = [`Lőszer: <b>${fmtInt(c.ammo)} db</b>`, `Tár: <b>${fmtInt(c.mags)} db</b>`, c.ore_qty ? `Érc: <b>${fmtInt(c.ore_qty)} db</b> (${money(c.ore_value)})` : '',
     c.pending_count ? `Ebből függő: <b>${c.pending_count} db</b> (${money(c.pending)})` : '', sl.count ? `Korábbi függőből kész lett: <b>${sl.count} db</b> (${money(sl.total)})` : '',
     (rd.won || rd.lost || rd.partial) ? `Támadások: ${rd.won} megvédve · ${rd.partial} részben · ${rd.lost} elveszett` : '',
     p && prevName && (p.total || p.profit) ? `<span class="muted">A ▲▼ az ${prevName} képest.</span>` : ''].filter(Boolean).join(' · ');
+}
+
+/* ───────────────────────────── 10/b2. tételenkénti haszon ───────────────────────────── */
+const IP_COLS = [['label', 'Tétel', 0], ['qty', 'Db', 1], ['revenue', 'Bevétel', 1], ['disc', 'Kedvezmény', 1], ['cost', 'Önköltség', 1], ['profit', 'Haszon', 1], ['margin', 'Árrés', 1], ['unit', 'Átl. ár', 1]];
+function renderItemProfit() {
+  const d = S.rep.data, box = $('ipBox'), rows = (d && d.items_profit) || [];
+  box.hidden = !d || !d.items_profit;
+  if (box.hidden) return;
+  if (!rows.length) { $('ipTable').innerHTML = '<tbody><tr><td class="empty">Nincs eladás ebben az időszakban.</td></tr></tbody>'; $('ipMore').hidden = true; $('ipSum').textContent = ''; return; }
+  const key = S.ipSort, sorted = [...rows].sort((a, b) => key === 'label' ? String(a.label).localeCompare(b.label, 'hu') : b[key] - a[key]);
+  const shown = S.ipAll ? sorted : sorted.slice(0, 10), maxP = Math.max(1, ...rows.map(r => Math.abs(r.profit)));
+  const sum = k => rows.reduce((a, r) => a + r[k], 0), rev = sum('revenue'), prof = sum('profit');
+  $('ipSum').textContent = `${rows.length} féle tétel · összes kedvezmény: ${money(sum('disc'))} · átlagos árrés: ${rev > 0 ? Math.round(prof / rev * 100) : 0}%`;
+  const mcls = m => m >= 40 ? 'ok' : m >= 20 ? 'warn' : 'err';
+  $('ipTable').innerHTML = `<thead><tr>${IP_COLS.map(([k, l, num]) => `<th class="${num ? 'num' : ''} c-${k}${k === key ? ' on' : ''}" data-action="ip-sort" data-v="${k}" title="Rendezés: ${l}">${l}${k === key ? ' ▾' : ''}</th>`).join('')}</tr></thead>
+    <tbody>${shown.map(r => `<tr><td class="c-label"><span class="ip-item">${icon(r.cat, r.cal, true, r.rar)}<span><b>${esc(String(r.cal || ''))}</b> ${rarTag(r.rar)}<i class="ip-bar" style="--w:${Math.max(2, Math.round(Math.abs(r.profit) / maxP * 100))}%;--c:${r.profit < 0 ? 'var(--err)' : famColor(r.cat, r.cal)}"></i></span></span></td>
+      <td class="num c-qty">${fmtInt(r.qty)}</td><td class="num c-revenue">${money(r.revenue)}</td><td class="num c-disc">${r.disc >= 0.5 ? '−' + money(r.disc) : '—'}</td><td class="num c-cost">${money(r.cost)}</td>
+      <td class="num c-profit"><b class="${r.profit < 0 ? 'neg' : ''}">${signed(r.profit)}</b></td><td class="num c-margin"><span class="mbadge ${mcls(r.margin)}">${r.margin}%</span></td><td class="num c-unit">${money(r.unit)}</td></tr>`).join('')}</tbody>`;
+  $('ipMore').hidden = rows.length <= 10; $('ipMore').textContent = S.ipAll ? 'Kevesebb' : `Mind a ${rows.length} tétel`;
 }
 
 /* ───────────────────────────── 10/c. keresés ───────────────────────────── */
@@ -1533,6 +1603,7 @@ async function bulkDelete() {
   if (!r.ok) { toast(r.status === 404 ? 'A törléshez cseréld le a bot.py-t a friss verzióra.' : (r.data.error || 'A törlés nem sikerült.'), 'err'); renderBulk(); return; }
   s.sel.clear();
   const f = r.data.failed || [], gone = r.data.deletedIds || [];
+  sfx('ok');
   toast(`${r.data.deleted.length} tétel törölve (Discordról is).${f.length ? ` ${f.length} nem: ${f[0].error}` : ''}`, f.length ? 'warn' : 'ok',
     gone.length ? { label: 'Visszavonás', fn: () => undoDelete(gone) } : null);
   runSearch(); loadOverview(); if (S.tab === 'dash') loadReport(true);
@@ -1620,7 +1691,7 @@ function renderRaid() {
   const sel = $('raidCal'), keep = sel.value; sel.innerHTML = (CALIBERS[S.raid.cat] || []).map(([n]) => `<option>${esc(n)}</option>`).join('');
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
   const rs = $('raidRar'); if (!rs.options.length) rs.innerHTML = RARITIES.map(r => `<option>${r}</option>`).join('');
-  $('raidList').innerHTML = S.raid.items.length ? S.raid.items.map((x, i) => `<div class="line"><div class="line-info">${icon(x.cat, x.cal, true)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>${rarTag(x.rar)}</div>
+  $('raidList').innerHTML = S.raid.items.length ? S.raid.items.map((x, i) => `<div class="line" style="--fam:${famColor(x.cat, x.cal)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>${rarTag(x.rar)}</div>
     <div class="line-ctrl"><button type="button" class="step rm" data-action="raid-rm" data-i="${i}" aria-label="Törlés">✕</button></div></div>`).join('') : '<div class="empty">Még nincs hozzáadott tétel.</div>';
   $('raidStart').disabled = !S.raid.items.length;
   const box = $('raidOpen'), ops = (S.ov && S.ov.loot_open) || []; box.textContent = '';
@@ -1695,10 +1766,10 @@ async function send() {
     if (!S.sendClientId) S.sendClientId = uid('c_');
     const r = await api('POST', '/api/entries', sendBody(snap, S.sendClientId, S.test));
     if (r.ok && r.data.test) {
-      S.lastSentAt = Date.now(); S.sendClientId = '';
+      S.lastSentAt = Date.now(); S.sendClientId = ''; sfx('ok');
       feedback(`🧪 Teszt elküldve (${money(r.data.total)}) — nem számít bele semmibe, 10 perc múlva eltűnik. A kosár megmaradt.`, 'ok');
     } else if (r.ok) {
-      S.lastSentAt = Date.now(); S.sendClientId = '';
+      S.lastSentAt = Date.now(); S.sendClientId = ''; sfx('ok');
       afterSent(snap, embed);
       feedback(r.data.duplicate ? 'Ez a tétel már korábban megérkezett — nem küldtem újra.' : `Elküldve Discordra${r.data.short ? ` (#${r.data.short})` : ''}.`, 'ok');
     } else if (r.network && S.test) { feedback('A bot nem érhető el — a teszt nem ment ki (tesztmódban nincs várólista).', 'err'); }
@@ -1729,6 +1800,7 @@ function saveToQueue(auto = false) {
   S.sendClientId = '';
   if (inv) { S.inv.items = []; saveInventory(); } else { S.cart = []; S.note = ''; $('saleNote').value = ''; S.ore = 0; S.status = 'paid'; }
   update();
+  sfx('warn');
   feedback(auto ? 'A bot nem érhető el — a tétel a várólistára került, és magától kimegy, ha a bot újra elérhető.' : 'Várólistára mentve (még nincs Discordon).', 'warn');
   return true;
 }
@@ -1861,6 +1933,11 @@ function pickCategory(scope, cat) {
   if (scope === 'sale') { S.cat = cat; if (!(CALIBERS[cat] || []).some(c => c[0] === S.cal)) S.cal = CALIBERS[cat][0][0]; $('qty').value = ammo ? 1000 : 5; renderSalePicker(); }
   else { S.inv.cat = cat; if (!(CALIBERS[cat] || []).some(c => c[0] === S.inv.cal)) S.inv.cal = CALIBERS[cat][0][0]; $('invQty').value = ammo ? 1000 : 10; renderInvPicker(); }
 }
+function setSound(on, quiet = false) {
+  S.sound = !!on; ls.set('zero_sound_v1', S.sound ? '1' : '0');
+  const b = $('btnSound'); b.textContent = S.sound ? '🔊' : '🔇'; b.setAttribute('aria-pressed', String(S.sound));
+  if (!quiet) { toast(S.sound ? 'Hang és rezgés bekapcsolva.' : 'Hang és rezgés kikapcsolva.', 'info'); sfx('tap'); }
+}
 function setTest(on) {
   S.test = !!on; ls.set(KEYS.test, S.test ? '1' : '0');
   document.body.classList.toggle('test-mode', S.test); $('testNotice').hidden = !S.test; $('btnTest').setAttribute('aria-pressed', String(S.test));
@@ -1876,6 +1953,7 @@ async function sendExpense() {
   const cid = `x-${S.exp.nonce}-${hashStr([amount, S.exp.cat, note, rec].join('|'))}`;   /* újrapróbáláskor sem duplázódik */
   const r = await api('POST', '/api/expenses', { amount, category: S.exp.cat, note, recorder: rec, client_id: cid, discord_user_id: S.me.u, discord_user_sig: S.me.usig, ...(S.test ? { test: true } : {}) });
   S.exp.busy = false; $('expSend').disabled = false;
+  if (r.ok) sfx('ok'); else sfx('err');
   if (r.ok && r.data.test) { toast(`🧪 Teszt kiadás elküldve (${money(amount)}) — a kasszát nem érinti.`, 'ok'); }
   else if (r.ok) { toast(`Kiadás rögzítve: ${money(amount)} (${S.exp.cat})`, 'ok'); $('expAmount').value = ''; $('expNote').value = ''; S.exp.nonce = Date.now().toString(36); rememberRecorder(rec); loadOverview(); }
   else toast(r.data.error || 'A kiadást nem sikerült rögzíteni.', 'err');
@@ -2012,6 +2090,9 @@ const ACTIONS = {
   'settle-entry': b => settleEntry(b.dataset.v, b.dataset.s),
   'rep-period': b => { S.rep.period = b.dataset.v; loadReport(); },
   'partner-info': b => openPartner(b.dataset.v),
+  'toggle-sound': () => setSound(!S.sound),
+  'ip-sort': b => { S.ipSort = b.dataset.v; renderItemProfit(); },
+  'ip-all': () => { S.ipAll = !S.ipAll; renderItemProfit(); },
   'toggle-test': () => { setTest(!S.test); toast(S.test ? '🧪 Tesztmód BE — semmi nem számít bele.' : 'Tesztmód kikapcsolva — újra minden éles.', S.test ? 'warn' : 'ok'); },
   palette: () => openPalette(),
   'pd-close': () => $('partnerDlg').close(),
@@ -2148,7 +2229,9 @@ function paletteItems(q) {
     { icon: '📂', label: 'Mentett kosarak', run: () => openCarts() },
     { icon: '📅', label: 'Napi zárások', run: () => { setTab('dash'); setTimeout(() => $('clBody').closest('.block').scrollIntoView({ behavior: 'smooth' }), 50); } },
     { icon: '⏳', label: 'Függő tételek (tartozások)', run: () => { setTab('dash'); $('searchQ').value = ''; S.search.status = 'pending'; scheduleSearch(0); setTimeout(() => $('searchQ').closest('.block').scrollIntoView({ behavior: 'smooth' }), 50); } },
-    { icon: '🔄', label: 'Kapcsolat ellenőrzése', run: () => checkHealth(true) }];
+    { icon: '🔄', label: 'Kapcsolat ellenőrzése', run: () => checkHealth(true) },
+    { icon: S.sound ? '🔇' : '🔊', label: S.sound ? 'Hang és rezgés kikapcsolása' : 'Hang és rezgés bekapcsolása', run: () => setSound(!S.sound) },
+    { icon: '💹', label: 'Tételenkénti haszon', run: () => { setTab('dash'); setTimeout(() => $('ipBox').scrollIntoView({ behavior: 'smooth' }), 120); } }];
   const names = ['Sima vevő', ...CFG.partners, 'D-Rock', 'Rustata'];
   const roleOf = n => n === 'Sima vevő' ? 'other' : n === 'D-Rock' ? 'drock' : n === 'Rustata' ? 'rustata' : 'tier';
   const partners = names.flatMap(n => [
@@ -2181,7 +2264,7 @@ $('cmdk').addEventListener('click', e => { if (e.target === $('cmdk')) $('cmdk')
 (async function boot() {
   ls.del('zero_pending_orders_v1');   /* a régi helyi „Függők” lista adata — a függők már a szerveren vannak */
   initIdentity();
-  setTest(S.test);
+  setTest(S.test); setSound(S.sound, true);
   $('recorder').value = ls.raw(KEYS.rec, '') || '';
   const inv = ls.get(KEYS.inventory, {}); if (Array.isArray(inv.items)) S.inv.items = inv.items.filter(validItem); if (typeof inv.note === 'string') { S.inv.note = inv.note; $('invNote').value = inv.note; }
   const editId = params.get('edit');
