@@ -439,6 +439,28 @@ aside .ov-row { flex-wrap: wrap; row-gap: 6px; } aside .ov-row > div { flex: 1 1
 #rChart.dense .bar small { font-size: 9px; }
 .trend { font-weight: 800; } .trend.up { color: var(--ok); } .trend.down { color: var(--err); }
 .rep-cols { gap: 0 var(--gap); }
+/* v2.8: egyedi időszak, összevetés, vevőtrend, kaliber-árrés, keresőszűrők */
+.rep-range, .search-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 11px;
+  background: var(--input); border: 1px solid var(--border); }
+.rep-range label, .search-filters label { display: grid; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--text-dim); flex: 1 1 130px; min-width: 0; }
+.rep-range input, .search-filters input { min-height: 36px; padding: 6px 9px; }
+input[type=date] { color-scheme: dark; font-family: var(--mono); }
+.rep-range small { flex: 1 1 100%; }
+.cmp { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); margin: 4px 0 12px; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; font-size: 13px; }
+.cmp > div { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp > div.h { font: 700 11.5px/1.2 var(--sans); color: var(--text-dim); background: var(--surface); }
+.cmp > div.l { text-align: left; font-family: var(--sans); font-weight: 700; }
+.cmp > div:nth-last-child(-n+4) { border-bottom: 0; }
+.cmp .up { color: var(--ok); } .cmp .down { color: var(--err); }
+.tr-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.tr-row b.mono { white-space: nowrap; } .tr-row .up { color: var(--ok); } .tr-row .down { color: var(--err); } .tr-row small { color: var(--text-dim); }
+.tr-sep { font: 700 11.5px/1 var(--sans); color: var(--text-muted); margin: 10px 0 2px; }
+@media (max-width: 640px) {   /* telefonon a „Most” oszlop elmarad (fent a kártyákon ott van) */
+  .cmp { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.2fr)); font-size: 12px; } .cmp > div { padding: 7px 6px; }
+  .cmp > div:nth-child(4n+2) { display: none; } .cmp > div:nth-last-child(-n+4) { border-bottom: 0; }
+  #repSeg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } #repSeg .btn { padding: 7px 4px; }
+}
+.xrow.req { opacity: .85; } .xrow.req b { color: var(--warn); }
 .rep-foot { margin-top: 14px; font-size: 12px; color: var(--text-dim); }
 .search-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .search-bar input { flex: 1 1 260px; min-width: 0; width: auto; }
@@ -691,6 +713,15 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
                   <button type="button" class="btn paid" data-action="search-status" data-v="paid">Kész</button>
                 </div>
                 <label class="chk"><input type="checkbox" id="searchMine"> Csak a sajátjaim</label>
+                <button type="button" class="btn xs ghost" id="btnFilters" data-action="search-filters" aria-expanded="false">Szűrők</button>
+              </div>
+              <div class="search-filters" id="searchFilters" hidden>
+                <label><span>Ettől</span><input type="date" id="sFrom"></label>
+                <label><span>Eddig</span><input type="date" id="sTo"></label>
+                <label><span>Rögzítő</span><input type="text" id="sRec" maxlength="40" placeholder="pl. MILAN" autocomplete="off"></label>
+                <label><span>Összeg min. ($)</span><input type="number" id="sMin" min="0" inputmode="numeric" placeholder="0"></label>
+                <label><span>Összeg max. ($)</span><input type="number" id="sMax" min="0" inputmode="numeric" placeholder="nincs"></label>
+                <button type="button" class="btn xs ghost" data-action="search-clear">Szűrők törlése</button>
               </div>
               <div class="bulk-bar" id="bulkBar" hidden>
                 <span id="bulkInfo"></span>
@@ -699,6 +730,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
                 <button type="button" class="btn xs danger" id="bulkDel" data-action="bulk-delete">🗑️ Törlés</button>
               </div>
               <div class="scroll-y" id="searchList"><div class="empty">Írj be egy nevet vagy azonosítót, vagy szűrj állapotra.</div></div>
+              <button type="button" class="btn xs ghost more" id="searchMore" data-action="search-more" hidden>További találatok</button>
             </div>
           </div>
         </div>
@@ -710,15 +742,25 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
               <button type="button" class="btn" data-action="rep-period" data-v="het">7 nap</button>
               <button type="button" class="btn" data-action="rep-period" data-v="honap">30 nap</button>
               <button type="button" class="btn" data-action="rep-period" data-v="mind">Mind</button>
+              <button type="button" class="btn" data-action="rep-period" data-v="egyedi">Egyedi</button>
             </div>
           </div>
+          <div class="rep-range" id="repRange" hidden>
+            <label><span>Ettől</span><input type="date" id="repFrom"></label>
+            <label><span>Eddig</span><input type="date" id="repTo"></label>
+            <button type="button" class="btn xs gold" data-action="rep-range">Mutasd</button>
+            <small class="dim">legfeljebb egy év · az összevetés az előtte lévő ugyanilyen hosszú időszakkal</small>
+          </div>
           <div class="kpis" id="rKpis"><div class="empty">Betöltés…</div></div>
+          <div class="cmp" id="rCmp" hidden></div>
           <div class="bars" id="rChart" hidden></div>
           <div class="cols2 rep-cols">
             <div><div class="subhead">Legtöbbet fogy</div><div id="rTop"></div></div>
             <div><div class="subhead">Legjobb vevők</div><div id="rPartners"></div></div>
             <div><div class="subhead">Rögzítők</div><div id="rRec"></div></div>
             <div><div class="subhead">Kiadások kategóriánként</div><div id="rExp"></div></div>
+            <div><div class="subhead">Vevők trendje <small class="dim" id="rTrendSub"></small></div><div id="rTrend"></div></div>
+            <div><div class="subhead">Haszon és árrés kaliberenként</div><div id="rCal"></div></div>
           </div>
           <div id="ipBox" hidden>
             <div class="subhead ip-head"><span>Tételenkénti haszon</span><small id="ipSum"></small></div>
@@ -1108,9 +1150,9 @@ const S = {
 /* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
 (() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
 const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
-const MIN_BOT = '2.6.0';   /* a weboldal ennyinél régebbi bottal nem tud mindent */
+const MIN_BOT = '2.8.0';   /* egyedi időszak, vevőtrend, keresőszűrők, kiadás-jóváhagyás */   /* a weboldal ennyinél régebbi bottal nem tud mindent */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
-S.rep = { period: 'het', data: null, at: 0, busy: false };
+S.rep = { period: 'het', data: null, at: 0, busy: false, from: '', to: '' };
 S.test = ls.raw(KEYS.test) === '1';
 S.sound = ls.raw('zero_sound_v1') !== '0';
 S.ipSort = 'profit'; S.ipAll = false;
@@ -1132,7 +1174,7 @@ function sfx(kind) {
   } catch { /* nincs hang — nem baj */ }
 }
 S.seq = null; S.cl = null;
-S.search = { q: '', status: '', mine: false, rows: null, seq: 0, sel: new Set(), armed: false };
+S.search = { q: '', status: '', mine: false, rows: null, seq: 0, sel: new Set(), armed: false, page: 0, more: false, f: { from: '', to: '', rec: '', min: '', max: '' } };
 const plink = name => name ? `<span class="plink" data-action="partner-info" data-v="${esc(name)}" title="Partner adatlapja">${esc(name)}</span>` : '—';
 
 /* ───────────────────────────── 4. árazás (a bot számításának tükre) ───────────────────────────── */
@@ -1659,28 +1701,35 @@ const meterRows = (rows, label, val, fmt, link = null) => {
   const mx = Math.max(1, ...rows.map(val));
   return rows.map((x, i) => `<div class="meter-row"><span>${i + 1}. ${link ? plink(label(x)) : esc(label(x))}</span><div class="meter"><i style="width:${Math.max(3, Math.round(val(x) / mx * 100))}%"></i></div><strong>${fmt(x)}</strong></div>`).join('');
 };
+const repKey = () => S.rep.period === 'egyedi' ? `egyedi:${S.rep.from}:${S.rep.to}` : S.rep.period;
+const repDataKey = d => d && (d.period === 'egyedi' ? `egyedi:${d.from}:${d.to}` : d.period);
 async function loadReport(force = false) {
-  if (S.rep.busy || !apiBase() || (!force && S.rep.data && S.rep.data.period === S.rep.period && Date.now() - S.rep.at < 55000)) { renderReport(); return; }
-  S.rep.busy = true; const want = S.rep.period;
+  $('repRange').hidden = S.rep.period !== 'egyedi';
+  if (S.rep.period === 'egyedi' && (!S.rep.from || !S.rep.to)) { renderReport(); return; }
+  if (S.rep.busy || !apiBase() || (!force && S.rep.data && repDataKey(S.rep.data) === repKey() && Date.now() - S.rep.at < 55000)) { renderReport(); return; }
+  S.rep.busy = true; const want = repKey();
   try {
-    const r = await api('GET', `/api/report?period=${want}`, undefined, 12000);
-    if (want !== S.rep.period) return;
+    const qs = S.rep.period === 'egyedi' ? `from=${encodeURIComponent(S.rep.from)}&to=${encodeURIComponent(S.rep.to)}` : `period=${S.rep.period}`;
+    const r = await api('GET', `/api/report?${qs}`, undefined, 20000);
+    if (want !== repKey()) return;
     if (r.ok) { S.rep.data = r.data; S.rep.at = Date.now(); }
     else if (r.status === 404) S.rep.data = { error: 'A bot még a régi verzió — a kimutatáshoz cseréld le a bot.py-t.' };
-    else if (!S.rep.data || S.rep.data.period !== want) S.rep.data = { error: r.data.error || 'A kimutatás most nem tölthető be.' };
+    else if (!S.rep.data || repDataKey(S.rep.data) !== want) S.rep.data = { error: r.data.error || 'A kimutatás most nem tölthető be.', period: S.rep.period, from: S.rep.from, to: S.rep.to };
   } finally { S.rep.busy = false; }
   renderReport();
 }
 function renderReport() {
   $$('#repSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.rep.period)));
   const d = S.rep.data, box = $('rKpis');
-  if (!d || d.error || d.period !== S.rep.period) {
-    box.innerHTML = `<div class="empty">${esc(d && d.error ? d.error : S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…')}</div>`;
-    ['rTop', 'rPartners', 'rRec', 'rExp', 'rFoot'].forEach(id => { $(id).innerHTML = ''; }); $('rChart').hidden = true; return;
+  if (!d || d.error || repDataKey(d) !== repKey()) {
+    const wait = S.rep.period === 'egyedi' && (!S.rep.from || !S.rep.to) ? 'Válassz kezdő és záró napot, majd „Mutasd”.' : '';
+    box.innerHTML = `<div class="empty">${esc(wait || (d && d.error && repDataKey(d) === repKey() ? d.error : S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…'))}</div>`;
+    ['rTop', 'rPartners', 'rRec', 'rExp', 'rFoot', 'rTrend', 'rCal'].forEach(id => { $(id).innerHTML = ''; }); $('rChart').hidden = true; $('rCmp').hidden = true;
+    $('ipBox').hidden = true; return;
   }
   const c = d.cur, p = d.prev;
   const trend = (now, before) => { if (!p || !before) return ''; const pct = Math.round((now - before) / Math.abs(before) * 100); return pct ? ` · <span class="trend ${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%</span>` : ' · ='; };
-  const prevName = { ma: 'tegnaphoz', tegnap: 'tegnapelőtthöz', nap: 'előző naphoz', het: 'előző 7 naphoz', honap: 'előző 30 naphoz' }[d.period] || '';
+  const prevName = { ma: 'tegnaphoz', tegnap: 'tegnapelőtthöz', nap: 'előző naphoz', het: 'előző 7 naphoz', honap: 'előző 30 naphoz', egyedi: 'előtte lévő ugyanilyen hosszú időszakhoz' }[d.period] || '';
   box.innerHTML = [
     ['Bevétel', money(c.total), 'ok', `${c.count} eladás${trend(c.total, p && p.total)}`],
     ['Tiszta haszon', money(c.profit), '', `${c.total > 0 ? `árrés ${Math.round(c.profit / c.total * 100)}%` : '—'}${trend(c.profit, p && p.profit)}`],
@@ -1700,12 +1749,49 @@ function renderReport() {
   $('rPartners').innerHTML = meterRows(d.top_partners, x => x.name, x => x.total, x => money(x.total), true);
   $('rRec').innerHTML = meterRows(d.recorders, x => `${x.name} (${x.count})`, x => x.total, x => money(x.total));
   $('rExp').innerHTML = meterRows(d.expenses_by_cat, x => `${x.cat} (${x.count})`, x => x.amount, x => money(x.amount));
+  renderCompare(d); renderTrend(d); renderCalMargin(d);
   renderItemProfit();
   const sl = c.settled_later || {}, rd = c.raids || {};
   $('rFoot').innerHTML = [`Lőszer: <b>${fmtInt(c.ammo)} db</b>`, `Tár: <b>${fmtInt(c.mags)} db</b>`, c.ore_qty ? `Érc: <b>${fmtInt(c.ore_qty)} db</b> (${money(c.ore_value)})` : '',
     c.pending_count ? `Ebből függő: <b>${c.pending_count} db</b> (${money(c.pending)})` : '', sl.count ? `Korábbi függőből kész lett: <b>${sl.count} db</b> (${money(sl.total)})` : '',
     (rd.won || rd.lost || rd.partial) ? `Támadások: ${rd.won} megvédve · ${rd.partial} részben · ${rd.lost} elveszett` : '',
     p && prevName && (p.total || p.profit) ? `<span class="muted">A ▲▼ az ${prevName} képest.</span>` : ''].filter(Boolean).join(' · ');
+}
+
+/* ───────────────────────────── 10/b1. összevetés, vevőtrend, kaliber-árrés (v2.8) ───────────────────────────── */
+function renderCompare(d) {
+  const box = $('rCmp'), c = d.cur, p = d.prev;
+  box.hidden = !p;
+  if (!p) { box.innerHTML = ''; return; }
+  const row = (label, now, before, sign = false) => {
+    const diff = now - before, pct = before ? Math.round(diff / Math.abs(before) * 100) : null, cls = diff > 0.5 ? 'up' : diff < -0.5 ? 'down' : '';
+    const inv = label === 'Kiadás' ? (cls === 'up' ? 'down' : cls === 'down' ? 'up' : '') : cls;   /* több kiadás = rosszabb */
+    return `<div class="l">${label}</div><div>${sign ? signed(now) : money(now)}</div><div>${sign ? signed(before) : money(before)}</div>
+      <div class="${inv}">${Math.abs(diff) < 0.5 ? '=' : `${diff > 0 ? '+' : '−'}${money(Math.abs(diff))}${pct !== null ? ` (${pct > 0 ? '+' : ''}${pct}%)` : ''}`}</div>`;
+  };
+  box.innerHTML = `<div class="h l">Összevetés</div><div class="h">Most</div><div class="h">Előtte</div><div class="h">Változás</div>`
+    + row('Bevétel', c.total, p.total) + row('Tiszta haszon', c.profit, p.profit) + row('Kiadás', c.expenses, p.expenses || 0) + row('Nettó', c.net, p.net ?? (p.profit - (p.expenses || 0)), true);
+}
+function renderTrend(d) {
+  const t = d.partner_trend, box = $('rTrend');
+  $('rTrendSub').textContent = d.prev ? '(az előző időszakhoz képest)' : '';
+  if (!t) { box.innerHTML = '<div class="empty">A vevőtrendhez frissítsd a botot (v2.8).</div>'; return; }
+  const line = (r, up) => `<div class="tr-row"><span>${up ? '📈' : '📉'}</span><span>${plink(r.name)} <small>${money(r.prev)} → ${money(r.cur)}</small></span>
+    <b class="mono ${up ? 'up' : 'down'}">${signed(r.delta)}${r.pct !== null && r.pct !== undefined ? ` <small>(${r.pct > 0 ? '+' : ''}${r.pct}%)</small>` : up ? ' <small>(új)</small>' : ''}</b></div>`;
+  const parts = [];
+  if (t.up.length) parts.push('<div class="tr-sep">Többet vásárolt</div>' + t.up.slice(0, 5).map(r => line(r, true)).join(''));
+  if (t.down.length) parts.push('<div class="tr-sep">Kevesebbet vásárolt</div>' + t.down.slice(0, 5).map(r => line(r, false)).join(''));
+  if (t.lost.length) parts.push('<div class="tr-sep">Elmaradt (14+ napja nem vásárolt)</div>' + t.lost.slice(0, 6).map(p =>
+    `<div class="tr-row"><span>💤</span><span>${plink(p.name)} <small>utoljára ${new Date(p.last).toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' })} · ${p.count} rendelés</small></span><b class="mono">${money(p.total)}</b></div>`).join(''));
+  box.innerHTML = parts.join('') || `<div class="empty">${d.prev ? 'Nincs számottevő változás a vevőknél.' : 'A „Mind” nézetnél nincs mihez hasonlítani — csak az elmaradt vevők látszanak.'}</div>`;
+}
+function renderCalMargin(d) {
+  const rows = d.cal_margin || [], box = $('rCal');
+  if (!d.cal_margin) { box.innerHTML = '<div class="empty">A kaliberenkénti árréshez frissítsd a botot (v2.8).</div>'; return; }
+  const mcls = m => m >= 40 ? 'ok' : m >= 20 ? 'warn' : 'err';
+  box.innerHTML = rows.length ? meterRows(rows.slice(0, 8), x => x.cal, x => Math.max(0, x.profit), x => `${signed(x.profit)}`)
+ + `<p class="dim" style="font-size:12px;margin-top:6px">Árrés: ${rows.slice(0, 8).map(x => `${esc(x.cal)} <span class="mbadge ${mcls(x.margin)}">${x.margin}%</span>`).join(' · ')}</p>`
+    : '<div class="empty">Nincs eladás ebben az időszakban.</div>';
 }
 
 /* ───────────────────────────── 10/b2. tételenkénti haszon ───────────────────────────── */
@@ -1730,17 +1816,25 @@ function renderItemProfit() {
 /* ───────────────────────────── 10/c. keresés ───────────────────────────── */
 let searchTimer = 0;
 function scheduleSearch(delay = 300) { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, delay); }
-async function runSearch() {
+const searchFilterCount = f => ['from', 'to', 'rec', 'min', 'max'].filter(k => f[k]).length;
+async function runSearch(more = false) {
   const s = S.search; s.q = $('searchQ').value.trim(); s.mine = $('searchMine').checked;
+  s.f = { from: $('sFrom').value, to: $('sTo').value, rec: $('sRec').value.trim(), min: $('sMin').value, max: $('sMax').value };
   $$('#searchSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.status)));
-  if (!s.q && !s.status && !s.mine) { s.rows = null; renderSearch(); return; }
+  const nf = searchFilterCount(s.f); $('btnFilters').textContent = nf ? `Szűrők (${nf})` : 'Szűrők';
+  if (!s.q && !s.status && !s.mine && !nf) { s.rows = null; s.more = false; renderSearch(); return; }
   if (s.mine && !S.me.u) { s.rows = []; renderSearch('A „csak a sajátjaim” szűréshez nyisd meg egyszer a /kassza linket.'); return; }
-  const seq = ++s.seq, qs = new URLSearchParams({ q: s.q, status: s.status, mine: s.mine ? '1' : '' });
+  s.page = more ? s.page + 1 : 0;
+  const seq = ++s.seq, qs = new URLSearchParams({ q: s.q, status: s.status, mine: s.mine ? '1' : '', page: String(s.page) });
+  Object.entries(s.f).forEach(([k, v]) => { if (v) qs.set(k, v); });
   $('sCount').textContent = 'keresés…';
   const r = await api('GET', `/api/search?${qs}`, undefined, 10000);
   if (seq !== s.seq) return;   /* közben újabb keresés indult */
-  if (r.ok) { s.rows = r.data.results; const ok = new Set(s.rows.filter(x => x.canEdit).map(x => x.id)); s.sel = new Set([...s.sel].filter(id => ok.has(id))); s.armed = false; renderSearch(); }
-  else { s.rows = []; renderSearch(r.status === 404 ? 'A kereséshez cseréld le a bot.py-t a friss verzióra.' : (r.data.error || 'A keresés nem sikerült.')); }
+  if (r.ok) {
+    s.rows = more && s.rows ? [...s.rows, ...r.data.results.filter(x => !s.rows.some(y => y.id === x.id))] : r.data.results; s.more = !!r.data.more;
+    const ok = new Set(s.rows.filter(x => x.canEdit).map(x => x.id)); s.sel = new Set([...s.sel].filter(id => ok.has(id))); s.armed = false; renderSearch();
+  }
+  else { s.rows = []; s.more = false; renderSearch(r.status === 404 ? 'A kereséshez cseréld le a bot.py-t a friss verzióra.' : (r.data.error || 'A keresés nem sikerült.')); }
 }
 function renderBulk() {
   const s = S.search, n = s.sel.size; $('bulkBar').hidden = !n;
@@ -1800,9 +1894,10 @@ async function liveRefresh() {   /* valaki (bárki, bárhonnan) rögzített/mód
 function renderSearch(msg = '') {
   const box = $('searchList'), rows = S.search.rows; box.textContent = ''; renderBulk();
   $$('#searchSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.search.status)));
-  $('sCount').textContent = rows && rows.length ? `${rows.length}${rows.length >= 40 ? '+' : ''} találat` : '';
+  $('sCount').textContent = rows && rows.length ? `${rows.length}${S.search.more ? '+' : ''} találat` : '';
+  $('searchMore').hidden = !(rows && rows.length && S.search.more);
   if (msg) { box.appendChild(el('div', 'empty', msg)); return; }
-  if (rows === null) { box.appendChild(el('div', 'empty', 'Írj be egy nevet vagy azonosítót, vagy szűrj állapotra.')); return; }
+  if (rows === null) { box.appendChild(el('div', 'empty', 'Írj be egy nevet vagy azonosítót, vagy szűrj állapotra / dátumra / összegre.')); return; }
   if (!rows.length) { box.appendChild(el('div', 'empty', 'Nincs találat.')); return; }
   rows.forEach(r => {
     const dt = new Date(r.created_at), row = el('div', 'trow');
@@ -1867,11 +1962,12 @@ function renderExpense() {
   const tiles = $('expTiles'); tiles.textContent = '';
   CFG.expCats.forEach(c => { const b = btn('', 'exp-cat', { v: c }, 'tile'); b.setAttribute('aria-pressed', String(c === S.exp.cat)); b.innerHTML = `<b>${esc(c)}</b>`; tiles.appendChild(b); });
   if (!$('expPresets').children.length) presetsInto($('expPresets'), [1000, 5000, 10000, 50000], 'exp-preset');
-  const list = (S.ov && S.ov.expenses) || [], box = $('expList'); $('expCount').textContent = S.ov ? `${list.length} db` : '';
-  box.innerHTML = list.length ? list.map(x => {
-    const dt = new Date(x.at), when = dt.toDateString() === new Date().toDateString() ? dt.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : dt.toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' });
-    return `<div class="xrow"><small class="mono">${when}</small><span style="flex:1">${esc(x.category)}${x.note ? ' · ' + esc(x.note) : ''}<br><small>${esc(x.recorder)} · #${esc(x.short)}</small></span><b class="mono err">−${money(x.amount)}</b></div>`;
-  }).join('') : `<div class="empty">${S.ov ? 'Még nincs rögzített kiadás.' : S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…'}</div>`;
+  const list = (S.ov && S.ov.expenses) || [], reqs = (S.ov && S.ov.expense_requests) || [], box = $('expList');
+  $('expCount').textContent = S.ov ? `${list.length} db${reqs.length ? ` · ${reqs.length} jóváhagyásra vár` : ''}` : '';
+  const when = at => { const dt = new Date(at); return dt.toDateString() === new Date().toDateString() ? dt.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : dt.toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' }); };
+  const rows = reqs.map(x => `<div class="xrow req"><small class="mono">${when(x.at)}</small><span style="flex:1">⏳ ${esc(x.category)}${x.note ? ' · ' + esc(x.note) : ''}<br><small>${esc(x.recorder)} · #${esc(x.short)} · vezetői jóváhagyásra vár (Discordon)</small></span><b class="mono">−${money(x.amount)}</b></div>`)
+    .concat(list.map(x => `<div class="xrow"><small class="mono">${when(x.at)}</small><span style="flex:1">${esc(x.category)}${x.note ? ' · ' + esc(x.note) : ''}<br><small>${esc(x.recorder)} · #${esc(x.short)}</small></span><b class="mono err">−${money(x.amount)}</b></div>`));
+  box.innerHTML = rows.length ? rows.join('') : `<div class="empty">${S.ov ? 'Még nincs rögzített kiadás.' : S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…'}</div>`;
 }
 
 /* ───────────────────────────── 12. árlista ───────────────────────────── */
@@ -2143,6 +2239,10 @@ async function sendExpense() {
   S.exp.busy = false; $('expSend').disabled = false;
   if (r.ok) sfx('ok'); else sfx('err');
   if (r.ok && r.data.test) { toast(`🧪 Teszt kiadás elküldve (${money(amount)}) — a kasszát nem érinti.`, 'ok'); }
+  else if (r.ok && r.data.approval) {
+    toast(`🖐️ ${money(amount)} (${S.exp.cat}): vezetői jóváhagyásra vár — Discordon döntenek róla, addig nem kerül a kasszába.`, 'warn');
+    $('expAmount').value = ''; $('expNote').value = ''; S.exp.nonce = Date.now().toString(36); rememberRecorder(rec); loadOverview();
+  }
   else if (r.ok) { toast(`Kiadás rögzítve: ${money(amount)} (${S.exp.cat})`, 'ok'); $('expAmount').value = ''; $('expNote').value = ''; S.exp.nonce = Date.now().toString(36); rememberRecorder(rec); loadOverview(); }
   else toast(r.data.error || 'A kiadást nem sikerült rögzíteni.', 'err');
 }
@@ -2283,7 +2383,22 @@ const ACTIONS = {
   'clear-inv': () => { if (!S.inv.items.length) return; const prev = S.inv.items; S.inv.items = []; setUndo('inv', `Leltár ürítve (${prev.length} tétel)`, () => { S.inv.items = prev; }); saveInventory(); update(); },
   'edit-entry': b => openEdit(b.dataset.v),
   'settle-entry': b => settleEntry(b.dataset.v, b.dataset.s),
-  'rep-period': b => { S.rep.period = b.dataset.v; loadReport(); },
+  'rep-period': b => {
+    S.rep.period = b.dataset.v;
+    if (S.rep.period === 'egyedi' && !S.rep.from) {   /* alapból az utolsó 14 nap */
+      const t = new Date(), f = new Date(Date.now() - 13 * 864e5), iso = d => d.toLocaleDateString('sv-SE');
+      $('repFrom').value = iso(f); $('repTo').value = iso(t);
+    }
+    loadReport();
+  },
+  'rep-range': () => {
+    const f = $('repFrom').value, t = $('repTo').value;
+    if (!f || !t) { toast('Add meg a kezdő és a záró napot.', 'warn'); return; }
+    S.rep.from = f <= t ? f : t; S.rep.to = f <= t ? t : f; loadReport(true);
+  },
+  'search-filters': () => { const box = $('searchFilters'); box.hidden = !box.hidden; $('btnFilters').setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('sFrom').focus(); },
+  'search-clear': () => { ['sFrom', 'sTo', 'sRec', 'sMin', 'sMax'].forEach(id => { $(id).value = ''; }); scheduleSearch(0); },
+  'search-more': () => runSearch(true),
   'partner-info': b => openPartner(b.dataset.v),
   'toggle-sound': () => setSound(!S.sound),
   'ip-sort': b => { S.ipSort = b.dataset.v; renderItemProfit(); },
@@ -2400,6 +2515,9 @@ onInput('priceFilter', renderPriceTable);
 onInput('searchQ', () => scheduleSearch());
 $('searchQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); scheduleSearch(0); } });
 $('searchMine').addEventListener('change', () => scheduleSearch(0));
+['sFrom', 'sTo'].forEach(id => $(id).addEventListener('change', () => scheduleSearch(0)));
+['sRec', 'sMin', 'sMax'].forEach(id => onInput(id, () => scheduleSearch()));
+['repFrom', 'repTo'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ACTIONS['rep-range'](); } }));
 $('searchList').addEventListener('change', e => {
   const c = e.target.closest('input.sel'); if (!c) return;
   if (c.checked) S.search.sel.add(c.dataset.id); else S.search.sel.delete(c.dataset.id);
