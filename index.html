@@ -582,7 +582,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
       </div>
     </div>
     <div class="top-actions">
-      <span class="who anon" id="who" title="Kivel azonosít a weboldal">👤 Nem azonosított</span>
+      <span class="who anon" id="who" role="button" tabindex="0" data-action="who-info" title="Kivel azonosít a weboldal">👤 Nem azonosított</span>
       <button type="button" class="btn" id="btnTest" data-action="toggle-test" aria-pressed="false" title="Tesztmód: semmibe nem számít bele (Alt+T)">🧪 Teszt</button>
       <button type="button" class="btn" data-action="toggle-prices" title="Árlista (Alt+P)">💲 Árlista</button>
       <button type="button" class="btn ghost kbd-btn" data-action="palette" title="Gyorskereső (Ctrl+K)">⌘K</button>
@@ -1459,7 +1459,8 @@ async function loadMe() {
   if (!S.me.u) { renderWho(); return; }
   const r = await api('GET', '/api/me');
   if (r.ok) {
-    Object.assign(S.me, { identified: !!r.data.identified, name: r.data.name || '', leader: !!r.data.leader, rank: r.data.rank || '', rankLabel: r.data.rankLabel || '', perms: r.data.perms || [] });
+    Object.assign(S.me, { identified: !!r.data.identified, name: r.data.name || '', leader: !!r.data.leader, rank: r.data.rank || '', rankLabel: r.data.rankLabel || '',
+      rankSource: r.data.rankSource || '', perms: r.data.perms || [] });
     if (!r.data.identified) { ls.del(KEYS.identity); S.me.u = S.me.usig = ''; toast('A mentett azonosítás már nem érvényes — nyisd meg újra a /kassza linket.', 'warn'); }
     else if (!$('recorder').value.trim() && S.me.name) { $('recorder').value = S.me.name.toUpperCase().slice(0, 40); ls.set(KEYS.rec, $('recorder').value); renderRecChips(); renderPreview(); }
   }
@@ -1481,7 +1482,8 @@ function renderWho() {
   w.classList.toggle('anon', !S.me.u);
   const lbl = S.me.rankLabel && S.me.rank !== 'member' ? S.me.rankLabel : S.me.leader ? 'Vezetőség' : '';
   w.innerHTML = S.me.u ? `👤 ${esc(S.me.name || 'Azonosítva')}${lbl ? ` <small class="rank ${esc(S.me.rank || '')}">${esc(lbl.toUpperCase())}</small>` : ''}` : '👤 Nem azonosított';
-  w.title = S.me.u ? 'A /kassza linkkel azonosítva — a saját tételeidet szerkesztheted' : 'Nyisd meg egyszer a /kassza paranccsal kapott linket';
+  w.title = S.me.u ? `Discord-azonosító: ${S.me.u} · rang: ${S.me.rankLabel || '?'}${S.me.rankSource ? ` (${S.me.rankSource})` : ''} — kattints a részletekért`
+    : 'Nyisd meg egyszer a /kassza paranccsal kapott linket';
   $('identityNotice').hidden = !!S.me.u || ls.raw(KEYS.idNote) === '1';
 }
 
@@ -2661,6 +2663,10 @@ const ACTIONS = {
   'ip-all': () => { S.ipAll = !S.ipAll; renderItemProfit(); },
   'toggle-test': () => { if (!can('test')) { toast('A teszt mód csak a Fejlesztőé.', 'warn'); return; } setTest(!S.test); toast(S.test ? '🧪 Tesztmód BE — semmi nem számít bele.' : 'Tesztmód kikapcsolva — újra minden éles.', S.test ? 'warn' : 'ok'); },
   palette: () => openPalette(),
+  'who-info': () => {
+    if (!S.me.u) { toast('Nem azonosított: Discordon add ki a /kassza parancsot, és a kapott linkkel nyisd meg az oldalt.', 'warn'); return; }
+    toast(`Discord-azonosító: ${S.me.u} · rang: ${S.me.rankLabel || '?'}${S.me.rankSource ? ` — forrás: ${S.me.rankSource}` : ''}`, 'info');
+  },
   'pd-close': () => $('partnerDlg').close(),
   'pd-sell': () => {
     const { name, role } = S.pd || {}; if (!name) return;
@@ -2765,6 +2771,7 @@ document.addEventListener('click', e => {
   }
 });
 const onInput = (id, fn) => $(id).addEventListener('input', fn);
+$('who').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } });
 onInput('qty', renderAddPrice);
 onInput('invQty', renderInvAddPrice);
 $('invUsed').addEventListener('change', renderInvAddPrice);
