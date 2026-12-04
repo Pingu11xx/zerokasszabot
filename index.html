@@ -12,8 +12,9 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root {
-  --bg: #07080b; --panel: rgba(13, 16, 22, .92); --card: #12161f; --surface: #181d29; --hover: #212838; --input: #0b0e14;
-  --border: rgba(255, 255, 255, .08); --border-2: rgba(255, 255, 255, .14); --border-hi: rgba(226, 168, 86, .38);
+  /* rétegek: vászon → panel → kártya (blokk) → beágyazott elem (csempe, sor, partner) → aktív; a beviteli mezők a kártyánál sötétebbek („mélyített”) */
+  --bg: #090b0f; --panel: #0d1016; --card: #12161f; --surface: #191e2a; --hover: #222939; --input: #0a0d12; --slip: #141925;
+  --border: rgba(255, 255, 255, .075); --border-2: rgba(255, 255, 255, .13); --border-hi: rgba(226, 168, 86, .4);
   --text: #f3f4f6; --text-dim: #9ca3af; --text-muted: #6b7280;
   --accent: #e2a856; --accent-2: #f0c065; --accent-bg: rgba(226, 168, 86, .14);
   --ok: #2dd4a8; --ok-bg: rgba(45, 212, 168, .12); --ok-bd: rgba(45, 212, 168, .38);
@@ -27,28 +28,28 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  background-color: var(--bg); color: var(--text); font: 500 14px/1.45 var(--sans); min-height: 100vh; padding: 18px;
-  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(226, 168, 86, .11), transparent 65%),
-    radial-gradient(circle at 85% 90%, rgba(45, 212, 168, .06), transparent 50%),
-    linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse 70% 420px at 50% -120px, rgba(226, 168, 86, .1), transparent 70%) no-repeat, var(--bg);
+  color: var(--text); font: 500 14px/1.45 var(--sans); min-height: 100vh; padding: 18px; -webkit-font-smoothing: antialiased;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mono { font-family: var(--mono); }
 .dim { color: var(--text-dim); } .muted { color: var(--text-muted); } .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .gold { color: var(--gold); }
 
 /* ---------- elrendezés ---------- */
-.shell { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
+.shell { max-width: 1680px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px); gap: 18px; align-items: start; }
 .panel { background: var(--panel); border: 1px solid var(--border);   /* nincs backdrop-filter: görgetéskor minden képkockán újra kellene mosni a hátteret */
   border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow); position: relative; }
+/* Kétoszlopos munkaterület ott, ahol a fő panel tartalma legalább ~860 px (görgetősávval számolva):
+   950–1100 px (oldalsáv a fő panel alatt) és 1310 px felett (oldalsáv mellette). Médialekérdezés, nem container query:
+   mérve ~25%-kal gyorsabb kattintásonként (a böngészőnek nem kell a stílust és az elrendezést összefésülnie). */
 aside.panel { display: grid; gap: var(--gap); position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; scrollbar-width: thin; }
 @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } aside.panel { position: static; max-height: none; } }
+@media (min-width: 760px) and (max-width: 1100px) { aside.panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }   /* táblagépen az oldalsáv blokkjai egymás mellett */
 
 /* ---------- fejléc ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
@@ -88,14 +89,17 @@ body.test-mode .actionbar { border-top-color: rgba(192, 132, 252, .7); box-shado
 body.test-mode #btnSend { background: linear-gradient(180deg, #c084fc, #9333ea); border-color: #a855f7; color: #fff; }
 .kbd-btn { font-family: var(--mono); font-size: 12px; }
 @media (max-width: 640px) { .kbd-btn { display: none; } }
-.cl-wrap { overflow-x: auto; }
+/* sűrű táblák: saját görgetés korláttal, a fejléc (és az összesítő sor) a helyén marad */
+.cl-wrap { overflow: auto; max-height: 470px; scrollbar-width: thin; }
+.cl-table thead th, .ip-table thead th { position: sticky; top: 0; z-index: 2; background: var(--card); box-shadow: inset 0 -1px 0 var(--border-2); }
+.cl-table tr.sum td { position: sticky; bottom: 0; z-index: 1; background: var(--card); box-shadow: inset 0 1px 0 var(--border-hi); }
 /* képernyőn kívüli blokkok: a böngésző kihagyja a rajzolásukat, amíg nem görgetsz oda (web.dev: content-visibility) */
-aside.panel .block, [data-view] > .block:not(:has(.dd)), [data-view] .cols2 > .block:not(:has(.dd)) { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+aside.panel .block, [data-view] .block:not(:has(.dd)) { content-visibility: auto; contain-intrinsic-size: auto 280px; }
 .ip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .ip-head small { font: 600 11.5px/1.3 var(--sans, inherit); letter-spacing: 0; text-transform: none; color: var(--text-dim); }
-.ip-wrap { overflow-x: auto; margin: 0 -4px; }
+.ip-wrap { overflow: auto; max-height: 560px; margin: 0 -4px; scrollbar-width: thin; }
 .ip-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.ip-table th { font: 800 10px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--text-dim); padding: 8px 6px; border-bottom: 1px solid var(--border);
+.ip-table th { font: 700 11.5px/1.1 var(--sans); color: var(--text-dim); padding: 9px 6px; border-bottom: 1px solid var(--border);
   text-align: left; cursor: pointer; white-space: nowrap; user-select: none; }
 .ip-table th.num, .ip-table td.num { text-align: right; } .ip-table th.on { color: var(--gold); } .ip-table th:hover { color: var(--text); }
 .ip-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); font-family: var(--mono); white-space: nowrap; vertical-align: middle; }
@@ -116,11 +120,11 @@ aside.panel .block, [data-view] > .block:not(:has(.dd)), [data-view] .cols2 > .b
 .plog { display: flex; gap: 10px; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .plog:last-child { border-bottom: 0; } .plog b.up { color: var(--err); } .plog b.down { color: var(--ok); }
 .cl-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.cl-table th { text-align: right; font: 800 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.cl-table th { text-align: right; font: 700 11.5px/1.1 var(--sans); color: var(--text-dim); padding: 8px; border-bottom: 1px solid var(--border); }
 .cl-table td { text-align: right; padding: 8px; border-bottom: 1px solid var(--border); font-family: var(--mono); white-space: nowrap; }
 .cl-table th:first-child, .cl-table td:first-child { text-align: left; font-family: var(--sans, inherit); }
 .cl-table tr.open td { color: var(--accent); } .cl-table tr.open td:first-child::after { content: " ●"; color: var(--ok); }
-.cl-table tr.sum td { font-weight: 800; border-top: 1px solid var(--border-hi); border-bottom: 0; }
+.cl-table tr.sum td { font-weight: 800; color: var(--accent-2); border-top: 1px solid var(--border-hi); border-bottom: 0; }
 .cl-table td.neg { color: var(--err); } .cl-table td.pos { color: var(--ok); }
 .cl-table tr.zero td:not(:first-child) { color: var(--text-muted); }
 @media (max-width: 640px) { .cl-table th:nth-child(4), .cl-table td:nth-child(4), .cl-table th:nth-child(2), .cl-table td:nth-child(2) { display: none; } .cl-table { font-size: 12px; } .cl-table td { padding: 7px 5px; } }
@@ -155,6 +159,7 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .btn.danger { color: var(--err); border-color: var(--err-bd); background: var(--err-bg); }
 .btn.ghost { background: transparent; }
 .btn.big { padding: 14px 18px; font-size: 15px; border-radius: 12px; font-family: var(--display); letter-spacing: .02em; }
+.btn.wide { width: 100%; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .seg .btn { white-space: normal; line-height: 1.25; text-align: center; }
 .seg .btn[aria-pressed=true] { border-color: var(--border-hi); background: var(--accent-bg); color: var(--accent); }
@@ -175,19 +180,49 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 
 /* ---------- blokkok ---------- */
 .view { display: grid; gap: var(--gap); }
-.block { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; position: relative; overflow: hidden; }
+.block { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; position: relative; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
 .block:has(.dd-menu:not([hidden])) { overflow: visible; z-index: 20; }   /* a nyitott legördülő ne vágódjon le */
 .block::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--hl, transparent); }
 .block.hl-gold { --hl: var(--gold); } .block.hl-ok { --hl: var(--ok); } .block.hl-warn { --hl: var(--warn); } .block.hl-err { --hl: var(--err); } .block.hl-info { --hl: var(--info); }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-.title { font: 700 12.5px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
-.title::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--accent); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.block > .head { padding-bottom: 11px; border-bottom: 1px solid var(--border); margin: -2px 0 13px; }   /* éles fejléc: a cím és a tartalom nem folyik össze */
+.title { font: 700 15px/1.2 var(--display); letter-spacing: .01em; display: flex; align-items: center; gap: 9px; min-width: 0; }
+.title::before { content: ""; flex: none; width: 3px; height: 15px; border-radius: 2px; background: var(--hl, var(--accent)); }
+.title .count { font: 700 11.5px/1 var(--mono); color: var(--text-dim); padding: 4px 7px; border-radius: 7px; background: var(--input); border: 1px solid var(--border); }
+.title .count:empty { display: none; }
 .sub { color: var(--text-dim); font-size: 12px; }
 .label { color: var(--text-dim); font-size: 12px; font-weight: 700; margin-bottom: 6px; display: block; }
+.field { margin-top: 13px; }
+.kbd { font: 700 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--border-2); border-bottom-width: 2px; color: var(--text-muted); background: var(--surface); }
+
+/* ---------- munkaterület: keskeny fő panelen egy oszlop (o1…o5 sorrendben), széles fő panelen két független oszlop ---------- */
+.ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.ws-col { display: contents; }
+.o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; } .o5 { order: 5; }
+@media (min-width: 950px) and (max-width: 1100px), (min-width: 1310px) {
+  .ws { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .ws-col { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+  .ws .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* két oszlopban a feliratok nem törnek */
+  .ws .tiles.x5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ws .scroll-y { max-height: 460px; overflow-y: auto; scrollbar-width: thin; margin-right: -6px; padding-right: 6px; }
+  .ws .tile { padding: 8px 11px; } .ws .ico.lg { width: 40px; height: 40px; padding: 3px; }
+  .ws .raid-add { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) auto; } .ws .raid-add #raidCal { grid-column: 1 / -1; }
+  .ws .line { flex-direction: column; align-items: stretch; gap: 7px; } .ws .line-ctrl { justify-content: flex-end; }   /* fél oszlopban: vezérlők a sor alatt */
+  .ws .cl-table th:nth-child(2), .ws .cl-table td:nth-child(2) { display: none; } .ws .cl-table td, .ws .cl-table th { padding: 7px 6px; }
+}
+@media (min-width: 720px) and (max-width: 949px), (min-width: 1101px) and (max-width: 1309px) {   /* egy széles oszlopban a ritkaság egy sorban */
+  .builder .rars { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 1680px) {   /* nagy kijelzőn a fél oszlop is elég széles */
+  .builder .rars { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ws .line { flex-direction: row; align-items: center; } .ws .line-ctrl { justify-content: initial; }
+  .ws .cl-table th:nth-child(2), .ws .cl-table td:nth-child(2) { display: table-cell; } .ws .cl-table td, .ws .cl-table th { padding: 8px; }
+}
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
 .empty { color: var(--text-muted); font-size: 13px; padding: 10px 2px; }
-.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
 /* kategória-csempék */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -232,13 +267,21 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .rtag { font: 800 10px/1 var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 10%, transparent); white-space: nowrap; }
 .qty-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
 .qty-presets .btn { padding: 7px 4px; font: 700 12px var(--mono); }
+.qty-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 600px) {   /* darabszám + gyorsgombok egy sorban */
+  .qty-row { grid-template-columns: minmax(104px, .9fr) minmax(0, 2.1fr); gap: 8px; align-items: center; }
+  .qty-row .qty-presets { margin-top: 0; } .qty-row .qty-presets .btn { min-height: 42px; }
+}
 .check { display: inline-flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 13px; font-weight: 700; color: var(--text-dim); cursor: pointer; }
 .check input { width: 17px; height: 17px; accent-color: var(--accent); }
 
-.add-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 13px;
-  border: 1px solid var(--gold-bd); background: linear-gradient(180deg, rgba(240, 192, 101, .14), rgba(240, 192, 101, .04)); font: 700 15px var(--display); }
-.add-btn:hover { background: linear-gradient(180deg, rgba(240, 192, 101, .22), rgba(240, 192, 101, .07)); }
-.add-btn .price { font: 800 16px/1 var(--mono); color: var(--gold); padding: 7px 10px; border-radius: 9px; background: rgba(0, 0, 0, .25); }
+.add-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 16px; border-radius: 13px; margin-top: 15px;
+  border: 1px solid var(--gold-bd); background: linear-gradient(180deg, rgba(240, 192, 101, .15), rgba(240, 192, 101, .05)); font: 700 15px var(--display); text-align: left; }
+.add-btn:hover { background: linear-gradient(180deg, rgba(240, 192, 101, .23), rgba(240, 192, 101, .08)); }
+.add-l { display: grid; gap: 3px; min-width: 0; }
+.add-l small { font: 600 11.5px/1.2 var(--mono); color: var(--text-dim); }
+.add-l small:empty { display: none; }
+.add-btn .price { font: 800 16px/1 var(--mono); color: var(--gold); padding: 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .3); white-space: nowrap; }
 
 
 
@@ -252,46 +295,59 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .step { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--card); font-weight: 800; }
 .step:hover { border-color: var(--border-hi); }
 .step.rm:hover { border-color: var(--err-bd); color: var(--err); }
-.sum { font: 800 13px/1 var(--mono); min-width: 92px; text-align: right; color: var(--accent-2); }
+.line-ctrl .sum { font: 800 13px/1 var(--mono); min-width: 92px; text-align: right; color: var(--accent-2); display: grid; gap: 4px; justify-items: end; }   /* csak a kosársorban — a táblák „sum” sorát nem érinti */
+.line-ctrl .sum small { font: 600 10.5px/1 var(--mono); color: var(--text-muted); }   /* egységár a részösszeg alatt */
+.qty-edit { font: 800 13.5px/1 var(--mono); color: var(--text); background: none; border: 0; border-bottom: 1px dashed var(--border-2); padding: 2px 0; }
+.qty-edit:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .src { font: 800 9.5px/1 var(--mono); letter-spacing: .05em; padding: 4px 6px; border-radius: 6px; background: rgba(156, 163, 175, .12); color: var(--text-dim); }
 .src.own { background: var(--ok-bg); color: var(--ok); }
 .used-tag { font: 800 10px/1 var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid #57534e; color: #a8a29e; }
 @media (max-width: 560px) { .line { flex-direction: column; align-items: stretch; } .line-ctrl { justify-content: flex-end; } }
-.undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 11px;
-  border: 1px dashed var(--warn-bd); background: var(--warn-bg); color: #fde68a; font-size: 13px; }
 
-/* partnerek */
-.p-grp { font: 800 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin: 12px 0 7px; }
-.p-list { display: grid; gap: 6px; }
-.p-card { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 10px 12px; border-radius: 11px;
-  border: 1px solid var(--border-2); background: var(--surface); text-align: left; font-weight: 700; }
-.p-card:hover { border-color: var(--border-hi); }
-.p-card[aria-pressed=true] { border-color: var(--gold-bd); background: linear-gradient(180deg, rgba(240, 192, 101, .17), rgba(240, 192, 101, .06)); color: var(--gold); }
-.p-tag { font: 700 10.5px/1.2 var(--mono); padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(96, 165, 250, .32); background: rgba(96, 165, 250, .1);
-  color: #93c5fd; text-align: right; max-width: 100%; }
-.p-tag.plain { color: #d1d5db; background: rgba(156, 163, 175, .12); border-color: rgba(156, 163, 175, .22); }
-.p-tag.pink { color: #f472b6; background: rgba(244, 114, 182, .12); border-color: rgba(244, 114, 182, .28); }
-.p-tag.amber { color: #fde68a; background: rgba(226, 168, 86, .16); border-color: rgba(226, 168, 86, .35); }
-.p-tag.share { color: #5eead4; background: rgba(45, 212, 168, .1); border-color: rgba(45, 212, 168, .3); }
-.last-order { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 9px 0 0; }
+/* partnerek: kereső + legutóbbiak + tömör rács (nem egy végtelen oszlop) */
+.p-sel { display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; min-width: 0; padding: 5px 10px; border-radius: 9px;
+  border: 1px solid var(--gold-bd); background: var(--gold-bg); color: var(--gold); font-weight: 800; font-size: 13px; }
+.p-sel small { font: 700 11px/1.2 var(--mono); color: #fde68a; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.p-search { position: relative; }
+.p-search input { padding-right: 40px; }
+.p-search .kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.p-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.p-quick > span { font-size: 12px; font-weight: 700; color: var(--text-dim); margin-right: 2px; }
+.p-grp { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font: 700 12.5px/1.2 var(--sans); color: var(--text-dim); margin: 14px 0 7px; }
+.p-grp small { font: 600 11.5px/1.2 var(--sans); color: var(--text-muted); }
+.p-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 7px; }
+.p-card { width: 100%; min-width: 0; display: grid; align-content: start; gap: 5px; padding: 9px 11px; border-radius: 11px;
+  border: 1px solid var(--border-2); background: var(--surface); text-align: left; }
+.p-card:hover { border-color: var(--border-hi); background: var(--hover); }
+.p-card .p-name { font-weight: 800; font-size: 13.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.p-card[aria-pressed=true] { border-color: var(--gold-bd); background: linear-gradient(180deg, rgba(240, 192, 101, .18), rgba(240, 192, 101, .06)); box-shadow: inset 0 0 0 1px var(--gold-bd); }
+.p-card[aria-pressed=true] .p-name { color: var(--gold); }
+.p-tag { font: 700 10.5px/1.3 var(--mono); color: #93c5fd; overflow-wrap: anywhere; }
+.p-tag.plain { color: #cbd5e1; } .p-tag.pink { color: #f472b6; } .p-tag.amber { color: #fde68a; } .p-tag.share { color: #5eead4; }
+.last-order { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
 .last-order small { color: var(--text-dim); }
 
-/* elszámolás */
+/* elszámolás — „blokk”: fent a vevő felé (listaár → kedvezmény → végösszeg), szaggatott vonal alatt a belső számok */
+.block.slip { background: linear-gradient(180deg, var(--slip), var(--card) 70%); border-color: rgba(255, 255, 255, .09); }
 .t-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
-.t-row span:last-child { font: 700 13.5px var(--mono); }
+.t-row span:last-child { font: 700 13.5px var(--mono); white-space: nowrap; }
+.t-row small { font-weight: 600; }
 .t-row.profit span:last-child { color: var(--ok); }
 .t-row.grand { border-bottom: 0; padding-top: 12px; } .t-row.grand span:first-child { font: 700 17px var(--display); }
 .t-row.grand span:last-child { font: 800 22px var(--mono); color: var(--ok); }
 .t-row.grand.gold span:last-child { color: var(--gold); }
+.t-row.inner { margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--border-2); }
+.t-row.neg span:last-child { color: var(--err); }
 .ore { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border-hi); background: rgba(226, 168, 86, .05); }
-.ore-in { display: flex; align-items: center; gap: 7px; } .ore-in input { width: 110px; min-height: 34px; padding: 6px 9px; }
+.ore-in { display: flex; align-items: center; gap: 7px; margin-left: auto; } .ore-in input { width: 110px; min-height: 34px; padding: 6px 9px; }
+.ore .t-row:first-child { flex-wrap: wrap; } .ore .t-row:first-child > span:first-child { white-space: nowrap; }
 .quote { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 11px;
   background: var(--input); border: 1px solid var(--border); font-size: 13px; color: var(--text-dim); }
 .quote.hit { border-color: var(--ok-bd); color: #a7f3d0; } .quote strong { color: var(--text); }
 
 /* alsó (ragadós) sáv */
 .actionbar { position: sticky; bottom: 0; z-index: 20; margin: var(--gap) -18px -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border-hi); border-radius: 0 0 var(--r-lg) var(--r-lg); background: rgba(10, 12, 17, .97);
+  border-top: 1px solid var(--border-hi); border-radius: 0 0 var(--r-lg) var(--r-lg); background: #0b0e13; box-shadow: 0 -14px 30px -12px rgba(0, 0, 0, .75);
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 .ab-sum { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ab-label { font-size: 13px; font-weight: 700; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -306,6 +362,14 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .feedback { font-size: 12.5px; font-weight: 700; } .feedback.ok { color: var(--ok); } .feedback.warn { color: var(--warn); } .feedback.err { color: var(--err); }
 
 .today { margin-left: auto; white-space: nowrap; }
+@media (min-width: 950px) and (max-width: 1100px), (min-width: 1310px) {   /* széles panelen egy sor: összeg balra, gombok jobbra — a fő gomb a jobb szélen */
+  .actionbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 18px; row-gap: 6px; padding-top: 11px; padding-bottom: 11px; }
+  .ab-btns { display: flex; gap: 8px; }
+  .ab-btns .btn { white-space: nowrap; }
+  .ab-btns #btnSend { order: 3; min-width: 240px; }
+  .ab-foot { grid-column: 1 / -1; }
+  .ab-total { font-size: 23px; }
+}
 
 /* jobb oszlop */
 .mini-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -316,9 +380,15 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .ov-row small, .xrow small, .trow small { color: var(--text-dim); }
 .ov-row small.old { color: var(--warn); }
 .ov-row .row-actions { flex-wrap: nowrap; }
+aside .ov-row { flex-wrap: wrap; row-gap: 6px; } aside .ov-row > div { flex: 1 1 150px; min-width: 0; } aside .ov-row .row-actions { margin-left: auto; }
 .btn.ok.armed { background: #fff; color: #04130e; box-shadow: 0 0 0 3px var(--ok-bg); }
 .btn.more { width: 100%; margin-top: 6px; color: var(--text-dim); }
 .mine-dot { color: var(--gold); }
+#qBox:not(.has-items) .title { color: var(--text-dim); }   /* üres várólista: csendes, nem riaszt */
+#qBox:not(.has-items) .title::before { background: var(--text-muted); }
+#qBox.has-items .title { color: #fca5a5; } #qBox.has-items { --hl: var(--err); }
+.q-err { font-size: 12px; color: #fecaca; background: rgba(248, 113, 113, .1); border-radius: 8px; padding: 6px 8px; }
+.card-q.failed { border-style: dashed; }
 .card-q { border-radius: 12px; border: 1px solid var(--border); background: var(--surface); padding: 10px 11px; display: grid; gap: 6px; }
 .card-q.unsent { border-color: var(--err-bd); background: rgba(248, 113, 113, .05); }
 .card-q .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
@@ -344,7 +414,7 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi strong { font-size: 19px; } .kpi { padding: 11px 12px; } }
 .kpi { min-width: 0; } .kpi strong { overflow-wrap: anywhere; }
 .kpi { background: var(--card); border: 1px solid var(--border); border-top: 2px solid var(--kc, var(--border-2)); border-radius: 12px; padding: 12px 14px; }
-.kpi span { font: 800 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.kpi span { font: 700 12px/1.2 var(--sans); color: var(--text-dim); }
 .kpi strong { display: block; font: 800 24px/1.2 var(--mono); margin: 7px 0 3px; color: var(--kc, var(--text)); }
 .kpi small { color: var(--text-dim); font-size: 12px; }
 .kpi.ok { --kc: var(--ok); } .kpi.warn { --kc: var(--warn); }
@@ -364,13 +434,14 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .st { font: 800 10px/1 var(--mono); padding: 4px 7px; border-radius: 7px; }
 .head.wrap { flex-wrap: wrap; gap: 8px; }
 .seg.mini { gap: 4px; } .seg.mini .btn { padding: 6px 11px; font-size: 12px; min-height: 0; }
-.subhead { font: 800 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin: 16px 0 6px; }
+.subhead { font: 700 13px/1.2 var(--display); letter-spacing: .01em; color: #d6d9df; margin: 18px 0 7px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 #rChart { margin-top: 14px; height: 120px; gap: 4px; }
 #rChart.dense .bar small { font-size: 9px; }
 .trend { font-weight: 800; } .trend.up { color: var(--ok); } .trend.down { color: var(--err); }
 .rep-cols { gap: 0 var(--gap); }
 .rep-foot { margin-top: 14px; font-size: 12px; color: var(--text-dim); }
-.search-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.search-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.search-bar input { flex: 1 1 260px; min-width: 0; width: auto; }
 .search-bar .chk input { width: auto; height: auto; margin: 0; flex: none; }
 .search-bar .chk { font-size: 12.5px; color: var(--text-dim); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
 @media (max-width: 640px) { .search-bar { display: flex; flex-wrap: wrap; } .search-bar input { flex: 1 0 100%; } .trow { gap: 7px; font-size: 13px; } .trow-who { line-height: 1.3; overflow-wrap: anywhere; } }
@@ -503,104 +574,133 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
         <button type="button" class="tab" role="tab" data-tab="expense" title="Alt+5">Kiadás</button>
       </nav>
 
-      <!-- ================= ELADÁS ================= -->
+      <!-- ================= ELADÁS =================
+           Széles fő panelen két oszlop: balra a tétel összeállítása és a vevő, jobbra a „blokk” (kosár, fizetés, elszámolás).
+           Keskeny kijelzőn egy oszlop, a megszokott sorrendben (o1…o5). -->
       <section class="view" data-view="sale" role="tabpanel">
-        <div class="block hl-info">
-          <div class="head"><div class="title">1. Alapanyag forrás</div><span class="sub">az önköltség ebből számol</span></div>
-          <div class="seg" id="matSeg">
-            <button type="button" class="btn" data-action="mat" data-v="own">Saját (1 $/db · 100 $/tár)</button>
-            <button type="button" class="btn" data-action="mat" data-v="bought">Vett (alapár)</button>
+        <div class="ws">
+          <div class="ws-col">
+            <div class="block builder hl-info o1">
+              <div class="head">
+                <div class="title">Tétel összeállítása</div>
+                <div class="seg mini" id="matSeg" role="group" aria-label="Alapanyag forrás (az önköltség ebből számol)">
+                  <button type="button" class="btn" data-action="mat" data-v="own" title="Saját alapanyag: 1 $/lőszer · 100 $/üres tár · 130 / 150 $/töltött tár">Saját alapanyag</button>
+                  <button type="button" class="btn" data-action="mat" data-v="bought" title="Vett alapanyag: az árlista önköltsége">Vett alapanyag</button>
+                </div>
+              </div>
+              <div class="tiles" id="saleTiles"></div>
+              <div class="field"><span class="label">Kaliber / típus</span><div class="dd" id="saleCal"></div></div>
+              <div class="field"><span class="label">Ritkaság</span><div class="rars" id="saleRars"></div></div>
+              <div class="field"><label class="label" for="qty">Darabszám</label>
+                <div class="qty-row"><input type="number" id="qty" min="1" inputmode="numeric" value="1000"><div class="qty-presets" id="qtyPresets"></div></div></div>
+              <button type="button" class="add-btn" data-action="add-item" title="Enter a darabszám mezőben"><span class="add-l">+ Tétel a kosárba<small id="addUnit"></small></span><span class="price" id="addPrice">+0 $</span></button>
+            </div>
+            <div class="block partner-box o3">
+              <div class="head"><div class="title">Vevő / partner</div><span class="p-sel" id="pSel"></span></div>
+              <div class="p-search"><input type="search" id="partnerFilter" placeholder="Vevő keresése (Enter: az első találat)" aria-label="Vevő keresése" autocomplete="off"><kbd class="kbd" title="Gyorsbillentyű: /">/</kbd></div>
+              <div class="p-quick" id="pQuick" hidden></div>
+              <div class="last-order" id="lastOrder" hidden><button type="button" class="btn xs" data-action="load-last-order" id="btnLastOrder"></button><small id="lastOrderInfo"></small></div>
+              <div id="partners"></div>
+            </div>
           </div>
-        </div>
-        <div class="block hl-info">
-          <div class="head"><div class="title">2. Termék</div></div>
-          <div class="tiles" id="saleTiles"></div>
-          <div style="margin-top:12px"><span class="label">Kaliber / típus</span><div class="dd" id="saleCal"></div></div>
-        </div>
-        <div class="block">
-          <div class="head"><div class="title">3. Ritkaság &amp; darabszám</div></div>
-          <div class="grid2">
-            <div><span class="label">Ritkaság</span><div class="rars" id="saleRars"></div></div>
-            <div><label class="label" for="qty">Darabszám</label><input type="number" id="qty" min="1" inputmode="numeric" value="1000"><div class="qty-presets" id="qtyPresets"></div></div>
+          <div class="ws-col">
+            <div class="block hl-ok o2">
+              <div class="head"><div class="title">Kosár<span class="count" id="cartCount"></span></div><button type="button" class="btn xs ghost" data-action="clear-cart">Kosár ürítése</button></div>
+              <div class="lines" id="cart"></div>
+            </div>
+            <div class="block hl-warn o4">
+              <div class="head"><div class="title">Fizetés &amp; megjegyzés</div></div>
+              <div class="seg" id="statusSeg">
+                <button type="button" class="btn paid" data-action="status" data-v="paid">Kész (kasszában)</button>
+                <button type="button" class="btn pend" data-action="status" data-v="pending">Függőben / tartozás</button>
+              </div>
+              <input type="text" id="saleNote" maxlength="300" placeholder="Megjegyzés (pl. holnap kerül be a széfbe)" aria-label="Megjegyzés" style="margin-top:10px">
+            </div>
+            <div class="block slip o5">
+              <div class="head"><div class="title">Elszámolás</div><button type="button" class="btn xs" data-action="copy-report">Üzenet másolása</button></div>
+              <div class="t-row"><span>Listaár</span><span id="sList">0 $</span></div>
+              <div class="t-row"><span>Kedvezmény <small class="dim" id="sDiscWho"></small></span><span id="sDisc">0 $</span></div>
+              <div class="t-row grand"><span>Végösszeg</span><span id="sTotal">0 $</span></div>
+              <div class="t-row inner"><span>Önköltség</span><span id="sCost">0 $</span></div>
+              <div class="t-row profit"><span>Tiszta haszon <small class="dim" id="sMargin"></small></span><span id="sProfit">0 $</span></div>
+              <div class="ore" id="oreBox" hidden>
+                <div class="t-row"><span>🪨 Érc <small class="dim" id="oreRate"></small></span>
+                  <span class="ore-in"><input type="number" id="oreQty" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Érc (db)"> db
+                    <button type="button" class="btn xs" data-action="ore-all" title="Annyi érc, ami az egész rendelést fedezi">Mind ércben</button></span></div>
+                <div class="t-row"><span>Érc értéke</span><span id="oreVal">0 $</span></div>
+                <div class="t-row grand"><span>Készpénzben fizetendő</span><span id="oreCash">0 $</span></div>
+                <small class="dim" id="oreHint"></small>
+              </div>
+              <div class="quote" id="quote"><span id="quoteText">Adj hozzá tételt a vevői árhoz.</span><span class="row-actions"><button type="button" class="btn xs" data-action="copy-quote">Árajánlat másolása</button><button type="button" class="btn xs gold" data-action="quote-image" title="Képként a vágólapra — Discordon Ctrl+V-vel küldhető">🖼️ Árajánlat-kép</button></span></div>
+            </div>
           </div>
-        </div>
-        <button type="button" class="add-btn" data-action="add-item"><span>+ Tétel a kosárba</span><span class="price" id="addPrice">+0 $</span></button>
-        <div class="undo" id="saleUndo" hidden><span></span><button type="button" class="btn xs" data-action="undo" data-v="sale">Visszavonás</button></div>
-        <div class="block hl-ok">
-          <div class="head"><div class="title">4. Kosár</div><button type="button" class="btn xs ghost" data-action="clear-cart">Kosár ürítése</button></div>
-          <div class="lines" id="cart"></div>
-        </div>
-        <div class="block">
-          <div class="head"><div class="title">5. Vevő / partner</div><span class="sub">kedvezménysávok</span></div>
-          <input type="search" id="partnerFilter" placeholder="Vevő keresése…" aria-label="Vevő keresése">
-          <div class="last-order" id="lastOrder" hidden><button type="button" class="btn xs" data-action="load-last-order" id="btnLastOrder"></button><small id="lastOrderInfo"></small></div>
-          <div id="partners"></div>
-        </div>
-        <div class="block hl-warn">
-          <div class="head"><div class="title">6. Státusz &amp; megjegyzés</div></div>
-          <div class="seg" id="statusSeg" style="margin-bottom:10px">
-            <button type="button" class="btn paid" data-action="status" data-v="paid">Kész (kasszában)</button>
-            <button type="button" class="btn pend" data-action="status" data-v="pending">Függőben / tartozás</button>
-          </div>
-          <input type="text" id="saleNote" maxlength="300" placeholder="Megjegyzés (pl. holnap kerül be a széfbe)" aria-label="Megjegyzés">
-        </div>
-        <div class="block hl-ok">
-          <div class="head"><div class="title">7. Elszámolás</div><button type="button" class="btn xs" data-action="copy-report">Üzenet másolása</button></div>
-          <div class="t-row"><span>Önköltség</span><span id="sCost">0 $</span></div>
-          <div class="t-row"><span>Kedvezmény</span><span id="sDisc">0 $</span></div>
-          <div class="t-row profit"><span>Tiszta haszon</span><span id="sProfit">0 $</span></div>
-          <div class="t-row grand"><span>Végösszeg</span><span id="sTotal">0 $</span></div>
-          <div class="ore" id="oreBox" hidden>
-            <div class="t-row"><span>🪨 Érc <small class="dim" id="oreRate"></small></span>
-              <span class="ore-in"><input type="number" id="oreQty" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Érc (db)"> db
-                <button type="button" class="btn xs" data-action="ore-all" title="Annyi érc, ami az egész rendelést fedezi">Mind ércben</button></span></div>
-            <div class="t-row"><span>Érc értéke</span><span id="oreVal">0 $</span></div>
-            <div class="t-row grand"><span>Készpénzben fizetendő</span><span id="oreCash">0 $</span></div>
-            <small class="dim" id="oreHint"></small>
-          </div>
-          <div class="quote" id="quote"><span id="quoteText">Adj hozzá tételt a vevői árhoz.</span><span class="row-actions"><button type="button" class="btn xs" data-action="copy-quote">Árajánlat másolása</button><button type="button" class="btn xs gold" data-action="quote-image" title="Képként a vágólapra — Discordon Ctrl+V-vel küldhető">🖼️ Árajánlat-kép</button></span></div>
         </div>
       </section>
 
       <!-- ================= LELTÁR ================= -->
       <section class="view" data-view="inventory" role="tabpanel" hidden>
-        <div class="block hl-gold">
-          <div class="head"><div class="title">1. Leltár tétel</div><span class="sub">érték listaáron, kedvezmény nélkül</span></div>
-          <div class="tiles" id="invTiles"></div>
-          <div style="margin-top:12px"><span class="label">Kaliber / típus</span><div class="dd" id="invCal"></div></div>
-          <div class="grid2" style="margin-top:12px">
-            <div><span class="label">Ritkaság</span><div class="rars" id="invRars"></div></div>
-            <div><label class="label" for="invQty">Megszámolt darabszám</label><input type="number" id="invQty" min="1" inputmode="numeric" value="1000">
-              <div class="qty-presets" id="invPresets"></div>
-              <label class="check" title="Használt tétel: nem eladható, nem számít az értékbe, de látszik a leltárban"><input type="checkbox" id="invUsed"> ♻️ Használt (nem eladható)</label></div>
+        <div class="ws">
+          <div class="ws-col">
+            <div class="block builder hl-gold o1">
+              <div class="head"><div class="title">Leltár tétel</div><span class="sub">érték listaáron, kedvezmény nélkül</span></div>
+              <div class="tiles" id="invTiles"></div>
+              <div class="field"><span class="label">Kaliber / típus</span><div class="dd" id="invCal"></div></div>
+              <div class="field"><span class="label">Ritkaság</span><div class="rars" id="invRars"></div></div>
+              <div class="field"><label class="label" for="invQty">Megszámolt darabszám</label>
+                <div class="qty-row"><input type="number" id="invQty" min="1" inputmode="numeric" value="1000"><div class="qty-presets" id="invPresets"></div></div>
+                <label class="check" title="Használt tétel: nem eladható, nem számít az értékbe, de látszik a leltárban"><input type="checkbox" id="invUsed"> ♻️ Használt (nem eladható)</label></div>
+              <button type="button" class="add-btn" data-action="add-inv" title="Enter a darabszám mezőben"><span class="add-l">+ Tétel a leltárba</span><span class="price" id="invAddPrice">0 $</span></button>
+            </div>
           </div>
-        </div>
-        <button type="button" class="add-btn" data-action="add-inv"><span>+ Tétel a leltárba</span><span class="price" id="invAddPrice">0 $</span></button>
-        <div class="undo" id="invUndo" hidden><span></span><button type="button" class="btn xs" data-action="undo" data-v="inv">Visszavonás</button></div>
-        <div class="block hl-gold">
-          <div class="head"><div class="title">2. Leltár lista</div>
-            <div class="row-actions"><button type="button" class="btn xs" data-action="inv-to-cart">Átadás az eladásba</button>
-              <button type="button" class="btn xs" data-action="copy-inv">Összesítő másolása</button><button type="button" class="btn xs ghost" data-action="clear-inv">Ürítés</button></div></div>
-          <div class="lines" id="invList"></div>
-          <input type="text" id="invNote" maxlength="300" placeholder="Megjegyzés / helyszín (pl. fő széf)" style="margin-top:10px" aria-label="Leltár megjegyzés">
-        </div>
-        <div class="block hl-gold">
-          <div class="head"><div class="title">3. Értékelés</div><span class="sub" id="invBadge"></span></div>
-          <div class="t-row"><span>Gyári önköltség</span><span id="invFactory">0 $</span></div>
-          <div class="t-row"><span>Vett alapanyag érték</span><span id="invBought">0 $</span></div>
-          <div class="t-row profit"><span>Becsült tiszta haszon (gyári alapon)</span><span id="invProfit">0 $</span></div>
-          <div class="t-row grand gold"><span>Teljes leltár érték</span><span id="invTotal">0 $</span></div>
+          <div class="ws-col">
+            <div class="block hl-gold o2">
+              <div class="head"><div class="title">Leltár lista<span class="count" id="invCount"></span></div>
+                <div class="row-actions"><button type="button" class="btn xs" data-action="inv-to-cart">Átadás az eladásba</button>
+                  <button type="button" class="btn xs" data-action="copy-inv">Összesítő másolása</button><button type="button" class="btn xs ghost" data-action="clear-inv">Ürítés</button></div></div>
+              <div class="lines" id="invList"></div>
+              <input type="text" id="invNote" maxlength="300" placeholder="Megjegyzés / helyszín (pl. fő széf)" style="margin-top:10px" aria-label="Leltár megjegyzés">
+            </div>
+            <div class="block slip o3">
+              <div class="head"><div class="title">Értékelés</div><span class="sub" id="invBadge"></span></div>
+              <div class="t-row"><span>Gyári önköltség</span><span id="invFactory">0 $</span></div>
+              <div class="t-row"><span>Vett alapanyag érték</span><span id="invBought">0 $</span></div>
+              <div class="t-row profit"><span>Becsült tiszta haszon (gyári alapon)</span><span id="invProfit">0 $</span></div>
+              <div class="t-row grand gold"><span>Teljes leltár érték</span><span id="invTotal">0 $</span></div>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- ================= ÁTTEKINTÉS ================= -->
       <section class="view" data-view="dash" role="tabpanel" hidden>
         <div class="kpis" id="dKpis"></div>
-        <div class="block" id="goalBox" hidden><div class="head"><div class="title">Célok</div><span class="sub">a /penz cel paranccsal állíthatók</span></div><div id="goalList"></div></div>
-        <div class="block"><div class="head"><div class="title">Függőben (tartozások)</div><span class="sub" id="dPendCount"></span></div><div id="dPending"></div></div>
-        <div class="block">
-          <div class="head wrap"><div class="title">Napi zárások</div><span class="sub" id="clSub"></span></div>
-          <div class="cl-wrap"><table class="cl-table"><thead><tr><th>Nap</th><th>Eladás</th><th>Bevétel</th><th>Haszon</th><th>Kiadás</th><th>Nettó</th></tr></thead><tbody id="clBody"><tr><td colspan="6" class="empty">Betöltés…</td></tr></tbody></table></div>
+        <!-- 1. sor: teendők (függők) és keresés · 2. sor: kimutatás · 3. sor: előzmények (tranzakciók, napi zárások) -->
+        <div class="ws">
+          <div class="ws-col">
+            <div class="block" id="goalBox" hidden><div class="head"><div class="title">Célok</div><span class="sub">a /penz cel paranccsal állíthatók</span></div><div id="goalList"></div></div>
+            <div class="block hl-warn"><div class="head"><div class="title">Függőben (tartozások)</div><span class="sub" id="dPendCount"></span></div><div class="scroll-y" id="dPending"></div></div>
+          </div>
+          <div class="ws-col">
+            <div class="block">
+              <div class="head wrap"><div class="title">Keresés</div><span class="sub" id="sCount"></span></div>
+              <div class="search-bar">
+                <input type="search" id="searchQ" placeholder="Partner, rögzítő vagy #azonosító ( / )" autocomplete="off" aria-label="Keresés">
+                <div class="seg mini" id="searchSeg">
+                  <button type="button" class="btn" data-action="search-status" data-v="">Mind</button>
+                  <button type="button" class="btn pend" data-action="search-status" data-v="pending">Függő</button>
+                  <button type="button" class="btn paid" data-action="search-status" data-v="paid">Kész</button>
+                </div>
+                <label class="chk"><input type="checkbox" id="searchMine"> Csak a sajátjaim</label>
+              </div>
+              <div class="bulk-bar" id="bulkBar" hidden>
+                <span id="bulkInfo"></span>
+                <button type="button" class="btn xs" data-action="bulk-all">Mind kijelölése</button>
+                <button type="button" class="btn xs" data-action="bulk-none">Kijelölés törlése</button>
+                <button type="button" class="btn xs danger" id="bulkDel" data-action="bulk-delete">🗑️ Törlés</button>
+              </div>
+              <div class="scroll-y" id="searchList"><div class="empty">Írj be egy nevet vagy azonosítót, vagy szűrj állapotra.</div></div>
+            </div>
+          </div>
         </div>
         <div class="block" id="repBox">
           <div class="head wrap"><div class="title">Kimutatás</div>
@@ -627,60 +727,63 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
           </div>
           <div class="rep-foot" id="rFoot"></div>
         </div>
-        <div class="block">
-          <div class="head wrap"><div class="title">Keresés</div><span class="sub" id="sCount"></span></div>
-          <div class="search-bar">
-            <input type="search" id="searchQ" placeholder="Partner, rögzítő vagy #azonosító…" autocomplete="off" aria-label="Keresés">
-            <div class="seg mini" id="searchSeg">
-              <button type="button" class="btn" data-action="search-status" data-v="">Mind</button>
-              <button type="button" class="btn pend" data-action="search-status" data-v="pending">Függő</button>
-              <button type="button" class="btn paid" data-action="search-status" data-v="paid">Kész</button>
+        <div class="ws">
+          <div class="ws-col">
+            <div class="block"><div class="head"><div class="title">Legutóbbi tranzakciók</div></div><div class="scroll-y" id="dRecent"></div></div>
+          </div>
+          <div class="ws-col">
+            <div class="block">
+              <div class="head wrap"><div class="title">Napi zárások</div><span class="sub" id="clSub"></span></div>
+              <div class="cl-wrap"><table class="cl-table"><thead><tr><th>Nap</th><th>Eladás</th><th>Bevétel</th><th>Haszon</th><th>Kiadás</th><th>Nettó</th></tr></thead><tbody id="clBody"><tr><td colspan="6" class="empty">Betöltés…</td></tr></tbody></table></div>
             </div>
-            <label class="chk"><input type="checkbox" id="searchMine"> Csak a sajátjaim</label>
           </div>
-          <div class="bulk-bar" id="bulkBar" hidden>
-            <span id="bulkInfo"></span>
-            <button type="button" class="btn xs" data-action="bulk-all">Mind kijelölése</button>
-            <button type="button" class="btn xs" data-action="bulk-none">Kijelölés törlése</button>
-            <button type="button" class="btn xs danger" id="bulkDel" data-action="bulk-delete">🗑️ Törlés</button>
-          </div>
-          <div id="searchList"><div class="empty">Írj be egy nevet vagy azonosítót, vagy szűrj állapotra.</div></div>
         </div>
-        <div class="block"><div class="head"><div class="title">Legutóbbi tranzakciók</div></div><div id="dRecent"></div></div>
       </section>
 
       <!-- ================= TÁMADÁS ================= -->
       <section class="view" data-view="raid" role="tabpanel" hidden>
-        <div class="block hl-warn">
-          <div class="head"><div class="title">Gyári támadás — bent hagyott loot</div></div>
-          <p class="sub">Add hozzá, mit hagytatok bent. A készletből csak akkor vonódik le, ha a végén a <b>Vesztettünk</b> gombot megnyomod (itt vagy Discordon).</p>
-          <div class="tiles" id="raidTiles" style="margin-top:10px"></div>
-          <div class="raid-add">
-            <select id="raidCal" aria-label="Kaliber"></select><select id="raidRar" aria-label="Ritkaság"></select>
-            <input type="number" id="raidQty" min="1" value="1000" inputmode="numeric" aria-label="Mennyiség">
-            <button type="button" class="btn" data-action="raid-add">+ Hozzáadás</button>
+        <div class="ws">
+          <div class="ws-col">
+            <div class="block hl-warn o1">
+              <div class="head"><div class="title">Gyári támadás: bent hagyott loot</div></div>
+              <p class="sub">Add hozzá, mit hagytatok bent. A készletből csak akkor vonódik le, ha a végén a <b>Vesztettünk</b> gombot megnyomod (itt vagy Discordon).</p>
+              <div class="tiles" id="raidTiles" style="margin-top:10px"></div>
+              <div class="raid-add">
+                <select id="raidCal" aria-label="Kaliber"></select><select id="raidRar" aria-label="Ritkaság"></select>
+                <input type="number" id="raidQty" min="1" value="1000" inputmode="numeric" aria-label="Mennyiség">
+                <button type="button" class="btn" data-action="raid-add">+ Hozzáadás</button>
+              </div>
+              <div class="lines" id="raidList" style="margin-top:10px"></div>
+              <input type="text" id="raidNote" maxlength="120" placeholder="Megjegyzés (nem kötelező)" style="margin:10px 0" aria-label="Megjegyzés">
+              <button type="button" class="btn ok big wide" id="raidStart" data-action="raid-start" disabled>Támadás indítása</button>
+            </div>
           </div>
-          <div class="lines" id="raidList" style="margin-top:10px"></div>
-          <input type="text" id="raidNote" maxlength="120" placeholder="Megjegyzés (nem kötelező)" style="margin:10px 0" aria-label="Megjegyzés">
-          <button type="button" class="btn ok big" id="raidStart" data-action="raid-start" disabled>Támadás indítása</button>
+          <div class="ws-col">
+            <div class="block o2"><div class="head"><div class="title">Nyitott támadások</div><span class="sub" id="raidCount"></span></div><div id="raidOpen"></div></div>
+          </div>
         </div>
-        <div class="block"><div class="head"><div class="title">Nyitott támadások</div></div><div id="raidOpen"></div></div>
       </section>
 
       <!-- ================= KIADÁS ================= -->
       <section class="view" data-view="expense" role="tabpanel" hidden>
-        <div class="block hl-err">
-          <div class="head"><div class="title">Új kiadás</div><span class="sub">levonódik a frakció kasszájából</span></div>
-          <span class="label">Mire ment el?</span>
-          <div class="tiles x5" id="expTiles"></div>
-          <div class="grid2" style="margin-top:12px">
-            <div><label class="label" for="expAmount">Összeg ($)</label><input type="number" id="expAmount" min="1" inputmode="numeric" placeholder="pl. 25000"><div class="qty-presets" id="expPresets"></div></div>
-            <div><label class="label" for="expNote">Megjegyzés (nem kötelező)</label><input type="text" id="expNote" maxlength="120" placeholder="pl. 500 db réz"></div>
+        <div class="ws">
+          <div class="ws-col">
+            <div class="block hl-err o1">
+              <div class="head"><div class="title">Új kiadás</div><span class="sub">levonódik a frakció kasszájából</span></div>
+              <span class="label">Mire ment el?</span>
+              <div class="tiles x5" id="expTiles"></div>
+              <div class="grid2" style="margin-top:12px">
+                <div><label class="label" for="expAmount">Összeg ($)</label><input type="number" id="expAmount" min="1" inputmode="numeric" placeholder="pl. 25000"><div class="qty-presets" id="expPresets"></div></div>
+                <div><label class="label" for="expNote">Megjegyzés (nem kötelező)</label><input type="text" id="expNote" maxlength="120" placeholder="pl. 500 db réz"></div>
+              </div>
+              <button type="button" class="btn ok big wide" id="expSend" data-action="expense-send" style="margin-top:12px">Kiadás rögzítése</button>
+              <p class="sub" style="margin-top:8px">A rögzítő neve fent van. A kassza egyenlege csak Discordon látszik (<code>/penz mutat</code>).</p>
+            </div>
           </div>
-          <button type="button" class="btn ok big" id="expSend" data-action="expense-send" style="margin-top:12px;width:100%">Kiadás rögzítése</button>
-          <p class="sub" style="margin-top:8px">A rögzítő neve fent van. A kassza egyenlege csak Discordon látszik (<code>/penz mutat</code>).</p>
+          <div class="ws-col">
+            <div class="block o2"><div class="head"><div class="title">Legutóbbi kiadások</div><span class="sub" id="expCount"></span></div><div class="scroll-y" id="expList"></div></div>
+          </div>
         </div>
-        <div class="block"><div class="head"><div class="title">Legutóbbi kiadások</div><span class="sub" id="expCount"></span></div><div id="expList"></div></div>
       </section>
 
       <div class="actionbar" id="actionbar">
@@ -710,8 +813,8 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
         <div class="head" style="margin:12px 0 4px"><div class="title">Függőben (tartozások)</div><span class="sub" id="ovPendCount"></span></div>
         <div id="ovPending"></div>
       </div>
-      <div class="block hl-err">
-        <div class="head"><div class="title" style="color:#fca5a5">Beküldésre vár</div>
+      <div class="block" id="qBox">
+        <div class="head"><div class="title">Beküldésre vár</div>
           <div class="row-actions"><span class="sub" id="qCount">0 db</span><button type="button" class="btn xs" data-action="flush" id="btnFlush" hidden>Összes küldése</button>
             <button type="button" class="btn xs ghost" data-action="xfer" title="Várólista átvitele másik böngészőbe (export / import)">⇄ Átvitel</button></div></div>
         <div id="xferBox" hidden>
@@ -773,6 +876,8 @@ const fmtInt = n => String(Math.abs(r5(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' 
 const money = n => (r5(n) < 0 ? '−' : '') + fmtInt(n) + ' $';
 const signed = n => (n >= 0 ? '+' : '−') + fmtInt(n) + ' $';
 const kfmt = n => Math.round(n / 1000) + 'k';
+const umoney = n => (Number.isInteger(Number(n)) ? fmtInt(n) : Number(n).toLocaleString('hu-HU', { maximumFractionDigits: 2 })) + ' $';   /* egységár: a tört se kerekedjen el */
+const normTxt = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');   /* ékezet nélküli keresés */
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const todayKey = () => new Date().toLocaleDateString('sv-SE');
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -782,9 +887,11 @@ const ls = {
   set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* privát mód: nincs tárolás */ } },
   del(k) { try { localStorage.removeItem(k); } catch { /* */ } }
 };
+const lsArr = k => { const v = ls.get(k, []); return Array.isArray(v) ? v : []; };
 const KEYS = { rec: 'zero_rec', profiles: 'zero_recorder_profiles_v1', recent: 'zero_recent_sent_v1',
   inventory: 'zero_inventory_v1', unsent: 'zero_unsent_queue_v1', imported: 'zero_imported_unsent_ids_v1', draft: 'zero_sale_draft_v1',
-  carts: 'zero_saved_carts', today: 'zero_today', lastSale: 'zero_last_sale', identity: 'zero_identity_v1', api: 'zero_api_url_v1', apiFor: 'zero_api_url_for_v1', idNote: 'zero_identity_note_v1', test: 'zero_test_mode_v1' };
+  carts: 'zero_saved_carts', today: 'zero_today', lastSale: 'zero_last_sale', identity: 'zero_identity_v1', api: 'zero_api_url_v1', apiFor: 'zero_api_url_for_v1', idNote: 'zero_identity_note_v1', test: 'zero_test_mode_v1',
+  recentPartners: 'zero_recent_partners_v1' };
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function btn(label, action, data = {}, cls = 'btn xs') {
@@ -797,6 +904,7 @@ function toast(msg, kind = 'info', action = null) {
   if (action) { const b = el('button', 't-act', action.label); b.type = 'button'; b.onclick = () => { t.remove(); action.fn(); }; t.appendChild(b); }
   const box = $('toasts'); box.appendChild(t); while (box.children.length > 3) box.firstChild.remove();
   setTimeout(() => t.remove(), action ? 10000 : kind === 'err' ? 7000 : 4200);
+  return t;
 }
 /* Visszajelzés: az alsó sávban (ha látszik — ott, ahová a felhasználó épp néz), különben felugró értesítésként. */
 function feedback(msg, kind = 'info') {
@@ -817,12 +925,13 @@ async function copyText(text, okMsg) {
   }
   toast(okMsg, 'ok');
 }
-function dialog({ title, text = '', okText = 'OK', cancelText = 'Mégse', input = null, danger = false }) {
+function dialog({ title, text = '', okText = 'OK', cancelText = 'Mégse', input = null, danger = false, numeric = false }) {
   return new Promise(resolve => {
     const d = $('dlg'), inp = $('dlgInput');
     $('dlgTitle').textContent = title; $('dlgText').textContent = text; $('dlgOk').textContent = okText; $('dlgCancel').textContent = cancelText;
     $('dlgOk').className = danger ? 'btn danger' : 'btn gold';
-    inp.hidden = input === null; inp.value = input || '';
+    inp.hidden = input === null; inp.value = input || ''; inp.inputMode = numeric ? 'numeric' : 'text';
+    if (input !== null) setTimeout(() => inp.select(), 0);
     const close = val => { d.close(); $('dlgOk').onclick = $('dlgCancel').onclick = null; d.onclose = null; resolve(val); };
     $('dlgOk').onclick = () => close(input === null ? true : inp.value.trim());
     $('dlgCancel').onclick = () => close(input === null ? false : null);
@@ -1284,21 +1393,24 @@ function renderSalePicker() {
   renderAddPrice();
 }
 function renderAddPrice() {
-  const q = Math.max(0, parseInt($('qty').value, 10) || 0); S.qty = q;
-  $('addPrice').textContent = '+' + money(q * PRICES[S.cat][S.rar].sell); bump('addPrice');
+  const q = Math.max(0, parseInt($('qty').value, 10) || 0), unit = PRICES[S.cat][S.rar].sell; S.qty = q;
+  $('addPrice').textContent = '+' + money(q * unit); bump('addPrice');
+  setText($('addUnit'), `${umoney(unit)}/db · ${S.rar}`);
 }
+/* egy kosár-/leltársor: darabszám (kattintva átírható) · kaliber · ritkaság | −/+ · részösszeg + egységár · törlés */
 function lineHtml(x, i, scope) {
-  const m = calMeta(x.cat, x.cal), used = scope === 'inv' && x.used;
-  return `<div class="line" style="--rar:${rarColor(x.rar)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<strong>${fmtInt(x.qty)} db</strong><span>${esc(x.cal)}</span>
+  const m = calMeta(x.cat, x.cal), used = scope === 'inv' && x.used, unit = unitSell(x);
+  return `<div class="line" style="--rar:${rarColor(x.rar)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<button type="button" class="qty-edit" data-action="qty-edit" data-scope="${scope}" data-i="${i}" title="Darabszám átírása">${fmtInt(x.qty)} db</button><span>${esc(x.cal)}</span>
     ${m.chip ? `<span class="chip-spec ${m.cls}">${esc(m.chip)}</span>` : ''}${rarTag(x.rar)}
     ${scope === 'sale' ? `<span class="src ${x.mode === 'own' ? 'own' : ''}">${x.mode === 'own' ? 'gyári' : 'vett'}</span>` : ''}${used ? '<span class="used-tag">♻️ használt</span>' : ''}</div>
     <div class="line-ctrl"><button type="button" class="step" data-action="step" data-scope="${scope}" data-i="${i}" data-d="-1" aria-label="Kevesebb">−</button>
     <button type="button" class="step" data-action="step" data-scope="${scope}" data-i="${i}" data-d="1" aria-label="Több">+</button>
-    <span class="sum" ${used ? 'style="color:#a8a29e"' : ''}>${used ? '—' : money(x.qty * unitSell(x))}</span>
+    <span class="sum"${used ? ' style="color:#a8a29e"' : ''}>${used ? '—' : `<b>${money(x.qty * unit)}</b><small>${umoney(unit)}/db</small>`}</span>
     <button type="button" class="step rm" data-action="rm" data-scope="${scope}" data-i="${i}" aria-label="Tétel törlése">✕</button></div></div>`;
 }
 function renderCart() {
-  patchList($('cart'), S.cart.map((x, i) => lineHtml(x, i, 'sale')), '<div class="empty">A kosár üres — válassz terméket fent, és nyomd meg a „+ Tétel a kosárba” gombot.</div>');
+  patchList($('cart'), S.cart.map((x, i) => lineHtml(x, i, 'sale')), '<div class="empty">A kosár üres. Válassz terméket, és nyomd meg a „+ Tétel a kosárba” gombot (vagy Enter a darabszámnál).</div>');
+  setText($('cartCount'), S.cart.length ? `${S.cart.length} tétel` : '');
 }
 function partnerTag(role, name) {
   const r = ruleFor(role, name), ore = oreRateFor(role, name), oreTxt = ore ? ` · 🪨 ${ore}$/db` : '';
@@ -1309,29 +1421,47 @@ function partnerTag(role, name) {
   if (role === 'other') return [`${kfmt(CFG.tier1)}: -5% · ${kfmt(CFG.tier2)}: -10%`, 'plain'];
   return [`-10% · max -${CFG.maxDisc}% (${kfmt(CFG.cap)})${oreTxt}`, ''];
 }
+const PARTNER_ROLES = ['tier', 'drock', 'rustata', 'other'];
+function partnerCard(role, name) {
+  const [tag, cls] = partnerTag(role, name);
+  return `<button type="button" class="p-card" data-action="partner" data-role="${role}" data-name="${esc(name)}" aria-pressed="${S.role === role && S.partner === name}"><span class="p-name">${esc(name)}</span><span class="p-tag ${cls}">${esc(tag)}</span></button>`;
+}
+/* Vevőválasztó: kereső (ékezet nélkül is) + „legutóbb” gyorsgombok + tömör rács. A kiválasztott vevő a fejlécben mindig látszik. */
 function renderPartners() {
-  const q = ($('partnerFilter').value || '').trim().toLowerCase(), box = $('partners');
+  const q = normTxt(($('partnerFilter').value || '').trim()), box = $('partners');
   const tierNames = [...CFG.partners]; if (S.role === 'tier' && !tierNames.includes(S.partner)) tierNames.push(S.partner);
-  const groups = [[`Sima vevő (${kfmt(CFG.tier1)}+: -5% · ${kfmt(CFG.tier2)}+: -10%)`, [['other', 'Sima vevő']]],
-    [`Partnerek (<${kfmt(CFG.tier1)}: -10% · +5%/${kfmt(CFG.tier1)} · max -${CFG.maxDisc}% ${kfmt(CFG.cap)}+-tól)`, tierNames.map(n => ['tier', n])],
-    ['Egyedi kedvezmények', [['rustata', 'Rustata'], ['drock', 'D-Rock']]]];
+  const groups = [['Alap és egyedi kedvezmények', '', [['other', 'Sima vevő'], ['rustata', 'Rustata'], ['drock', 'D-Rock']]],
+    ['Partnerek', `-10%-tól, +5% / ${kfmt(CFG.tier1)}, max -${CFG.maxDisc}% (${kfmt(CFG.cap)}+)`, tierNames.map(n => ['tier', n])]];
   let shown = 0, html = '';
-  groups.forEach(([title, list]) => {
-    const items = list.filter(([, n]) => !q || n.toLowerCase().includes(q)); if (!items.length) return;
-    html += `<div class="p-grp">${esc(title)}</div><div class="p-list">` + items.map(([role, name]) => {
-      const [tag, cls] = partnerTag(role, name); shown++;
-      return `<button type="button" class="p-card" data-action="partner" data-role="${role}" data-name="${esc(name)}" aria-pressed="${S.role === role && S.partner === name}"><span>${esc(name)}</span><span class="p-tag ${cls}">${esc(tag)}</span></button>`;
-    }).join('') + '</div>';
+  groups.forEach(([title, hint, list]) => {
+    const items = list.filter(([, n]) => !q || normTxt(n).includes(q)); if (!items.length) return;
+    shown += items.length;
+    html += `<div class="p-grp">${esc(title)}${hint ? `<small>${esc(hint)}</small>` : ''}</div><div class="p-list">${items.map(([r, n]) => partnerCard(r, n)).join('')}</div>`;
   });
   if (!shown) html += '<div class="empty">Nincs ilyen nevű vevő.</div>';
   setHtml(box, html);
+  const [stag] = partnerTag(S.role, S.partner);
+  setHtml($('pSel'), `<span>${esc(S.partner)}</span><small>${esc(stag)}</small>`);
+  /* legutóbbi vevők (ebben a böngészőben) — a most kiválasztott nélkül; rejtve üresen, hogy rejtett gomb ne legyen az oldalon */
+  const rec = q ? [] : lsArr(KEYS.recentPartners).filter(p => p && p.name && PARTNER_ROLES.includes(p.role) && !(p.role === S.role && p.name === S.partner)).slice(0, 5);
+  const pq = $('pQuick'); pq.hidden = !rec.length;
+  setHtml(pq, rec.length ? '<span>Legutóbb:</span>' + rec.map(p => `<button type="button" class="chip" data-action="partner" data-role="${p.role}" data-name="${esc(p.name)}">${esc(p.name)}</button>`).join('') : '');
+}
+function rememberPartner(role, name) {
+  if (!name || !PARTNER_ROLES.includes(role)) return;
+  ls.set(KEYS.recentPartners, [{ role, name }, ...lsArr(KEYS.recentPartners).filter(p => p && !(p.role === role && p.name === name))].slice(0, 8));
 }
 function renderStatus() { $$('#statusSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.status))); }
 function renderTotals() {
   const t = saleTotals();
-  setText($('sCost'), `${money(t.rawCost)} (${t.costTag})`);
+  setText($('sList'), money(t.rawSell));
+  setText($('sDiscWho'), !t.discVal ? '' : t.rule ? (t.rule.mode === 'share' ? `haszonrész ${t.rule.pct}%` : t.rule.mode === 'rarity' ? 'ritkaság szerint' : 'fix')
+    : S.role === 'tier' ? 'partnersáv' : S.role === 'rustata' ? 'fix' : 'mennyiségi');
   setText($('sDisc'), t.discVal ? `−${money(t.discVal)} (${t.discPct}%)` : '0 $');
+  setText($('sCost'), `${money(t.rawCost)} (${t.costTag})`);
   setText($('sProfit'), signed(t.profit));
+  $('sProfit').parentElement.classList.toggle('neg', t.profit < 0);
+  setText($('sMargin'), t.total > 0 ? `árrés ${Math.round(t.profit / t.total * 100)}%` : '');
   setText($('sTotal'), '+' + money(t.total));
   /* érc */
   const pk = S.role + '|' + S.partner;
@@ -1374,6 +1504,7 @@ function renderInvAddPrice() {
 }
 function renderInv() {
   patchList($('invList'), S.inv.items.map((x, i) => lineHtml(x, i, 'inv')), '<div class="empty">Még nincs tétel a leltárban. A lista ebben a böngészőben megmarad.</div>');
+  setText($('invCount'), S.inv.items.length ? `${S.inv.items.length} tétel` : '');
   const t = invTotals();
   setText($('invBadge'), `${fmtInt(t.ammo)} db lőszer · ${fmtInt(t.mags)} db tár` + (t.used ? ` · ♻️ ${fmtInt(t.used)} db használt` : ''));
   setText($('invFactory'), money(t.factory)); setText($('invBought'), money(t.bought)); setText($('invProfit'), signed(t.profit)); setText($('invTotal'), money(t.value));
@@ -1430,11 +1561,12 @@ function miniLines(items) {
 let armedDelete = '';
 function renderQueue() {
   const q = getQueue(), box = $('queueList');
-  $('qCount').textContent = `${q.length} db`; $('btnFlush').hidden = !q.length;
+  $('qCount').textContent = `${q.length} db`; $('btnFlush').hidden = !q.length; $('qBox').classList.toggle('has-items', q.length > 0);
   $('xferBox').hidden = !(S.xferOpen || (q.length && S.online === false));
   if (!q.length) { setHtml(box, '<div class="empty">Nincs be nem küldött tétel.</div>'); return; }
-  setHtml(box, q.map(o => `<div class="card-q unsent"><div class="top"><span class="tag-unsent">HELYI · NINCS DISCORDON</span><span class="val">${money(o.total || 0)}</span></div>
+  setHtml(box, q.map(o => `<div class="card-q unsent${o.err ? ' failed' : ''}"><div class="top"><span class="tag-unsent">HELYI · NINCS DISCORDON</span><span class="val">${money(o.total || 0)}</span></div>
     <div class="meta"><b>${esc(o.tab === 'inventory' ? 'Leltár' : (o.partnerName || 'Sima vevő'))}</b> · ${esc(o.recorder || '—')} · ${esc(o.createdAt || '')}${o.saleNote ? ' · ' + esc(o.saleNote) : ''}</div>
+    ${o.err ? `<div class="q-err">⚠️ A bot elutasította: ${esc(o.err.msg || 'hiba')}. Javítsd a Szerkesztéssel, vagy töröld. Magától nem próbálja újra, a többi tételt nem tartja fel.</div>` : ''}
     ${miniLines(o.cart)}<div class="row-actions"><button type="button" class="btn xs ok" data-action="q-send" data-v="${esc(o.id)}">Küldés most</button>
     <button type="button" class="btn xs" data-action="q-edit" data-v="${esc(o.id)}">Szerkesztés</button>
     <button type="button" class="btn xs danger" data-action="q-del" data-v="${esc(o.id)}">${armedDelete === o.id ? 'Biztos? ✕' : '✕'}</button></div></div>`).join(''));
@@ -1463,7 +1595,7 @@ async function loadOverview() {
   finally { ovBusy = false; }
   renderOverview(); renderRaid(); renderExpense();
 }
-function pendingRows(box, rows) {
+function pendingRows(box, rows, compact = false) {   /* compact: az oldalsávban (✏️ ikon, a gombok szükség esetén a sor alá törnek) */
   box.textContent = '';
   if (!rows.length) { box.appendChild(el('div', 'empty', 'Nincs függő tétel. 🎉')); return; }
   rows.forEach(p => {
@@ -1473,7 +1605,7 @@ function pendingRows(box, rows) {
     if (p.canEdit) {
       const acts = el('span', 'row-actions');
       acts.append(btn(armedSettle === p.id ? 'Biztos? ✓' : '✓ Kész', 'settle-entry', { v: p.id, s: p.short || '' }, 'btn xs ok' + (armedSettle === p.id ? ' armed' : '')),
-        btn('Szerkesztés', 'edit-entry', { v: p.id }, 'btn xs'));
+        compact ? Object.assign(btn('✏️', 'edit-entry', { v: p.id }, 'btn xs'), { title: 'Szerkesztés' }) : btn('Szerkesztés', 'edit-entry', { v: p.id }, 'btn xs'));
       row.appendChild(acts);
     }
     box.appendChild(row);
@@ -1495,7 +1627,7 @@ function renderOverview() {
   setHtml($('ovKpis'), [['Mai bevétel', money(t.total)], ['Mai haszon', money(t.profit)], ['Eladás ma', t.count + ' db'], ['Nyitott tartozás', money(open.total)]]
     .map(([l, v]) => `<div class="mk"><span>${l}</span><strong>${v}</strong></div>`).join(''));
   $('ovPendCount').textContent = open.count ? `${open.count} db` : '';
-  pendingRows($('ovPending'), d.pending.slice(0, 6));
+  pendingRows($('ovPending'), d.pending.slice(0, 6), true);
   if (d.pending.length > 6) $('ovPending').appendChild(btn(`+ ${d.pending.length - 6} további → Áttekintés`, 'go-dash', {}, 'btn xs ghost more'));
   const margin = t.total > 0 ? Math.round(t.profit / t.total * 100) : 0;
   setHtml($('dKpis'), [['Mai bevétel', money(t.total), 'ok', `${t.count} eladás${t.pending ? ` · ebből függő ${money(t.pending)}` : ''}`],
@@ -1647,8 +1779,9 @@ async function loadClosings(force = false) {
 function renderClosings() {
   const d = S.cl, body = $('clBody');
   if (!d || d.error) { body.innerHTML = `<tr><td colspan="6" class="empty">${esc(d ? d.error : 'Betöltés…')}</td></tr>`; $('clSub').textContent = ''; return; }
-  $('clSub').textContent = d.closeTime ? `zárás minden nap ${d.closeTime}-kor` : 'naptári napok';
-  const cell = (v, sign = false) => `<td class="${sign ? (v < 0 ? 'neg' : v > 0 ? 'pos' : '') : ''}">${sign ? signed(v) : money(v)}</td>`;
+  $('clSub').textContent = (d.closeTime ? `zárás minden nap ${d.closeTime}-kor` : 'naptári napok') + ' · összegek $-ban';
+  /* a cellákban nincs „$” (a fejléc mellett ott a mértékegység) — így keskeny oszlopban is kifér mind a hat oszlop */
+  const cell = (v, sign = false) => `<td class="${sign ? (v < 0 ? 'neg' : v > 0 ? 'pos' : '') : ''}">${sign ? (v > 0 ? '+' : r5(v) < 0 ? '−' : '') : r5(v) < 0 ? '−' : ''}${fmtInt(v)}</td>`;
   const closed = d.rows.filter(x => !x.open).slice(0, 7), sum = k => closed.reduce((a, x) => a + x[k], 0);
   body.innerHTML = d.rows.map(x => `<tr class="${x.open ? 'open' : ''}${!x.count && !x.expenses ? ' zero' : ''}" title="${esc(new Date(x.start).toLocaleString('hu-HU'))} – ${esc(new Date(x.end).toLocaleString('hu-HU'))}">
       <td>${esc(x.label)}</td><td>${x.count}</td>${cell(x.total)}${cell(x.profit)}${cell(x.expenses)}${cell(x.net, true)}</tr>`).join('')
@@ -1716,6 +1849,7 @@ function renderRaid() {
     <div class="line-ctrl"><button type="button" class="step rm" data-action="raid-rm" data-i="${i}" aria-label="Törlés">✕</button></div></div>`), '<div class="empty">Még nincs hozzáadott tétel.</div>');
   $('raidStart').disabled = !S.raid.items.length;
   const box = $('raidOpen'), ops = (S.ov && S.ov.loot_open) || []; box.textContent = '';
+  setText($('raidCount'), ops.length ? `${ops.length} db` : '');
   if (!ops.length) { box.appendChild(el('div', 'empty', S.ov ? 'Nincs nyitott támadás.' : 'Betöltés…')); return; }
   ops.forEach(op => {
     const card = el('div', 'raid-card');
@@ -1784,14 +1918,14 @@ async function send() {
       else feedback(r.data.error || `Hiba (${r.status}).`, 'err');
       return;
     }
-    if (!S.sendClientId) S.sendClientId = uid('c_');
+    bindClientId(snap);
     const r = await api('POST', '/api/entries', sendBody(snap, S.sendClientId, S.test));
     if (r.ok && r.data.test) {
       S.lastSentAt = Date.now(); S.sendClientId = ''; sfx('ok');
       feedback(`🧪 Teszt elküldve (${money(r.data.total)}) — nem számít bele semmibe, 10 perc múlva eltűnik. A kosár megmaradt.`, 'ok');
     } else if (r.ok) {
       S.lastSentAt = Date.now(); S.sendClientId = ''; sfx('ok');
-      afterSent(snap, embed);
+      afterSent(snap, embed, !!r.data.duplicate);
       feedback(r.data.duplicate ? 'Ez a tétel már korábban megérkezett — nem küldtem újra.' : `Elküldve Discordra${r.data.short ? ` (#${r.data.short})` : ''}.`, 'ok');
     } else if (r.network && S.test) { feedback('A bot nem érhető el — a teszt nem ment ki (tesztmódban nincs várólista).', 'err'); }
     else if (r.network) { saveToQueue(true); }
@@ -1800,11 +1934,19 @@ async function send() {
     S.sending = false; setLive(S.online === false ? 'off' : 'ok', S.online === false ? 'BOT OFFLINE' : 'ELÉRHETŐ'); renderActionbar();
   }
 }
-function afterSent(snap, embed) {
-  pushRecent(embed, snap);
+/* A client_id a tartalomhoz kötött: ugyanaz a kosár újraküldve ugyanazt az azonosítót kapja (a bot nem duplikál),
+   de ha közben módosult (pl. egy „épp küldés alatt” hiba után), új azonosítót kap — így a módosítás nem vész el „duplikátumként”. */
+function bindClientId(snap) {
+  const sig = hashStr(JSON.stringify(entryOf(snap)));
+  if (!S.sendClientId || S.sendSig !== sig) { S.sendClientId = uid('c_'); S.sendSig = sig; }
+  return S.sendClientId;
+}
+function afterSent(snap, embed, dup = false) {
+  if (!dup) pushRecent(embed, snap);   /* ha már korábban megérkezett, ne számoljuk kétszer a helyi listákban */
   if (snap.tab === 'sale') {
     const t = ls.get(KEYS.today, null), cur = t && t.d === todayKey() ? t : { d: todayKey(), total: 0, n: 0 };
-    cur.total += embed.total; cur.n++; ls.set(KEYS.today, cur);
+    if (!dup) { cur.total += embed.total; cur.n++; ls.set(KEYS.today, cur); }
+    rememberPartner(snap.partnerRole, snap.partnerName);
     ls.set(KEYS.lastSale, { cart: snap.cart, role: snap.partnerRole, name: snap.partnerName, status: snap.status, mat: snap.materialMode });
     S.cart = []; S.note = ''; $('saleNote').value = ''; S.ore = 0; S.status = 'paid';   /* a következő eladás alapból „Kész” */
     if (navigator.vibrate) navigator.vibrate(40);
@@ -1817,7 +1959,8 @@ function saveToQueue(auto = false) {
   if (!list.length) { feedback('Adj hozzá legalább egy tételt!', 'err'); return false; }
   rememberRecorder(recorder);
   const snap = snapshot(), e = buildEmbed(snap);
-  setQueue([{ id: S.sendClientId || uid('u_'), createdAt: new Date().toLocaleString('hu-HU'), ...snap, total: e.total }, ...getQueue()]);
+  setQueue([{ id: bindClientId(snap), createdAt: new Date().toLocaleString('hu-HU'), ...snap, total: e.total }, ...getQueue()]);
+  if (snap.tab === 'sale') rememberPartner(snap.partnerRole, snap.partnerName);
   S.sendClientId = '';
   if (inv) { S.inv.items = []; saveInventory(); } else { S.cart = []; S.note = ''; $('saleNote').value = ''; S.ore = 0; S.status = 'paid'; }
   update();
@@ -1825,23 +1968,35 @@ function saveToQueue(auto = false) {
   feedback(auto ? 'A bot nem érhető el — a tétel a várólistára került, és magától kimegy, ha a bot újra elérhető.' : 'Várólistára mentve (még nincs Discordon).', 'warn');
   return true;
 }
+/* Egy várólistás tétel küldése. Eredmény: 'ok' | 'skip' (ezt most hagyjuk, jöhet a következő) | 'stop' (nincs kapcsolat / szerverhiba: a többit se próbáljuk).
+   A végleges elutasítás (pl. hibás adat, nincs jogosultság) a tételre íródik, és a tétel nem tartja fel a sort. */
+const PERMANENT = [400, 403, 404, 413, 422];
 async function sendQueued(id, quiet = false) {
-  const item = getQueue().find(x => x.id === id); if (!item) return false;
+  const item = getQueue().find(x => x.id === id); if (!item) return 'skip';
   const r = await api('POST', '/api/entries', sendBody(item, item.id));
   if (r.ok) {
-    markImported([id]); setQueue(getQueue().filter(x => x.id !== id)); pushRecent(buildEmbed(item), item);
-    if (!quiet) toast(`Kiküldve: ${item.tab === 'inventory' ? 'Leltár' : item.partnerName}`, 'ok'); return true;
+    markImported([id]); setQueue(getQueue().filter(x => x.id !== id)); if (!r.data.duplicate) pushRecent(buildEmbed(item), item);
+    if (!quiet) toast(`Kiküldve: ${item.tab === 'inventory' ? 'Leltár' : item.partnerName}`, 'ok'); return 'ok';
+  }
+  if (!r.network && PERMANENT.includes(r.status)) {
+    setQueue(getQueue().map(x => x.id === id ? { ...x, err: { status: r.status, msg: String(r.data.error || `hiba ${r.status}`).slice(0, 200), at: Date.now() } } : x));
   }
   if (!quiet || !r.network) toast(r.data.error || 'Nem sikerült — a tétel a várólistán maradt.', 'err');
-  return false;
+  return r.network || r.status >= 500 || r.status === 401 ? 'stop' : 'skip';
 }
 let flushing = false;
 async function flushQueue(quiet = false) {
   if (flushing) return; flushing = true;
-  let n = 0;
-  try { for (const it of [...getQueue()]) { if (await sendQueued(it.id, true)) n++; else break; } }
-  finally { flushing = false; }
-  if (n) toast(`${n} várólistás tétel kiküldve Discordra.`, 'ok'); else if (!quiet && getQueue().length) toast('A várólista küldése nem sikerült.', 'err');
+  let n = 0, left = 0;
+  try {
+    for (const it of [...getQueue()]) {
+      if (quiet && it.err) continue;   /* az automatikus küldés átugorja a végleg elutasítottat — a gombbal kézzel újrapróbálható */
+      const res = await sendQueued(it.id, true);
+      if (res === 'ok') n++; else if (res === 'stop') break;
+    }
+  } finally { flushing = false; left = getQueue().length; }
+  if (n) toast(`${n} várólistás tétel kiküldve Discordra.${left ? ` ${left} maradt a listán.` : ''}`, 'ok');
+  else if (!quiet && left) toast('A várólista küldése nem sikerült.', 'err');
   if (n) loadOverview();
 }
 function loadSnapshot(item) {
@@ -1944,11 +2099,23 @@ function setTab(tab) {
   if (tab === 'sale') loadLastOrderInfo();
 }
 function addToList(list, item, sameFn) { const ex = list.find(sameFn); if (ex) ex.qty += item.qty; else list.push(item); }
+/* Visszavonás: értesítés gombbal (nem tolja el az oldalt), és Ctrl+Z 12 másodpercig. */
+const UNDO = { toast: { sale: null, inv: null }, timer: { sale: 0, inv: 0 } };
 function setUndo(scope, label, restore) {
-  S.undo[scope] = restore; const bar = $(scope === 'sale' ? 'saleUndo' : 'invUndo'); bar.hidden = false; bar.firstElementChild.textContent = label;
-  clearTimeout(bar._t); bar._t = setTimeout(() => { bar.hidden = true; S.undo[scope] = null; }, 12000);
+  hideUndo(scope); S.undo[scope] = restore;
+  UNDO.toast[scope] = toast(label, 'info', { label: 'Visszavonás', fn: () => undoScope(scope) });
+  UNDO.timer[scope] = setTimeout(() => { S.undo[scope] = null; UNDO.toast[scope] = null; }, 12000);
 }
-function hideUndo(scope) { const bar = $(scope === 'sale' ? 'saleUndo' : 'invUndo'); bar.hidden = true; S.undo[scope] = null; }
+function hideUndo(scope) {
+  S.undo[scope] = null; clearTimeout(UNDO.timer[scope]);
+  if (UNDO.toast[scope]) { UNDO.toast[scope].remove(); UNDO.toast[scope] = null; }
+}
+function undoScope(scope) {
+  const fn = S.undo[scope]; if (!fn) return false;
+  hideUndo(scope); fn();
+  if (scope === 'inv') saveInventory(); update(); if (scope === 'sale') loadLastOrderInfo();
+  toast('Visszavonva.', 'ok'); return true;
+}
 function pickCategory(scope, cat) {
   const ammo = isAmmo(cat);
   if (scope === 'sale') { S.cat = cat; if (!(CALIBERS[cat] || []).some(c => c[0] === S.cal)) S.cal = CALIBERS[cat][0][0]; $('qty').value = ammo ? 1000 : 5; renderSalePicker(); }
@@ -2061,7 +2228,14 @@ const ACTIONS = {
     addToList(S.cart, { cat: S.cat, cal: S.cal, rar: S.rar, qty, mode: S.mat }, x => x.cat === S.cat && x.cal === S.cal && x.rar === S.rar && (x.mode || 'bought') === S.mat);
     hideUndo('sale'); S.lastOrder = null; update(); renderLastOrder();
   },
-  undo: b => { const fn = S.undo[b.dataset.v]; if (fn) fn(); hideUndo(b.dataset.v); if (b.dataset.v === 'inv') saveInventory(); update(); },
+  'qty-edit': async b => {
+    const scope = b.dataset.scope === 'sale' ? 'sale' : 'inv', list = scope === 'sale' ? S.cart : S.inv.items, it = list[+b.dataset.i]; if (!it) return;
+    const v = await dialog({ title: 'Darabszám', text: `${it.cal} (${it.rar})`, input: String(it.qty), okText: 'Mentés', numeric: true });
+    if (v === null || list[+b.dataset.i] !== it) return;   /* mégse, vagy közben megváltozott a lista */
+    const n = Math.min(1000000, parseInt(String(v).replace(/[\s.]/g, ''), 10) || 0);
+    if (n <= 0) { toast('Adj meg 0-nál nagyobb darabszámot (a tételt a ✕ törli).', 'warn'); return; }
+    it.qty = n; if (scope === 'inv') saveInventory(); update();
+  },
   step: b => {
     const list = b.dataset.scope === 'sale' ? S.cart : S.inv.items, it = list[+b.dataset.i]; if (!it) return;
     it.qty += Number(b.dataset.d) * (isAmmo(it.cat) ? 250 : 1);
@@ -2074,7 +2248,7 @@ const ACTIONS = {
     if (scope === 'inv') saveInventory(); update(); if (scope === 'sale') loadLastOrderInfo();
   },
   'clear-cart': () => { if (!S.cart.length) return; const prev = S.cart; S.cart = []; setUndo('sale', `Kosár ürítve (${prev.length} tétel)`, () => { S.cart = prev; }); update(); loadLastOrderInfo(); },
-  partner: b => { S.role = b.dataset.role; S.partner = b.dataset.name; update(); loadLastOrderInfo(); },
+  partner: b => { S.role = b.dataset.role; S.partner = b.dataset.name; $('partnerFilter').value = ''; update(); loadLastOrderInfo(); },
   'load-last-order': () => {
     const d = S.lastOrder; if (!d) return;
     S.cart = d.cart.map(x => ({ cat: x.cat, cal: String(x.cal), rar: x.rar, qty: Math.floor(Number(x.qty)), mode: x.mode === 'own' ? 'own' : 'bought' }));
@@ -2182,8 +2356,13 @@ const ACTIONS = {
   flush: () => flushQueue(false),
   xfer: () => { S.xferOpen = !S.xferOpen; renderQueue(); },
   export: exportQueue, import: () => importPicker(false), 'import-delete': () => importPicker(true),
-  'q-send': b => sendQueued(b.dataset.v).then(ok => ok && loadOverview()),
-  'q-edit': b => { const it = getQueue().find(x => x.id === b.dataset.v); if (!it) return; setQueue(getQueue().filter(x => x.id !== it.id)); S.sendClientId = it.id; loadSnapshot(it); toast('A várólistás tétel visszatöltve — szerkeszd, majd küldd vagy mentsd újra.', 'info'); },
+  'q-send': b => sendQueued(b.dataset.v).then(res => res === 'ok' && loadOverview()),
+  'q-edit': b => {
+    const it = getQueue().find(x => x.id === b.dataset.v); if (!it) return;
+    setQueue(getQueue().filter(x => x.id !== it.id)); loadSnapshot(it);
+    S.sendClientId = it.id; S.sendSig = hashStr(JSON.stringify(entryOf(snapshot())));   /* változatlanul küldve ugyanaz az azonosító (nincs duplikálás) */
+    toast('A várólistás tétel visszatöltve — szerkeszd, majd küldd vagy mentsd újra.', 'info');
+  },
   'q-del': b => {
     if (armedDelete !== b.dataset.v) { armedDelete = b.dataset.v; renderQueue(); toast('Ez még nincs Discordon! Kattints újra a ✕-re a végleges törléshez.', 'warn'); setTimeout(() => { if (armedDelete === b.dataset.v) { armedDelete = ''; renderQueue(); } }, 4000); return; }
     armedDelete = ''; markImported([b.dataset.v]); setQueue(getQueue().filter(x => x.id !== b.dataset.v));
@@ -2211,6 +2390,12 @@ onInput('saleNote', e => { S.note = e.target.value; renderPreview(); saveDraft()
 onInput('invNote', e => { S.inv.note = e.target.value; saveInventory(); renderPreview(); });
 onInput('oreQty', e => { S.ore = Math.max(0, Math.floor(Number(e.target.value) || 0)); update(); });
 onInput('partnerFilter', renderPartners);
+$('partnerFilter').addEventListener('keydown', e => {   /* Enter: az első találat kiválasztása · Esc: a keresés törlése */
+  if (e.key === 'Enter') {
+    e.preventDefault(); const first = $('partners').querySelector('.p-card'); if (!first) return;
+    first.click(); e.target.value = ''; renderPartners(); sfx('tap');
+  } else if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; renderPartners(); }
+});
 onInput('priceFilter', renderPriceTable);
 onInput('searchQ', () => scheduleSearch());
 $('searchQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); scheduleSearch(0); } });
@@ -2224,8 +2409,27 @@ onInput('recorder', e => { e.target.classList.remove('invalid'); ls.set(KEYS.rec
 $('importInput').addEventListener('change', async e => { const files = [...(e.target.files || [])]; if (files.length) await importFiles(files); e.target.value = ''; });
 [['qty', 'add-item'], ['invQty', 'add-inv'], ['expAmount', 'expense-send'], ['expNote', 'expense-send'], ['raidQty', 'raid-add']].forEach(([id, act]) =>
   $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ACTIONS[act](); } }));
+const isTyping = t => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (S.ddOpen) { S.ddOpen = ''; renderSalePicker(); renderInvPicker(); } else if (!$('priceDrawer').hidden) { $('priceDrawer').hidden = true; } return; }
+  if (e.key === 'Escape') {
+    if (S.ddOpen) { S.ddOpen = ''; renderSalePicker(); renderInvPicker(); }
+    else if (!$('priceDrawer').hidden) { $('priceDrawer').hidden = true; }
+    else if (isTyping(e.target) && !e.target.closest('dialog')) e.target.blur();
+    return;
+  }
+  /* „/”: ugrás a fül keresőjébe (árlista nyitva: árlista-szűrő · Eladás: vevő · Áttekintés: tételek) — máshol a gyorskereső */
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target) && !document.querySelector('dialog[open]')) {
+    e.preventDefault();
+    const target = !$('priceDrawer').hidden ? $('priceFilter') : S.tab === 'sale' ? $('partnerFilter') : S.tab === 'dash' ? $('searchQ') : null;
+    if (!target) { openPalette(); return; }
+    target.focus({ preventScroll: true }); target.select(); target.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+  }
+  /* Ctrl+Z (nem szövegmezőben): az utolsó kosár-/leltárművelet visszavonása */
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !isTyping(e.target)) {
+    const scope = S.tab === 'inventory' ? 'inv' : S.tab === 'sale' ? 'sale' : '';
+    if (scope && S.undo[scope]) { e.preventDefault(); undoScope(scope); }
+    return;
+  }
   if (e.ctrlKey && e.key === 'Enter' && (S.tab === 'sale' || S.tab === 'inventory')) { e.preventDefault(); send(); return; }
   if (e.altKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); setTab(['sale', 'inventory', 'dash', 'raid', 'expense'][+e.key - 1]); return; }
   if (e.altKey && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); ACTIONS['toggle-prices'](); return; }
