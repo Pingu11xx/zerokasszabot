@@ -607,15 +607,14 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
 
   <section class="panel drawer" id="priceDrawer" hidden aria-label="Árlista">
     <div class="drawer-head">
-      <div class="title">Árlista — eladási ár (önköltség)</div>
+      <div class="title">Árlista — eladási ár</div>
       <div class="row-actions" style="flex:1;justify-content:flex-end">
         <input type="search" id="priceFilter" placeholder="Szűrés: lőszer, tár, Epic, lega, Mythic…" style="max-width:320px" aria-label="Árlista szűrése">
-        <button type="button" class="btn xs" id="btnCostView" data-action="cost-view">Önköltség: Vett</button>
       </div>
     </div>
     <table class="price-table"><thead><tr id="priceHead"></tr></thead><tbody id="priceBody"></tbody></table>
     <div id="priceLogBox" hidden><div class="subhead">Legutóbbi árváltozások</div><div id="priceLog"></div></div>
-    <p class="sub" style="margin-top:8px">Kattints egy árra a gyors kiválasztáshoz · Saját: 1 $/lőszer · 100 $/üres tár · 130 / 150 $ töltött tár</p>
+    <p class="sub" style="margin-top:8px">Kattints egy árra a gyors kiválasztáshoz.</p>
   </section>
 
   <div class="layout">
@@ -638,10 +637,6 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
             <div class="block builder hl-info o1">
               <div class="head">
                 <div class="title">Tétel összeállítása</div>
-                <div class="seg mini" id="matSeg" role="group" aria-label="Alapanyag forrás (az önköltség ebből számol)">
-                  <button type="button" class="btn" data-action="mat" data-v="own" title="Saját alapanyag: 1 $/lőszer · 100 $/üres tár · 130 / 150 $/töltött tár">Saját alapanyag</button>
-                  <button type="button" class="btn" data-action="mat" data-v="bought" title="Vett alapanyag: az árlista önköltsége">Vett alapanyag</button>
-                </div>
               </div>
               <div class="tiles" id="saleTiles"></div>
               <div class="field"><span class="label">Kaliber / típus</span><div class="dd" id="saleCal"></div></div>
@@ -676,8 +671,6 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
               <div class="t-row"><span>Listaár</span><span id="sList">0 $</span></div>
               <div class="t-row"><span>Kedvezmény <small class="dim" id="sDiscWho"></small></span><span id="sDisc">0 $</span></div>
               <div class="t-row grand"><span>Végösszeg</span><span id="sTotal">0 $</span></div>
-              <div class="t-row inner"><span>Önköltség</span><span id="sCost">0 $</span></div>
-              <div class="t-row profit"><span>Tiszta haszon <small class="dim" id="sMargin"></small></span><span id="sProfit">0 $</span></div>
               <div class="ore" id="oreBox" hidden>
                 <div class="t-row"><span>🪨 Érc <small class="dim" id="oreRate"></small></span>
                   <span class="ore-in"><input type="number" id="oreQty" min="0" max="10000000" step="1" inputmode="numeric" placeholder="0" aria-label="Érc (db)"> db
@@ -717,9 +710,6 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
             </div>
             <div class="block slip o3">
               <div class="head"><div class="title">Értékelés</div><span class="sub" id="invBadge"></span></div>
-              <div class="t-row"><span>Gyári önköltség</span><span id="invFactory">0 $</span></div>
-              <div class="t-row"><span>Vett alapanyag érték</span><span id="invBought">0 $</span></div>
-              <div class="t-row profit"><span>Becsült tiszta haszon (gyári alapon)</span><span id="invProfit">0 $</span></div>
               <div class="t-row grand gold"><span>Teljes leltár érték</span><span id="invTotal">0 $</span></div>
             </div>
           </div>
@@ -793,10 +783,10 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
             <div><div class="subhead">Rögzítők</div><div id="rRec"></div></div>
             <div><div class="subhead">Kiadások kategóriánként</div><div id="rExp"></div></div>
             <div><div class="subhead">Vevők trendje <small class="dim" id="rTrendSub"></small></div><div id="rTrend"></div></div>
-            <div><div class="subhead">Haszon és árrés kaliberenként</div><div id="rCal"></div></div>
+            <div><div class="subhead">Bevétel kaliberenként</div><div id="rCal"></div></div>
           </div>
           <div id="ipBox" hidden>
-            <div class="subhead ip-head"><span>Tételenkénti haszon</span><small id="ipSum"></small></div>
+            <div class="subhead ip-head"><span>Tételenkénti bevétel</span><small id="ipSum"></small></div>
             <div class="ip-wrap"><table class="ip-table" id="ipTable"></table></div>
             <button type="button" class="btn xs ghost more" id="ipMore" data-action="ip-all" hidden></button>
           </div>
@@ -809,7 +799,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
           <div class="ws-col">
             <div class="block">
               <div class="head wrap"><div class="title">Napi zárások</div><span class="sub" id="clSub"></span></div>
-              <div class="cl-wrap"><table class="cl-table"><thead><tr><th>Nap</th><th>Eladás</th><th>Bevétel</th><th>Haszon</th><th>Kiadás</th><th>Nettó</th></tr></thead><tbody id="clBody"><tr><td colspan="6" class="empty">Betöltés…</td></tr></tbody></table></div>
+              <div class="cl-wrap"><table class="cl-table"><thead><tr><th>Nap</th><th>Eladás</th><th>Bevétel</th><th>Kedvezmény</th><th>Kiadás</th><th>Eredmény</th></tr></thead><tbody id="clBody"><tr><td colspan="6" class="empty">Betöltés…</td></tr></tbody></table></div>
             </div>
           </div>
         </div>
@@ -835,7 +825,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
               <div class="block"><div class="head"><div class="title">Csapat — ezen a héten</div><button type="button" class="btn xs ghost" data-action="lead-view" data-v="team">Csapat kezelése</button></div><div id="xTeam"></div></div>
             </div>
             <div class="ws-col">
-              <div class="block hl-gold"><div class="head"><div class="title">Utolsó 14 nap</div><span class="sub">bevétel naponta · haszon a sáv alján</span></div><div class="bars" id="xChart"></div></div>
+              <div class="block hl-gold"><div class="head"><div class="title">Utolsó 14 nap</div><span class="sub">bevétel naponta</span></div><div class="bars" id="xChart"></div></div>
               <div class="block"><div class="head"><div class="title">Partnerek — e hónap</div><button type="button" class="btn xs ghost" data-action="lead-view" data-v="partners">Partnerek kezelése</button></div><div id="xPartners"></div></div>
               <div class="block"><div class="head"><div class="title">Kassza mozgások</div><span class="sub">kiadások és korrekciók</span></div><div id="xMoves"></div></div>
             </div>
@@ -864,7 +854,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
               <label class="pm-name"><span>Név</span><input type="text" id="pmName" maxlength="40" autocomplete="off"></label>
               <label><span>Kedvezmény</span><select id="pmMode">
                 <option value="normal">Szokásos (mennyiség alapján)</option><option value="fix">Fix százalék</option>
-                <option value="share">Haszonrész (a tiszta haszon %-a az övék)</option><option value="rarity">Ritkaság szerint</option></select></label>
+                <option value="share">Részesedés (Red Zone-féle, a bot számolja)</option><option value="rarity">Ritkaság szerint</option></select></label>
               <label id="pmPctBox"><span>Százalék</span><input type="number" id="pmPct" min="1" max="99" inputmode="numeric"></label>
               <label><span>Érc átvétel ($/db, 0 = nincs)</span><input type="number" id="pmOre" min="0" max="100000" inputmode="numeric"></label>
               <div class="pm-rar" id="pmRar" hidden></div>
@@ -1250,7 +1240,7 @@ const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y =
 S.rep = { period: 'het', data: null, at: 0, busy: false, from: '', to: '' };
 S.test = ls.raw(KEYS.test) === '1';
 S.sound = ls.raw('zero_sound_v1') !== '0';
-S.ipSort = 'profit'; S.ipAll = false;
+S.ipSort = 'revenue'; S.ipAll = false;
 /* Hang + rezgés: rövid, halk jelzések (Web Audio — nincs letöltendő hangfájl). Kikapcsolható: 🔊 gomb / Ctrl+K. */
 let audioCtx = null;
 function sfx(kind) {
@@ -1318,7 +1308,7 @@ function saleTotals(cart = S.cart, role = S.role, name = S.partner, oreQty = S.o
     discVal = r5(cart.reduce((s, x) => s + x.qty * unitSell(x) * (rule.map[x.rar] || 0) / 100, 0)); discPct = rawSell ? r5(discVal / rawSell * 100) : 0;
     label = `${name} (${rarityText(rule.map)})`;
   } else if (rule && rule.mode === 'share') {
-    discVal = r5(Math.max(0, rawSell - rawCost) * rule.pct / 100); discPct = rawSell ? r5(discVal / rawSell * 100) : 0; label = `${name} (haszonrész: övék ${rule.pct}%)`;
+    discVal = r5(Math.max(0, rawSell - rawCost) * rule.pct / 100); discPct = rawSell ? r5(discVal / rawSell * 100) : 0; label = `${name} (részesedés: övék ${rule.pct}%)`;
   } else if (rule) { discPct = rule.pct; discVal = r5(rawSell * discPct / 100); label = `${name} (-${discPct}%)`; }
   else { discPct = tierPct(role, rawSell); discVal = r5(rawSell * discPct / 100); label = discPct ? `${name} (-${discPct}%)` : name; }
   const total = rawSell - discVal, profit = total - rawCost;
@@ -1344,18 +1334,15 @@ function buildEmbed(snap) {
     const t = invTotals(items), fields = [
       { name: 'Leltár érték', value: `**${money(t.value)}**`, inline: true },
       { name: 'Készlet mennyiség', value: `${fmtInt(t.ammo)} db lőszer · ${fmtInt(t.mags)} db tár`, inline: true },
-      { name: 'Tételek', value: items.filter(x => !x.used).map(line).join('\n') || '*Nincs eladható tétel*', inline: false },
-      { name: 'Gyári önköltség', value: `${money(t.factory)} (vett: ${money(t.bought)})`, inline: true },
-      { name: 'Becsült haszon', value: `**${signed(t.profit)}**`, inline: true }];
+      { name: 'Tételek', value: items.filter(x => !x.used).map(line).join('\n') || '*Nincs eladható tétel*', inline: false }];
     if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `${rarDot(x.rar)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
     const note = (snap.saleNote || snap.invNote || '').trim(); if (note) fields.push({ name: 'Megjegyzés', value: note, inline: false });
     return { color: 0xeab308, title: 'Leltár', description: desc, fields, total: t.value };
   }
   const t = saleTotals(items, snap.partnerRole || 'other', snap.partnerName || 'Sima vevő', snap.oreQty);
   const fields = [{ name: 'Partner', value: t.label, inline: true }, { name: 'Bevétel', value: `**+${money(t.total)}**`, inline: true }];
-  if (t.discVal > 0) fields.push({ name: 'Listaár (kedvezmény nélkül)', value: money(t.rawSell), inline: true });
-  fields.push({ name: 'Tételek', value: items.map(line).join('\n') || '*Nincs tétel*', inline: false },
-    { name: 'Önköltség', value: `${money(t.rawCost)} (${t.costTag})`, inline: true }, { name: 'Tiszta haszon', value: `**${signed(t.profit)}**`, inline: true });
+  if (t.discVal > 0) fields.push({ name: 'Listaár (kedvezmény nélkül)', value: money(t.rawSell), inline: true }, { name: 'Kedvezmény', value: `−${money(t.discVal)} (${t.discPct}%)`, inline: true });
+  fields.push({ name: 'Tételek', value: items.map(line).join('\n') || '*Nincs tétel*', inline: false });
   if (t.oreQty) {
     fields.push({ name: '🪨 Érc', value: `**${fmtInt(t.oreQty)} db** × ${fmtInt(t.oreRate)} $ = **${money(t.oreValue)}**`, inline: true },
       { name: '💵 Készpénzben fizetendő', value: t.cashDue > 0 ? `**${money(t.cashDue)}**` : '**nincs — az érc fedezi**' + (t.oreLeft >= t.oreRate ? `\n(még ${money(t.oreLeft)} értékű árut vihet az ércből)` : ''), inline: true });
@@ -1546,7 +1533,6 @@ function presetsInto(box, values, action) {
 function bump(id) { anim($(id), [{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: .4 }, { transform: 'scale(1)' }], 350); }
 
 function renderSalePicker() {
-  $$('#matSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mat)));
   tilesInto($('saleTiles'), S.cat, 'cat', true);
   ddInto($('saleCal'), 'sale', S.cat, S.cal);
   rarsInto($('saleRars'), S.cat, S.rar, 'rar');
@@ -1563,7 +1549,7 @@ function lineHtml(x, i, scope) {
   const m = calMeta(x.cat, x.cal), used = scope === 'inv' && x.used, unit = unitSell(x);
   return `<div class="line" style="--rar:${rarColor(x.rar)}"><div class="line-info">${icon(x.cat, x.cal, true, x.rar)}<button type="button" class="qty-edit" data-action="qty-edit" data-scope="${scope}" data-i="${i}" title="Darabszám átírása">${fmtInt(x.qty)} db</button><span>${esc(x.cal)}</span>
     ${m.chip ? `<span class="chip-spec ${m.cls}">${esc(m.chip)}</span>` : ''}${rarTag(x.rar)}
-    ${scope === 'sale' ? `<span class="src ${x.mode === 'own' ? 'own' : ''}">${x.mode === 'own' ? 'gyári' : 'vett'}</span>` : ''}${used ? '<span class="used-tag">♻️ használt</span>' : ''}</div>
+    ${used ? '<span class="used-tag">♻️ használt</span>' : ''}</div>
     <div class="line-ctrl"><button type="button" class="step" data-action="step" data-scope="${scope}" data-i="${i}" data-d="-1" aria-label="Kevesebb">−</button>
     <button type="button" class="step" data-action="step" data-scope="${scope}" data-i="${i}" data-d="1" aria-label="Több">+</button>
     <span class="sum"${used ? ' style="color:#a8a29e"' : ''}>${used ? '—' : `<b>${money(x.qty * unit)}</b><small>${umoney(unit)}/db</small>`}</span>
@@ -1576,7 +1562,7 @@ function renderCart() {
 function partnerTag(role, name) {
   const r = ruleFor(role, name), ore = oreRateFor(role, name), oreTxt = ore ? ` · 🪨 ${ore}$/db` : '';
   if (r && r.mode === 'rarity') return [`ritkaság: -${RAR_ORDER.filter(q => r.map[q]).map(q => r.map[q]).join('/-')}%${oreTxt}`, 'amber'];
-  if (r && r.mode === 'share') return [`haszonrész: övék ${r.pct}%${oreTxt}`, 'share'];
+  if (r && r.mode === 'share') return [`részesedés: övék ${r.pct}%${oreTxt}`, 'share'];
   if (r) return [`fix -${r.pct}%${oreTxt}`, role === 'rustata' ? 'pink' : 'amber'];
   if (role === 'rustata') return ['FIX -30%', 'pink'];
   if (role === 'other') return [`${kfmt(CFG.tier1)}: -5% · ${kfmt(CFG.tier2)}: -10%`, 'plain'];
@@ -1616,13 +1602,9 @@ function renderStatus() { $$('#statusSeg [data-v]').forEach(b => b.setAttribute(
 function renderTotals() {
   const t = saleTotals();
   setText($('sList'), money(t.rawSell));
-  setText($('sDiscWho'), !t.discVal ? '' : t.rule ? (t.rule.mode === 'share' ? `haszonrész ${t.rule.pct}%` : t.rule.mode === 'rarity' ? 'ritkaság szerint' : 'fix')
+  setText($('sDiscWho'), !t.discVal ? '' : t.rule ? (t.rule.mode === 'share' ? `részesedés ${t.rule.pct}%` : t.rule.mode === 'rarity' ? 'ritkaság szerint' : 'fix')
     : S.role === 'tier' ? 'partnersáv' : S.role === 'rustata' ? 'fix' : 'mennyiségi');
   setText($('sDisc'), t.discVal ? `−${money(t.discVal)} (${t.discPct}%)` : '0 $');
-  setText($('sCost'), `${money(t.rawCost)} (${t.costTag})`);
-  setText($('sProfit'), signed(t.profit));
-  $('sProfit').parentElement.classList.toggle('neg', t.profit < 0);
-  setText($('sMargin'), t.total > 0 ? `árrés ${Math.round(t.profit / t.total * 100)}%` : '');
   setText($('sTotal'), '+' + money(t.total));
   /* érc */
   const pk = S.role + '|' + S.partner;
@@ -1641,7 +1623,7 @@ function renderTotals() {
   if (!t.rawSell) setHtml(qt, 'Adj hozzá tételt a vevői árhoz.');
   else {
     let s = `Vevői ár: <strong>${money(t.total)}</strong>`;
-    if (t.rule) s += ` · ${esc(S.partner)} (${t.rule.mode === 'rarity' ? esc(rarityText(t.rule.map)) : t.rule.mode === 'share' ? `haszonrész: övék ${t.rule.pct}% a tiszta haszonból` : `fix -${t.rule.pct}%`})`;
+    if (t.rule) s += ` · ${esc(S.partner)} (${t.rule.mode === 'rarity' ? esc(rarityText(t.rule.map)) : t.rule.mode === 'share' ? `részesedés: övék ${t.rule.pct}%` : `fix -${t.rule.pct}%`})`;
     else if (S.role === 'rustata') s += ' · Rustata (-30%)';
     else if (S.role === 'tier') {
       if (t.rawSell >= CFG.cap || t.discPct >= CFG.maxDisc) s += ` · partner max sáv (-${CFG.maxDisc}%)`;
@@ -1668,11 +1650,11 @@ function renderInv() {
   setText($('invCount'), S.inv.items.length ? `${S.inv.items.length} tétel` : '');
   const t = invTotals();
   setText($('invBadge'), `${fmtInt(t.ammo)} db lőszer · ${fmtInt(t.mags)} db tár` + (t.used ? ` · ♻️ ${fmtInt(t.used)} db használt` : ''));
-  setText($('invFactory'), money(t.factory)); setText($('invBought'), money(t.bought)); setText($('invProfit'), signed(t.profit)); setText($('invTotal'), money(t.value));
+  setText($('invTotal'), money(t.value));
 }
 function snapshot() {
   const inv = S.tab === 'inventory';
-  return { recorder: $('recorder').value.trim().toUpperCase(), tab: inv ? 'inventory' : 'sale', materialMode: inv ? 'own' : S.mat,
+  return { recorder: $('recorder').value.trim().toUpperCase(), tab: inv ? 'inventory' : 'sale', materialMode: inv ? 'own' : 'bought',
     cart: (inv ? S.inv.items : S.cart).map(x => ({ ...x })), partnerRole: inv ? 'other' : S.role, partnerName: inv ? 'Leltár' : S.partner,
     status: inv ? 'paid' : S.status, saleNote: (inv ? S.inv.note : S.note).trim(), invNote: S.inv.note.trim(), oreQty: inv ? 0 : S.ore };
 }
@@ -1785,14 +1767,13 @@ async function settleEntry(id, short) {
 function renderOverview() {
   const d = S.ov; $('ovBox').hidden = !d || S.tab === 'dash';   /* az Áttekintés fülön a nagy nézet mutatja ugyanezt */ if (!d) { $('dKpis').innerHTML = `<div class="empty">${S.online === false ? 'Nincs kapcsolat a bottal.' : 'Betöltés…'}</div>`; return; }
   const t = d.today, open = d.open || { count: d.pending.length, total: d.pending.reduce((s, p) => s + p.total, 0) };
-  setHtml($('ovKpis'), [['Mai bevétel', money(t.total)], ['Mai haszon', money(t.profit)], ['Eladás ma', t.count + ' db'], ['Nyitott tartozás', money(open.total)]]
+  setHtml($('ovKpis'), [['Mai bevétel', money(t.total)], ['Eladás ma', t.count + ' db'], ['Átlagos eladás', money(t.count ? t.total / t.count : 0)], ['Nyitott tartozás', money(open.total)]]
     .map(([l, v]) => `<div class="mk"><span>${l}</span><strong>${v}</strong></div>`).join(''));
   $('ovPendCount').textContent = open.count ? `${open.count} db` : '';
   pendingRows($('ovPending'), d.pending.slice(0, 6), true);
   if (d.pending.length > 6) $('ovPending').appendChild(btn(`+ ${d.pending.length - 6} további → Áttekintés`, 'go-dash', {}, 'btn xs ghost more'));
-  const margin = t.total > 0 ? Math.round(t.profit / t.total * 100) : 0;
   setHtml($('dKpis'), [['Mai bevétel', money(t.total), 'ok', `${t.count} eladás${t.pending ? ` · ebből függő ${money(t.pending)}` : ''}`],
-    ['Mai tiszta haszon', money(t.profit), '', t.total > 0 ? `árrés: ${margin}%` : 'még nincs eladás'],
+    ['Eladások ma', `${t.count} db`, '', t.count ? `${fmtInt(t.ammo || 0)} lőszer · ${fmtInt(t.mags || 0)} tár` : 'még nincs eladás'],
     ['Nyitott tartozás', money(open.total), 'warn', `${open.count} függő tétel (összes)`],
     ['Átlagos eladás', money(t.count ? t.total / t.count : 0), '', 'ma · minden rögzítő']]
     .map(([l, v, c, s]) => `<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join(''));
@@ -1851,9 +1832,9 @@ function renderReport() {
   const prevName = { ma: 'tegnaphoz', tegnap: 'tegnapelőtthöz', nap: 'előző naphoz', het: 'előző 7 naphoz', honap: 'előző 30 naphoz', egyedi: 'előtte lévő ugyanilyen hosszú időszakhoz' }[d.period] || '';
   box.innerHTML = [
     ['Bevétel', money(c.total), 'ok', `${c.count} eladás${trend(c.total, p && p.total)}`],
-    ['Tiszta haszon', money(c.profit), '', `${c.total > 0 ? `árrés ${Math.round(c.profit / c.total * 100)}%` : '—'}${trend(c.profit, p && p.profit)}`],
+    ['Kedvezmény nélkül', money(c.raw ?? c.total), '', c.discount >= 0.5 ? `adott kedvezmény: −${money(c.discount)}` : 'nem volt kedvezmény'],
     ['Kiadások', money(c.expenses), 'warn', `${c.expenses_n} tétel`],
-    ['Nettó eredmény', signed(c.net), c.net >= 0 ? 'ok' : 'err', 'haszon − kiadások']
+    ['Eredmény', signed(c.net), c.net >= 0 ? 'ok' : 'err', 'kész bevétel − kiadások']
   ].map(([l, v, k, s]) => `<div class="kpi ${k}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
   const ch = $('rChart'), days = d.days || [];
   ch.hidden = !days.length;
@@ -1862,7 +1843,7 @@ function renderReport() {
     ch.classList.toggle('dense', dense); ch.style.gridTemplateColumns = `repeat(${days.length}, minmax(0, 1fr))`;
     ch.innerHTML = days.map((x, i) => { const dt = new Date(x.d + 'T12:00:00');
       const lab = dense ? (i % 5 === 4 || i === days.length - 1 ? dt.getDate() : '') : wd[dt.getDay()];
-      return `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${esc(x.d)}: ${money(x.total)} · ${x.count} eladás · haszon ${money(x.profit)}"><i style="height:${Math.max(2, Math.round(x.total / mx * 100))}%"></i><small>${lab}</small></div>`; }).join('');
+      return `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${esc(x.d)}: ${money(x.total)} · ${x.count} eladás"><i style="height:${Math.max(2, Math.round(x.total / mx * 100))}%"></i><small>${lab}</small></div>`; }).join('');
   }
   $('rTop').innerHTML = meterRows(d.top_items, x => x.label, x => x.qty, x => `${fmtInt(x.qty)} db`);
   $('rPartners').innerHTML = meterRows(d.top_partners, x => x.name, x => x.total, x => money(x.total), true);
@@ -1874,10 +1855,10 @@ function renderReport() {
   $('rFoot').innerHTML = [`Lőszer: <b>${fmtInt(c.ammo)} db</b>`, `Tár: <b>${fmtInt(c.mags)} db</b>`, c.ore_qty ? `Érc: <b>${fmtInt(c.ore_qty)} db</b> (${money(c.ore_value)})` : '',
     c.pending_count ? `Ebből függő: <b>${c.pending_count} db</b> (${money(c.pending)})` : '', sl.count ? `Korábbi függőből kész lett: <b>${sl.count} db</b> (${money(sl.total)})` : '',
     (rd.won || rd.lost || rd.partial) ? `Támadások: ${rd.won} megvédve · ${rd.partial} részben · ${rd.lost} elveszett` : '',
-    p && prevName && (p.total || p.profit) ? `<span class="muted">A ▲▼ az ${prevName} képest.</span>` : ''].filter(Boolean).join(' · ');
+    p && prevName && p.total ? `<span class="muted">A ▲▼ az ${prevName} képest.</span>` : ''].filter(Boolean).join(' · ');
 }
 
-/* ───────────────────────────── 10/b1. összevetés, vevőtrend, kaliber-árrés (v2.8) ───────────────────────────── */
+/* ───────────────────────────── 10/b1. összevetés, vevőtrend, bevétel kaliberenként ───────────────────────────── */
 function renderCompare(d) {
   const box = $('rCmp'), c = d.cur, p = d.prev;
   box.hidden = !p;
@@ -1889,7 +1870,7 @@ function renderCompare(d) {
       <div class="${inv}">${Math.abs(diff) < 0.5 ? '=' : `${diff > 0 ? '+' : '−'}${money(Math.abs(diff))}${pct !== null ? ` (${pct > 0 ? '+' : ''}${pct}%)` : ''}`}</div>`;
   };
   box.innerHTML = `<div class="h l">Összevetés</div><div class="h">Most</div><div class="h">Előtte</div><div class="h">Változás</div>`
-    + row('Bevétel', c.total, p.total) + row('Tiszta haszon', c.profit, p.profit) + row('Kiadás', c.expenses, p.expenses || 0) + row('Nettó', c.net, p.net ?? (p.profit - (p.expenses || 0)), true);
+    + row('Bevétel', c.total, p.total) + row('Kedvezmény', c.discount || 0, p.discount || 0) + row('Kiadás', c.expenses, p.expenses || 0) + row('Eredmény', c.net, p.net ?? 0, true);
 }
 function renderTrend(d) {
   const t = d.partner_trend, box = $('rTrend');
@@ -1906,29 +1887,26 @@ function renderTrend(d) {
 }
 function renderCalMargin(d) {
   const rows = d.cal_margin || [], box = $('rCal');
-  if (!d.cal_margin) { box.innerHTML = '<div class="empty">A kaliberenkénti árréshez frissítsd a botot (v2.8).</div>'; return; }
-  const mcls = m => m >= 40 ? 'ok' : m >= 20 ? 'warn' : 'err';
-  box.innerHTML = rows.length ? meterRows(rows.slice(0, 8), x => x.cal, x => Math.max(0, x.profit), x => `${signed(x.profit)}`)
- + `<p class="dim" style="font-size:12px;margin-top:6px">Árrés: ${rows.slice(0, 8).map(x => `${esc(x.cal)} <span class="mbadge ${mcls(x.margin)}">${x.margin}%</span>`).join(' · ')}</p>`
+  if (!d.cal_margin) { box.innerHTML = '<div class="empty">A kaliberenkénti bevételhez frissítsd a botot.</div>'; return; }
+  box.innerHTML = rows.length ? meterRows(rows.slice(0, 8), x => x.cal, x => Math.max(0, x.revenue), x => `${money(x.revenue)} · ${fmtInt(x.qty || 0)} db`)
     : '<div class="empty">Nincs eladás ebben az időszakban.</div>';
 }
 
-/* ───────────────────────────── 10/b2. tételenkénti haszon ───────────────────────────── */
-const IP_COLS = [['label', 'Tétel', 0], ['qty', 'Db', 1], ['revenue', 'Bevétel', 1], ['disc', 'Kedvezmény', 1], ['cost', 'Önköltség', 1], ['profit', 'Haszon', 1], ['margin', 'Árrés', 1], ['unit', 'Átl. ár', 1]];
+/* ───────────────────────────── 10/b2. tételenkénti bevétel ───────────────────────────── */
+const IP_COLS = [['label', 'Tétel', 0], ['qty', 'Db', 1], ['list', 'Kedvezmény nélkül', 1], ['disc', 'Kedvezmény', 1], ['revenue', 'Bevétel', 1], ['unit', 'Átl. ár', 1]];
 function renderItemProfit() {
   const d = S.rep.data, box = $('ipBox'), rows = (d && d.items_profit) || [];
   box.hidden = !d || !d.items_profit;
   if (box.hidden) return;
   if (!rows.length) { $('ipTable').innerHTML = '<tbody><tr><td class="empty">Nincs eladás ebben az időszakban.</td></tr></tbody>'; $('ipMore').hidden = true; $('ipSum').textContent = ''; return; }
-  const key = S.ipSort, sorted = [...rows].sort((a, b) => key === 'label' ? String(a.label).localeCompare(b.label, 'hu') : b[key] - a[key]);
-  const shown = S.ipAll ? sorted : sorted.slice(0, 10), maxP = Math.max(1, ...rows.map(r => Math.abs(r.profit)));
-  const sum = k => rows.reduce((a, r) => a + r[k], 0), rev = sum('revenue'), prof = sum('profit');
-  $('ipSum').textContent = `${rows.length} féle tétel · összes kedvezmény: ${money(sum('disc'))} · átlagos árrés: ${rev > 0 ? Math.round(prof / rev * 100) : 0}%`;
-  const mcls = m => m >= 40 ? 'ok' : m >= 20 ? 'warn' : 'err';
+  const key = IP_COLS.some(c => c[0] === S.ipSort) ? S.ipSort : 'revenue', sorted = [...rows].sort((a, b) => key === 'label' ? String(a.label).localeCompare(b.label, 'hu') : b[key] - a[key]);
+  const shown = S.ipAll ? sorted : sorted.slice(0, 10), maxP = Math.max(1, ...rows.map(r => Math.abs(r.revenue)));
+  const sum = k => rows.reduce((a, r) => a + r[k], 0);
+  $('ipSum').textContent = `${rows.length} féle tétel · bevétel: ${money(sum('revenue'))} · összes kedvezmény: ${money(sum('disc'))}`;
   $('ipTable').innerHTML = `<thead><tr>${IP_COLS.map(([k, l, num]) => `<th class="${num ? 'num' : ''} c-${k}${k === key ? ' on' : ''}" data-action="ip-sort" data-v="${k}" title="Rendezés: ${l}">${l}${k === key ? ' ▾' : ''}</th>`).join('')}</tr></thead>
-    <tbody>${shown.map(r => `<tr><td class="c-label"><span class="ip-item">${icon(r.cat, r.cal, true, r.rar)}<span><b>${esc(String(r.cal || ''))}</b> ${rarTag(r.rar)}<i class="ip-bar" style="--w:${Math.max(2, Math.round(Math.abs(r.profit) / maxP * 100))}%;--c:${r.profit < 0 ? 'var(--err)' : rarColor(r.rar)}"></i></span></span></td>
-      <td class="num c-qty">${fmtInt(r.qty)}</td><td class="num c-revenue">${money(r.revenue)}</td><td class="num c-disc">${r.disc >= 0.5 ? '−' + money(r.disc) : '—'}</td><td class="num c-cost">${money(r.cost)}</td>
-      <td class="num c-profit"><b class="${r.profit < 0 ? 'neg' : ''}">${signed(r.profit)}</b></td><td class="num c-margin"><span class="mbadge ${mcls(r.margin)}">${r.margin}%</span></td><td class="num c-unit">${money(r.unit)}</td></tr>`).join('')}</tbody>`;
+    <tbody>${shown.map(r => `<tr><td class="c-label"><span class="ip-item">${icon(r.cat, r.cal, true, r.rar)}<span><b>${esc(String(r.cal || ''))}</b> ${rarTag(r.rar)}<i class="ip-bar" style="--w:${Math.max(2, Math.round(Math.abs(r.revenue) / maxP * 100))}%;--c:${rarColor(r.rar)}"></i></span></span></td>
+      <td class="num c-qty">${fmtInt(r.qty)}</td><td class="num c-list">${money(r.list)}</td><td class="num c-disc">${r.disc >= 0.5 ? '−' + money(r.disc) : '—'}</td>
+      <td class="num c-revenue"><b>${money(r.revenue)}</b></td><td class="num c-unit">${money(r.unit)}</td></tr>`).join('')}</tbody>`;
   $('ipMore').hidden = rows.length <= 10; $('ipMore').textContent = S.ipAll ? 'Kevesebb' : `Mind a ${rows.length} tétel`;
 }
 
@@ -1997,8 +1975,8 @@ function renderClosings() {
   const cell = (v, sign = false) => `<td class="${sign ? (v < 0 ? 'neg' : v > 0 ? 'pos' : '') : ''}">${sign ? (v > 0 ? '+' : r5(v) < 0 ? '−' : '') : r5(v) < 0 ? '−' : ''}${fmtInt(v)}</td>`;
   const closed = d.rows.filter(x => !x.open).slice(0, 7), sum = k => closed.reduce((a, x) => a + x[k], 0);
   body.innerHTML = d.rows.map(x => `<tr class="${x.open ? 'open' : ''}${!x.count && !x.expenses ? ' zero' : ''}" title="${esc(new Date(x.start).toLocaleString('hu-HU'))} – ${esc(new Date(x.end).toLocaleString('hu-HU'))}">
-      <td>${esc(x.label)}</td><td>${x.count}</td>${cell(x.total)}${cell(x.profit)}${cell(x.expenses)}${cell(x.net, true)}</tr>`).join('')
-    + `<tr class="sum"><td>Utolsó 7 zárás</td><td>${sum('count')}</td>${cell(sum('total'))}${cell(sum('profit'))}${cell(sum('expenses'))}${cell(sum('net'), true)}</tr>`;
+      <td>${esc(x.label)}</td><td>${x.count}</td>${cell(x.total)}${cell(x.discount || 0)}${cell(x.expenses)}${cell(x.net, true)}</tr>`).join('')
+    + `<tr class="sum"><td>Utolsó 7 zárás</td><td>${sum('count')}</td>${cell(sum('total'))}${cell(closed.reduce((a, x) => a + (x.discount || 0), 0))}${cell(sum('expenses'))}${cell(sum('net'), true)}</tr>`;
 }
 let liveBusy = false;
 async function liveRefresh() {   /* valaki (bárki, bárhonnan) rögzített/módosított valamit → friss adatok pár másodpercen belül */
@@ -2063,9 +2041,9 @@ function renderExec(d) {
   const cmp = (now, before) => { if (!before) return ''; const p = Math.round((now - before) / Math.abs(before) * 100); return p ? ` · <span class="trend ${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span>` : ' · ='; };
   $('xKpis').innerHTML = [
     ['Kassza egyenleg', money(d.cash), 'gold', `ma: +${money(d.cash_today.sales || 0)} eladás · −${money(d.cash_today.expenses || 0)} kiadás`],
-    ['Ma', money(d.today.total), 'ok', `haszon ${money(d.today.profit)} · ${d.today.count} eladás`],
-    ['E hét nettó', signed(d.week.net), d.week.net >= 0 ? 'ok' : 'err', `bevétel ${money(d.week.total)}${cmp(d.week.net, d.prev_week.net)}`],
-    ['E hónap nettó', signed(d.month.net), d.month.net >= 0 ? 'ok' : 'err', `bevétel ${money(d.month.total)}${cmp(d.month.net, d.prev_month.net)}`]
+    ['Ma', money(d.today.total), 'ok', `${d.today.count} eladás${d.today.discount >= 0.5 ? ` · kedvezmény −${money(d.today.discount)}` : ''}`],
+    ['E hét eredménye', signed(d.week.net), d.week.net >= 0 ? 'ok' : 'err', `bevétel ${money(d.week.total)}${cmp(d.week.net, d.prev_week.net)}`],
+    ['E hónap eredménye', signed(d.month.net), d.month.net >= 0 ? 'ok' : 'err', `bevétel ${money(d.month.total)}${cmp(d.month.net, d.prev_month.net)}`]
   ].map(([l, v, k, s]) => `<div class="kpi ${k}"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
   /* teendők: jóváhagyások, legrégebbi tartozások, nyitott támadások */
   const todo = [];
@@ -2081,9 +2059,9 @@ function renderExec(d) {
   const days = d.days || [], mx = Math.max(1, ...days.map(x => x.total)), ch = $('xChart');
   ch.classList.add('dense'); ch.style.gridTemplateColumns = `repeat(${days.length}, minmax(0, 1fr))`;
   ch.innerHTML = days.map((x, i) => { const dt = new Date(x.d + 'T12:00:00');
-    return `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${esc(x.d)}: ${money(x.total)} · ${x.count} eladás · haszon ${money(x.profit)}"><i style="height:${Math.max(2, Math.round(x.total / mx * 100))}%"></i><small>${i % 2 === 1 || i === days.length - 1 ? dt.getDate() : ''}</small></div>`; }).join('');
-  $('xTeam').innerHTML = d.team_week.length ? `<table class="team-table"><thead><tr><th>Tag</th><th class="num">Eladás</th><th class="num">Bevétel</th><th class="num hide-sm">Haszon</th><th class="num">Tartozás</th></tr></thead><tbody>`
-    + d.team_week.map(m => `<tr><td>${esc(m.name || m.id)} ${m.rank && m.rank !== 'member' ? rankBadge(m.rank) : ''}</td><td class="num">${m.sales}</td><td class="num">${money(m.total)}</td><td class="num hide-sm">${money(m.profit)}</td><td class="num">${m.debt_n ? money(m.debt) : '—'}</td></tr>`).join('')
+    return `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${esc(x.d)}: ${money(x.total)} · ${x.count} eladás"><i style="height:${Math.max(2, Math.round(x.total / mx * 100))}%"></i><small>${i % 2 === 1 || i === days.length - 1 ? dt.getDate() : ''}</small></div>`; }).join('');
+  $('xTeam').innerHTML = d.team_week.length ? `<table class="team-table"><thead><tr><th>Tag</th><th class="num">Eladás</th><th class="num">Bevétel</th><th class="num">Tartozás</th></tr></thead><tbody>`
+    + d.team_week.map(m => `<tr><td>${esc(m.name || m.id)} ${m.rank && m.rank !== 'member' ? rankBadge(m.rank) : ''}</td><td class="num">${m.sales}</td><td class="num">${money(m.total)}</td><td class="num">${m.debt_n ? money(m.debt) : '—'}</td></tr>`).join('')
     + '</tbody></table>' : '<div class="empty">Ezen a héten még nem rögzített senki (a linkkel azonosított tagok számítanak).</div>';
   $('xPartners').innerHTML = (d.top_partners.length ? meterRows(d.top_partners, x => x.name, x => x.total, x => money(x.total), true) : '<div class="empty">Ebben a hónapban még nincs eladás.</div>')
     + (d.lost_partners.length ? '<div class="todo-sep">Elmaradt (14+ napja nem vásárolt)</div>' + d.lost_partners.map(p => `<div class="todo-row"><span>💤 ${plink(p.name)}<br><small>utoljára ${ago(p.last)} · ${p.count} rendelés</small></span><b class="mono">${money(p.total)}</b></div>`).join('') : '');
@@ -2097,10 +2075,10 @@ function renderTeam(d) {
   $('teamAdd').hidden = !assign.length;
   if (assign.length && $('teamRank').options.length !== assign.length) $('teamRank').innerHTML = assign.map(r => `<option value="${r}"${r === 'member' ? ' selected' : ''}>${RANK_TXT[r]}</option>`).join('');
   $('teamSub').textContent = `${d.members.length} fő · forgalom az utolsó ${d.days} napban`;
-  t.innerHTML = `<thead><tr><th>Név</th><th>Rang</th><th class="num">Eladás</th><th class="num">Bevétel</th><th class="num hide-sm">Haszon</th><th class="num">Tartozás</th><th class="hide-sm">Utolsó rögzítés</th><th>Megjegyzés</th><th>Aktív</th></tr></thead><tbody>`
+  t.innerHTML = `<thead><tr><th>Név</th><th>Rang</th><th class="num">Eladás</th><th class="num">Bevétel</th><th class="num">Tartozás</th><th class="hide-sm">Utolsó rögzítés</th><th>Megjegyzés</th><th>Aktív</th></tr></thead><tbody>`
     + d.members.map(m => `<tr class="${m.active ? '' : 'off'}"><td><b>${esc(m.name || '—')}</b><br><small class="dim mono">${esc(m.id)}</small></td>
       <td>${m.canEdit ? `<select data-team="rank" data-id="${esc(m.id)}" aria-label="Rang">${assign.map(r => `<option value="${r}"${r === m.effRank ? ' selected' : ''}>${RANK_TXT[r]}</option>`).join('')}${assign.includes(m.effRank) ? '' : `<option selected disabled>${esc(m.rankLabel)}</option>`}</select>` : rankBadge(m.effRank)}${m.effRank === 'dev' ? ' <small class="dim" title="DEV_IDS a .env-ben, vagy szerver-admin">(.env)</small>' : m.rank ? '' : ' <small class="dim" title="Nincs a weben kiosztva — a Discord-szerepe alapján">(Discord)</small>'}</td>
-      <td class="num">${m.sales}</td><td class="num">${money(m.total)}</td><td class="num hide-sm">${money(m.profit)}</td><td class="num">${m.debt_n ? `${money(m.debt)} (${m.debt_n})` : '—'}</td>
+      <td class="num">${m.sales}</td><td class="num">${money(m.total)}</td><td class="num">${m.debt_n ? `${money(m.debt)} (${m.debt_n})` : '—'}</td>
       <td class="hide-sm">${ago(m.last_entry)}</td>
       <td>${m.canEdit ? `<input type="text" data-team="note" data-id="${esc(m.id)}" value="${esc(m.note)}" maxlength="200" placeholder="—" aria-label="Megjegyzés">` : esc(m.note || '—')}</td>
       <td>${m.canEdit ? `<input type="checkbox" data-team="active" data-id="${esc(m.id)}"${m.active ? ' checked' : ''} aria-label="Aktív">` : (m.active ? '✓' : 'inaktív')}</td></tr>`).join('') + '</tbody>';
@@ -2114,7 +2092,7 @@ async function teamSave(id, fields) {
   if (r.ok) { sfx('ok'); toast('Mentve.', 'ok'); S.lead.team = null; loadLead(true); }
   else { sfx('err'); toast(r.data.error || 'Nem sikerült menteni.', 'err'); renderLead(); }
 }
-const PM_MODES = { normal: 'Szokásos', fix: 'Fix', share: 'Haszonrész', rarity: 'Ritkaság szerint' };
+const PM_MODES = { normal: 'Szokásos', fix: 'Fix', share: 'Részesedés', rarity: 'Ritkaság szerint' };
 function renderPm(d) {
   const t = $('pmTable');
   if (!d || d.error) { t.innerHTML = `<tbody><tr><td class="empty">${esc(d ? d.error : 'Betöltés…')}</td></tr></tbody>`; $('pmNew').hidden = true; return; }
@@ -2135,7 +2113,7 @@ function pmModeChanged() {
   const m = $('pmMode').value;
   $('pmPctBox').hidden = !['fix', 'share'].includes(m); $('pmRar').hidden = m !== 'rarity';
   $('pmHint').textContent = { normal: 'Partnersáv: -10%-tól, +5% / 100k, max -30%.', fix: 'Fix kedvezmény a listaárból (1–90%).',
-    share: 'A tiszta haszon ennyi %-a az övék (1–99%), a többi a miénk.', rarity: 'Csak a kitöltött ritkaságokra van kedvezmény (1–90%).' }[m];
+    share: 'Red Zone-féle részesedés: ennyi % az övék (1–99%) — a kedvezményt a bot számolja ki rendelésenként.', rarity: 'Csak a kitöltött ritkaságokra van kedvezmény (1–90%).' }[m];
 }
 async function pmSave() {
   const mode = $('pmMode').value, map = {};
@@ -2162,7 +2140,7 @@ async function openPartner(name) {
   const day = x => x ? new Date(x).toLocaleDateString('hu-HU') : '—';
   $('pdBody').innerHTML = `<p class="pd-rule">${esc(rule || 'Alap partnerkedvezmény.')} · első vásárlás: ${day(d.first)} · utolsó: ${day(d.last)}</p>
     <div class="pd-kpis">${[['Összes vásárlás', money(d.total)], ['Vásárlások', d.count + ' db'], ['Átlagos kosár', money(d.total / d.count)],
-      ['Haszon rajta', money(d.profit)], ['Adott kedvezmény', money(d.discount)], ['Nyitott tartozás', d.pending_n ? `${money(d.pending_sum)} (${d.pending_n})` : '—']]
+      ['Adott kedvezmény', money(d.discount)], ['Nyitott tartozás', d.pending_n ? `${money(d.pending_sum)} (${d.pending_n})` : '—']]
       .map(([l, v]) => `<div><span>${l}</span><strong>${v}</strong></div>`).join('')}</div>
     ${d.ore_qty ? `<p class="pd-rule" style="margin-top:10px">Összesen ${fmtInt(d.ore_qty)} db ércet adott.</p>` : ''}
     <div class="subhead">Kedvenc tételei</div>${meterRows(d.favorites, x => x.label, x => x.qty, x => `${fmtInt(x.qty)} db`)}
@@ -2219,7 +2197,7 @@ function renderPriceTable() {
   const q = terms.filter(t => !RARITIES.some(r => rarMatch(r, t))).join(' ');
   $('priceHead').innerHTML = `<th>Típus</th>${showR.map(r => `<th class="c-${r}">${r}</th>`).join('')}`;
   const cats = CATEGORIES.filter(c => !q || c.label.toLowerCase().includes(q) || c.chip.toLowerCase().includes(q) || (CALIBERS[c.id] || []).some(([n, chip]) => n.toLowerCase().includes(q) || chip.toLowerCase().includes(q)));
-  $('priceBody').innerHTML = cats.map(c => `<tr><td>${icon(c.id, '', true)} ${esc(c.label)}</td>${showR.map(r => `<td class="pick" data-action="price-pick" data-cat="${c.id}" data-v="${r}">${money(PRICES[c.id][r].sell)} <span>(${(S.costView === 'own' ? OWN_COST[c.id] : PRICES[c.id][r].cost).toLocaleString('hu-HU', { maximumFractionDigits: 1 })})</span></td>`).join('')}</tr>`).join('')
+  $('priceBody').innerHTML = cats.map(c => `<tr><td>${icon(c.id, '', true)} ${esc(c.label)}</td>${showR.map(r => `<td class="pick" data-action="price-pick" data-cat="${c.id}" data-v="${r}">${money(PRICES[c.id][r].sell)} </td>`).join('')}</tr>`).join('')
     || `<tr><td colspan="${showR.length + 1}" class="empty">Nincs találat.</td></tr>`;
 }
 
@@ -2335,7 +2313,7 @@ function loadSnapshot(item) {
   if (item.recorder && item.recorder !== '—') { $('recorder').value = item.recorder; }
   if (item.tab === 'inventory') { S.tab = 'inventory'; S.inv.items = (item.cart || []).filter(validItem).map(x => ({ ...x })); S.inv.note = item.saleNote || item.invNote || ''; $('invNote').value = S.inv.note; saveInventory(); }
   else {
-    S.tab = 'sale'; S.mat = item.materialMode === 'own' ? 'own' : 'bought';
+    S.tab = 'sale'; S.mat = 'bought';
     S.cart = (item.cart || []).filter(validItem).map(x => ({ cat: x.cat, cal: String(x.cal), rar: x.rar, qty: Math.floor(Number(x.qty)), mode: x.mode === 'own' ? 'own' : 'bought' }));
     S.role = ['tier', 'drock', 'rustata', 'other'].includes(item.partnerRole) ? item.partnerRole : 'other'; S.partner = item.partnerName || 'Sima vevő';
     S.orePk = S.role + '|' + S.partner; S.status = item.status === 'pending' ? 'pending' : 'paid'; S.ore = Number(item.oreQty) || 0;
@@ -2569,12 +2547,10 @@ const ACTIONS = {
   },
   health: () => checkHealth(true),
   'toggle-prices': () => { const d = $('priceDrawer'); d.hidden = !d.hidden; renderPriceTable(); if (!d.hidden) $('priceFilter').focus(); },
-  'cost-view': () => { S.costView = S.costView === 'own' ? 'bought' : 'own'; $('btnCostView').textContent = S.costView === 'own' ? 'Önköltség: Saját (gyári)' : 'Önköltség: Vett'; renderPriceTable(); },
   'price-pick': b => { const scope = S.tab === 'inventory' ? 'inv' : 'sale'; if (scope === 'sale' && S.tab !== 'sale') setTab('sale'); pickCategory(scope, b.dataset.cat);
     if (scope === 'sale') { S.rar = b.dataset.v; renderSalePicker(); } else { S.inv.rar = b.dataset.v; renderInvPicker(); } toast(`Kiválasztva: ${CAT[b.dataset.cat].label} · ${b.dataset.v}`, 'info'); },
   'dismiss-identity': () => { ls.set(KEYS.idNote, '1'); $('identityNotice').hidden = true; },
   'rec-chip': b => { $('recorder').value = b.dataset.v; $('recorder').classList.remove('invalid'); ls.set(KEYS.rec, b.dataset.v); renderRecChips(); renderPreview(); },
-  mat: b => { S.mat = b.dataset.v; renderSalePicker(); update(); },
   cat: b => pickCategory('sale', b.dataset.v),
   dd: b => { S.ddOpen = S.ddOpen === b.dataset.v ? '' : b.dataset.v; if (b.dataset.v === 'sale') ddInto($('saleCal'), 'sale', S.cat, S.cal); else ddInto($('invCal'), 'inv', S.inv.cat, S.inv.cal);
     if (S.ddOpen) $$(`#${b.dataset.v === 'sale' ? 'saleCal' : 'invCal'} .dd-opt[aria-selected=true]`)[0]?.focus(); },
@@ -2610,7 +2586,7 @@ const ACTIONS = {
   'load-last-order': () => {
     const d = S.lastOrder; if (!d) return;
     S.cart = d.cart.map(x => ({ cat: x.cat, cal: String(x.cal), rar: x.rar, qty: Math.floor(Number(x.qty)), mode: x.mode === 'own' ? 'own' : 'bought' }));
-    S.mat = S.cart[0].mode; S.role = d.partnerRole || S.role; S.partner = d.partnerName; S.orePk = S.role + '|' + S.partner;
+    S.mat = 'bought'; S.role = d.partnerRole || S.role; S.partner = d.partnerName; S.orePk = S.role + '|' + S.partner;
     renderSalePicker(); update(); renderLastOrder(); toast('Az utolsó rendelés betöltve — a mostani árlistával számolva. Ellenőrizd, majd küldheted.', 'info');
   },
   status: b => { S.status = b.dataset.v === 'pending' ? 'pending' : 'paid'; update(); },
@@ -2636,7 +2612,7 @@ const ACTIONS = {
     if (!S.inv.items.length) { toast('A leltár üres.', 'warn'); return; }
     const t = invTotals();
     copyText(`ZERO Leltár\n${S.inv.items.map(x => `• ${fmtInt(x.qty)} db ${x.cal} (${x.rar}) — ${x.used ? 'használt, nem eladható' : money(x.qty * unitSell(x))}`).join('\n')}\n`
-      + (S.inv.note.trim() ? `Megjegyzés: ${S.inv.note.trim()}\n` : '') + `Gyári önköltség: ${money(t.factory)}\nBecsült haszon: ${signed(t.profit)}\nLeltár összérték: ${money(t.value)}`, 'Leltár-összesítő a vágólapon.');
+      + (S.inv.note.trim() ? `Megjegyzés: ${S.inv.note.trim()}\n` : '') + `Leltár összérték: ${money(t.value)}`, 'Leltár-összesítő a vágólapon.');
   },
   'clear-inv': () => { if (!S.inv.items.length) return; const prev = S.inv.items; S.inv.items = []; setUndo('inv', `Leltár ürítve (${prev.length} tétel)`, () => { S.inv.items = prev; }); saveInventory(); update(); },
   'edit-entry': b => openEdit(b.dataset.v),
@@ -2857,7 +2833,7 @@ function paletteItems(q) {
     { icon: '⏳', label: 'Függő tételek (tartozások)', run: () => { setTab('dash'); $('searchQ').value = ''; S.search.status = 'pending'; scheduleSearch(0); setTimeout(() => $('searchQ').closest('.block').scrollIntoView({ behavior: 'smooth' }), 50); } },
     { icon: '🔄', label: 'Kapcsolat ellenőrzése', run: () => checkHealth(true) },
     { icon: S.sound ? '🔇' : '🔊', label: S.sound ? 'Hang és rezgés kikapcsolása' : 'Hang és rezgés bekapcsolása', run: () => setSound(!S.sound) },
-    { icon: '💹', label: 'Tételenkénti haszon', run: () => { setTab('dash'); setTimeout(() => $('ipBox').scrollIntoView({ behavior: 'smooth' }), 120); } }];
+    { icon: '💹', label: 'Tételenkénti bevétel', run: () => { setTab('dash'); setTimeout(() => $('ipBox').scrollIntoView({ behavior: 'smooth' }), 120); } }];
   const names = ['Sima vevő', ...CFG.partners, 'D-Rock', 'Rustata'];
   const roleOf = n => n === 'Sima vevő' ? 'other' : n === 'D-Rock' ? 'drock' : n === 'Rustata' ? 'rustata' : 'tier';
   const partners = names.flatMap(n => [
@@ -2897,7 +2873,7 @@ $('cmdk').addEventListener('click', e => { if (e.target === $('cmdk')) $('cmdk')
   const draft = ls.get(KEYS.draft, null);
   if (!editId && draft && Array.isArray(draft.cart)) {
     S.cart = draft.cart.filter(validItem).map(x => ({ cat: x.cat, cal: String(x.cal || ''), rar: x.rar, qty: Math.floor(Number(x.qty)), mode: x.mode === 'own' ? 'own' : 'bought' }));
-    S.mat = draft.mat === 'own' ? 'own' : 'bought'; S.role = ['tier', 'drock', 'rustata', 'other'].includes(draft.role) ? draft.role : 'other'; S.partner = draft.name || 'Sima vevő';
+    S.mat = 'bought'; S.role = ['tier', 'drock', 'rustata', 'other'].includes(draft.role) ? draft.role : 'other'; S.partner = draft.name || 'Sima vevő';
     S.orePk = S.role + '|' + S.partner; S.status = draft.status === 'pending' ? 'pending' : 'paid'; S.note = draft.note || ''; $('saleNote').value = S.note; S.ore = Number(draft.ore) || 0;
     if (S.cart.length) toast('Az előző, be nem fejezett kosár visszaállítva.', 'info');
   }
