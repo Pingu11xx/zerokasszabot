@@ -481,6 +481,7 @@ input[type=date] { color-scheme: dark; font-family: var(--mono); }
 .rank { display: inline-block; font: 700 11px/1 var(--mono); padding: 4px 7px; border-radius: 7px; border: 1px solid var(--border-2); white-space: nowrap; }
 .rank.dev { color: #c4b5fd; border-color: rgba(167, 139, 250, .45); background: rgba(167, 139, 250, .12); }
 .rank.leader { color: var(--gold); border-color: var(--gold-bd); background: var(--gold-bg); }
+.rank.special { color: var(--gold); border-color: var(--gold-bd); background: var(--gold-bg); border-style: dashed; }
 .rank.subleader { color: #93c5fd; border-color: rgba(96, 165, 250, .4); background: rgba(96, 165, 250, .1); }
 .rank.member { color: var(--text-dim); }
 .team-add, .pm-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 11px; background: var(--input); border: 1px solid var(--border); }
@@ -1235,7 +1236,7 @@ const S = {
 /* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
 (() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
 const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
-const MIN_BOT = '2.9.1';   /* a weboldal ennyinél régebbi bottal nem tud mindent (2.9.1: szerkesztéskor partnerhez kötött érc-ár és kedvezményszabály) */
+const MIN_BOT = '2.9.5';   /* a weboldal ennyinél régebbi bottal nem tud mindent (2.9.1: szerkesztéskor partnerhez kötött érc-ár és kedvezményszabály) */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 S.rep = { period: 'het', data: null, at: 0, busy: false, from: '', to: '' };
 S.test = ls.raw(KEYS.test) === '1';
@@ -2011,7 +2012,7 @@ function renderSearch(msg = '') {
 }
 
 /* ───────────────────────────── 10/f. VEZETÉS: dashboard · csapat · partnerek (Al-leadertől; a bot minden hívásnál ellenőrzi a rangot) ───────────────────────────── */
-const RANK_TXT = { dev: 'Fejlesztő', leader: 'Leader', subleader: 'Al-leader', member: 'Tag' };
+const RANK_TXT = { dev: 'Fejlesztő', leader: 'Leader', special: 'Speciális eset', subleader: 'Al-leader', member: 'Tag' };
 const rankBadge = r => `<span class="rank ${esc(r || 'member')}">${esc(RANK_TXT[r] || 'Tag')}</span>`;
 const ago = at => { if (!at) return '—'; const d = new Date(at), days = Math.floor((Date.now() - d) / 864e5);
   return days <= 0 ? 'ma' : days === 1 ? 'tegnap' : days < 30 ? `${days} napja` : d.toLocaleDateString('hu-HU', { month: '2-digit', day: '2-digit' }); };
@@ -2084,6 +2085,7 @@ function renderTeam(d) {
       <td>${m.canEdit ? `<input type="checkbox" data-team="active" data-id="${esc(m.id)}"${m.active ? ' checked' : ''} aria-label="Aktív">` : (m.active ? '✓' : 'inaktív')}</td></tr>`).join('') + '</tbody>';
   $('rankLegend').innerHTML = ['<b>Fejlesztő</b>: minden, a teszt mód is csak az övé · rangot bárkinek adhat (a .env DEV_IDS, vagy ha az üres, a szerver adminjai).',
     '<b>Leader</b>: bárki tételét kezeli, kiadást hagy jóvá, árat és kasszát állít, partnert vesz fel és töröl · Al-leadert és Tagot nevez ki.',
+    '<b>Speciális eset</b>: ugyanazok a jogok, mint a Leadernek · csak a Fejlesztő oszthatja ki.',
     '<b>Al-leader</b>: mint a Leader, de árat, kasszát nem állít, partnert nem töröl, rangot nem oszt · látja a Vezetés fület.',
     '<b>Tag</b>: rögzít, és a saját tételeit kezeli.'].map(x => `<span>${x}</span>`).join('');
 }
