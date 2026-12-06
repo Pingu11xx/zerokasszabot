@@ -1236,7 +1236,7 @@ const S = {
 /* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
 (() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
 const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
-const MIN_BOT = '2.9.5';   /* a weboldal ennyinél régebbi bottal nem tud mindent (2.9.1: szerkesztéskor partnerhez kötött érc-ár és kedvezményszabály) */
+const MIN_BOT = '2.9.6';   /* a weboldal ennyinél régebbi bottal nem tud mindent (2.9.1: szerkesztéskor partnerhez kötött érc-ár és kedvezményszabály) */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 S.rep = { period: 'het', data: null, at: 0, busy: false, from: '', to: '' };
 S.test = ls.raw(KEYS.test) === '1';
@@ -1327,30 +1327,39 @@ function invTotals(items = S.inv.items) {
   });
   return { value, factory, bought, profit: value - factory, ammo, mags, used };
 }
-/* a Discord-üzenet előnézete — ugyanazok a mezők, mint amit a bot küld */
+/* a Discord-üzenet előnézete — ugyanazok a mezők és formátum, mint amit a bot küld (bot: compute_entry).
+   Nem törő szóköz (NB) az összegekben / darabszámokban: a Discord nem töri szét őket („170 000 $” nem esik két sorba). */
+const NB = ' ';
+const nbInt = n => String(Math.abs(r5(n))).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+const nbMoney = n => (r5(n) < 0 ? '−' : '') + nbInt(n) + NB + '$';
+const nbQty = (n, unit = 'db') => nbInt(n) + NB + unit.replace(/ /g, NB);
+const nbName = s => (String(s ?? '').length <= 28 ? String(s ?? '').replace(/ /g, NB) : String(s ?? ''));
+const itemLine = x => `${rarDot(x.rar)} **${nbQty(x.qty)}** ${x.cal} (${x.rar})`;
 function buildEmbed(snap) {
   const rec = (snap.recorder || '').trim().toUpperCase() || '—', desc = `👤 **Rögzítette:** \`${rec}\``, items = (snap.cart || []).filter(validItem);
-  const line = x => `${rarDot(x.rar)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar}) — \`${money(x.qty * unitSell(x))}\``;
+  const line = x => `${itemLine(x)} — \`${nbMoney(x.qty * unitSell(x))}\``;
   if (snap.tab === 'inventory') {
     const t = invTotals(items), fields = [
-      { name: 'Leltár érték', value: `**${money(t.value)}**`, inline: true },
-      { name: 'Készlet mennyiség', value: `${fmtInt(t.ammo)} db lőszer · ${fmtInt(t.mags)} db tár`, inline: true },
+      { name: '💰 Leltár érték', value: `**${nbMoney(t.value)}**`, inline: true },
+      { name: '📦 Mennyiség', value: `${nbQty(t.ammo, 'db lőszer')}\n${nbQty(t.mags, 'db tár')}`, inline: true },
       { name: 'Tételek', value: items.filter(x => !x.used).map(line).join('\n') || '*Nincs eladható tétel*', inline: false }];
-    if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(x => `${rarDot(x.rar)} **${fmtInt(x.qty)} db** ${x.cal} (${x.rar})`).join('\n'), inline: false });
+    if (t.used) fields.splice(3, 0, { name: '♻️ Használt (nem eladható)', value: items.filter(x => x.used).map(itemLine).join('\n'), inline: false });
     const note = (snap.saleNote || snap.invNote || '').trim(); if (note) fields.push({ name: 'Megjegyzés', value: note, inline: false });
     return { color: 0xeab308, title: 'Leltár', description: desc, fields, total: t.value };
   }
   const t = saleTotals(items, snap.partnerRole || 'other', snap.partnerName || 'Sima vevő', snap.oreQty);
-  const fields = [{ name: 'Partner', value: t.label, inline: true }, { name: 'Bevétel', value: `**+${money(t.total)}**`, inline: true }];
-  if (t.discVal > 0) fields.push({ name: 'Listaár (kedvezmény nélkül)', value: money(t.rawSell), inline: true }, { name: 'Kedvezmény', value: `−${money(t.discVal)} (${t.discPct}%)`, inline: true });
+  const partner = (snap.partnerName || 'Sima vevő').trim() || 'Sima vevő', rule = t.rule;
+  const ruleLine = !rule || !['share', 'rarity'].includes(rule.mode) ? '' : rule.mode === 'share' ? `\n_részesedés: övék ${rule.pct}%_` : `\n_${rarityText(rule.map)}_`;
+  const fields = [{ name: '💵 Bevétel', value: `**+${nbMoney(t.total)}**`, inline: true }, { name: '🤝 Partner', value: nbName(partner) + ruleLine, inline: true }];
+  if (t.discVal > 0) fields.push({ name: '🏷️ Kedvezmény', value: `−${nbMoney(t.discVal)} (${t.discPct}%) · listaár: ${nbMoney(t.rawSell)}`, inline: false });
   fields.push({ name: 'Tételek', value: items.map(line).join('\n') || '*Nincs tétel*', inline: false });
   if (t.oreQty) {
-    fields.push({ name: '🪨 Érc', value: `**${fmtInt(t.oreQty)} db** × ${fmtInt(t.oreRate)} $ = **${money(t.oreValue)}**`, inline: true },
-      { name: '💵 Készpénzben fizetendő', value: t.cashDue > 0 ? `**${money(t.cashDue)}**` : '**nincs — az érc fedezi**' + (t.oreLeft >= t.oreRate ? `\n(még ${money(t.oreLeft)} értékű árut vihet az ércből)` : ''), inline: true });
+    fields.push({ name: '🪨 Érc', value: `**${nbQty(t.oreQty)}** × ${nbMoney(t.oreRate)}\n= **${nbMoney(t.oreValue)}**`, inline: true },
+      { name: '💵 Készpénzben fizetendő', value: t.cashDue > 0 ? `**${nbMoney(t.cashDue)}**` : '**nincs — az érc fedezi**' + (t.oreLeft >= t.oreRate ? `\n(még ${nbMoney(t.oreLeft)} értékű árut vihet az ércből)` : ''), inline: true });
   }
   if ((snap.saleNote || '').trim()) fields.push({ name: 'Megjegyzés', value: snap.saleNote.trim(), inline: false });
   const pend = snap.status === 'pending';
-  return { color: pend ? 0xf59e0b : 0x10b981, title: pend ? 'Függőben / Tartozás' : 'Eladás (Kész)', description: desc, fields, total: t.total, cashDue: t.cashDue };
+  return { color: pend ? 0xf59e0b : 0x10b981, title: pend ? '⏳ Függőben — tartozás' : '✅ Eladás — kész', description: desc, fields, total: t.total, cashDue: t.cashDue };
 }
 
 /* ───────────────────────────── 5. kapcsolat a bottal ───────────────────────────── */
@@ -1668,7 +1677,7 @@ function renderPreview() {
   setText(badge, snap.tab === 'inventory' ? 'LELTÁR' : snap.status === 'pending' ? 'FÜGGŐBEN' : 'KÉSZ / BEVÉTEL');
   badge.style.color = snap.tab === 'inventory' ? 'var(--gold)' : snap.status === 'pending' ? 'var(--warn)' : 'var(--ok)';
   setHtml($('pvFields'), e.fields.map(f => `<div class="dc-f ${f.inline ? '' : 'full'}"><div class="dc-k">${esc(f.name)}</div><div class="dc-v">${
-    esc(f.value).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+)\*/g, '<i>$1</i>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>')}</div></div>`).join(''));
+    esc(f.value).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+)\*/g, '<i>$1</i>').replace(/(^|\n)_([^_\n]+)_(?=\n|$)/g, '$1<i>$2</i>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>')}</div></div>`).join(''));
 }
 function renderActionbar() {
   const shown = S.tab === 'sale' || S.tab === 'inventory', inv = S.tab === 'inventory';
@@ -1723,7 +1732,7 @@ function renderRecent() {
 function pushRecent(embed, snap) {
   const isInv = snap.tab === 'inventory';
   const list = [{ time: new Date().toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }), title: embed.title,
-    who: isInv ? 'Leltár' : (embed.fields[0]?.value || snap.partnerName), amount: (isInv ? '' : '+') + money(embed.total), isGold: isInv }, ...ls.get(KEYS.recent, [])].slice(0, 5);
+    who: isInv ? 'Leltár' : (snap.partnerName || 'Sima vevő'), amount: (isInv ? '' : '+') + money(embed.total), isGold: isInv }, ...ls.get(KEYS.recent, [])].slice(0, 5);
   ls.set(KEYS.recent, list); renderRecent();
 }
 
