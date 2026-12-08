@@ -2,14 +2,15 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YD5MmcpY51S2n3aZGQA25hUon+B+V5D6p89hBU5vTQ8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://server.tail99c9d3.ts.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
 <meta name="color-scheme" content="dark">
 <title>ZERO // KASSZA — Lőszergyár</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   /* rétegek: vászon → panel → kártya (blokk) → beágyazott elem (csempe, sor, partner) → aktív; a beviteli mezők a kártyánál sötétebbek („mélyített”) */
@@ -73,7 +74,20 @@ aside.panel { display: grid; gap: var(--gap); position: sticky; top: 18px; max-h
 .who { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
   background: var(--card); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .who small { color: var(--gold); font: 800 10px/1 var(--mono); letter-spacing: .08em; }
-.who.anon { color: var(--text-dim); border-style: dashed; }
+/* ---------- belépés (amíg nincs érvényes belépés, csak ez látszik) ---------- */
+body.gated .shell { display: none; }
+.gate { min-height: calc(100vh - 36px); display: grid; place-items: center; }
+.gate-card { width: min(470px, 100%); display: grid; gap: 14px; justify-items: start; padding: 28px 28px 24px; border-color: var(--border-hi);
+  background: linear-gradient(180deg, rgba(226, 168, 86, .06), rgba(13, 16, 22, .94)); }
+.gate-logo { width: 60px; height: 60px; filter: drop-shadow(0 8px 18px rgba(226, 168, 86, .28)); }
+.gate-card h1 { font: 700 24px/1.1 var(--display); letter-spacing: .06em; }
+.gate-status { font-weight: 700; color: var(--text); min-height: 1.45em; }
+.gate-status.err { color: var(--err); } .gate-status.ok { color: var(--ok); } .gate-status.busy { color: var(--accent); }
+.gate-steps { list-style: none; counter-reset: step; display: grid; gap: 10px; }
+.gate-steps li { counter-increment: step; display: flex; gap: 11px; align-items: baseline; }
+.gate-steps li::before { content: counter(step); flex: none; font: 800 12px/1 var(--mono); color: var(--bg); background: var(--accent);
+  border-radius: 6px; padding: 4px 7px; }
+.gate-note { color: var(--text-dim); font-size: 13px; }
 .rec-box { display: grid; gap: 6px; width: 250px; max-width: 100%; }
 .chips { display: flex; gap: 5px; flex-wrap: wrap; }
 .chip { font: 700 11px/1 var(--mono); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); }
@@ -107,9 +121,7 @@ aside.panel .block, [data-view] .block:not(:has(.dd)) { content-visibility: auto
 .ip-item { display: flex; align-items: center; gap: 8px; } .ip-item > span { display: grid; gap: 3px; min-width: 0; justify-items: start; } .ip-bar { justify-self: stretch; }
 .ip-bar { display: block; height: 3px; width: var(--w); background: var(--c); border-radius: 2px; opacity: .85; }
 .ip-table b.neg { color: var(--err); }
-.mbadge { font: 800 11px/1 var(--mono); padding: 3px 6px; border-radius: 6px; }
-.mbadge.ok { color: var(--ok); background: var(--ok-bg); } .mbadge.warn { color: var(--warn); background: rgba(251, 191, 36, .12); } .mbadge.err { color: var(--err); background: var(--err-bg); }
-@media (max-width: 760px) { .ip-table .c-disc, .ip-table .c-cost, .ip-table .c-unit { display: none; } .ip-table td.c-label { min-width: 130px; } }
+@media (max-width: 760px) { .ip-table .c-disc, .ip-table .c-unit { display: none; } .ip-table td.c-label { min-width: 130px; } }
 @media (max-width: 520px) { .ip-table .c-qty, .ip-table .c-revenue { display: none; } }
 #btnSound[aria-pressed=false] { opacity: .55; }
 .goal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -300,8 +312,6 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .line-ctrl .sum small { font: 600 10.5px/1 var(--mono); color: var(--text-muted); }   /* egységár a részösszeg alatt */
 .qty-edit { font: 800 13.5px/1 var(--mono); color: var(--text); background: none; border: 0; border-bottom: 1px dashed var(--border-2); padding: 2px 0; }
 .qty-edit:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.src { font: 800 9.5px/1 var(--mono); letter-spacing: .05em; padding: 4px 6px; border-radius: 6px; background: rgba(156, 163, 175, .12); color: var(--text-dim); }
-.src.own { background: var(--ok-bg); color: var(--ok); }
 .used-tag { font: 800 10px/1 var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid #57534e; color: #a8a29e; }
 @media (max-width: 560px) { .line { flex-direction: column; align-items: stretch; } .line-ctrl { justify-content: flex-end; } }
 
@@ -337,7 +347,6 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .t-row.grand { border-bottom: 0; padding-top: 12px; } .t-row.grand span:first-child { font: 700 17px var(--display); }
 .t-row.grand span:last-child { font: 800 22px var(--mono); color: var(--ok); }
 .t-row.grand.gold span:last-child { color: var(--gold); }
-.t-row.inner { margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--border-2); }
 .t-row.neg span:last-child { color: var(--err); }
 .ore { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border-hi); background: rgba(226, 168, 86, .05); }
 .ore-in { display: flex; align-items: center; gap: 7px; margin-left: auto; } .ore-in input { width: 110px; min-height: 34px; padding: 6px 9px; }
@@ -562,13 +571,30 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
   <linearGradient id="g-mag" x1="0" x2="1"><stop offset="0" stop-color="#1b1f28"/><stop offset=".35" stop-color="#4a5262"/><stop offset=".7" stop-color="#2a303b"/><stop offset="1" stop-color="#13161d"/></linearGradient>
   <radialGradient id="g-glow-Mythic"><stop offset="0" stop-color="#fb7185" stop-opacity=".55"/><stop offset=".55" stop-color="#f43f5e" stop-opacity=".2"/><stop offset="1" stop-color="#f43f5e" stop-opacity="0"/></radialGradient>
   <radialGradient id="g-glow-Legendary"><stop offset="0" stop-color="#facc15" stop-opacity=".5"/><stop offset=".55" stop-color="#eab308" stop-opacity=".18"/><stop offset="1" stop-color="#eab308" stop-opacity="0"/></radialGradient>
+  <linearGradient id="zg" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e2a856"/><stop offset="1" stop-color="#2dd4a8"/></linearGradient>
   <linearGradient id="g-mag-ak" x1="0" x2="1"><stop offset="0" stop-color="#3a2416"/><stop offset=".35" stop-color="#8a5a35"/><stop offset=".7" stop-color="#5c3a22"/><stop offset="1" stop-color="#2a190f"/></linearGradient>
 </defs></svg>
+<main class="gate" id="loginGate" hidden>
+  <section class="panel gate-card" aria-labelledby="gateTitle">
+    <svg class="gate-logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 3L42 13.5V34.5L24 45L6 34.5V13.5L24 3Z" fill="#0d1016" stroke="url(#zg)" stroke-width="2"/>
+      <path d="M15 15H33V20.5L21.5 27.5H33V33H15V27.5L26.5 20.5H15V15Z" fill="#f3f6fa"/>
+    </svg>
+    <h1 id="gateTitle">ZERO // KASSZA</h1>
+    <p class="gate-status" id="gateStatus" role="status" aria-live="polite">Betöltés…</p>
+    <ol class="gate-steps">
+      <li><span>Írd be a Discordban: <b class="mono">/kassza</b></span></li>
+      <li><span>Nyomd meg a <b>Belépés a ZERO Kasszába</b> gombot.</span></li>
+    </ol>
+    <p class="gate-note">A link csak neked látszik, egyszer használható, és pár percig érvényes. Telefonon és gépen külön kérj egyet — utána az eszköz belépve marad.</p>
+    <p class="gate-note" id="gateQueue" hidden></p>
+    <button type="button" class="btn" id="gateRetry" data-action="gate-retry" hidden>Újrapróbálom</button>
+  </section>
+</main>
 <div class="shell">
   <header class="panel topbar">
     <div class="brand">
       <svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <defs><linearGradient id="zg" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e2a856"/><stop offset="1" stop-color="#2dd4a8"/></linearGradient></defs>
         <path d="M24 3L42 13.5V34.5L24 45L6 34.5V13.5L24 3Z" fill="#0d1016" stroke="url(#zg)" stroke-width="2"/>
         <path d="M15 15H33V20.5L21.5 27.5H33V33H15V27.5L26.5 20.5H15V15Z" fill="#f3f6fa"/>
       </svg>
@@ -583,7 +609,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
       </div>
     </div>
     <div class="top-actions">
-      <span class="who anon" id="who" role="button" tabindex="0" data-action="who-info" title="Kivel azonosít a weboldal">👤 Nem azonosított</span>
+      <span class="who" id="who" role="button" tabindex="0" data-action="who-info" title="Ki van belépve">👤</span>
       <button type="button" class="btn" id="btnTest" data-action="toggle-test" aria-pressed="false" title="Tesztmód: semmibe nem számít bele (Alt+T)">🧪 Teszt</button>
       <button type="button" class="btn" data-action="toggle-prices" title="Árlista (Alt+P)">💲 Árlista</button>
       <button type="button" class="btn ghost kbd-btn" data-action="palette" title="Gyorskereső (Ctrl+K)">⌘K</button>
@@ -594,11 +620,6 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
     </div>
   </header>
 
-  <div class="notice" id="identityNotice" hidden>
-    <span>👤 A weboldal még nem tudja, ki vagy. Nyisd meg egyszer a <b>/kassza</b> paranccsal kapott linket a Discordon — utána a böngésző megjegyzi,
-      és a saját rendeléseidet itt is szerkesztheted. Enélkül is küldhetsz, de azt a tételt csak a vezetőség módosíthatja.</span>
-    <button type="button" class="btn xs ghost" data-action="dismiss-identity">Értem</button>
-  </div>
   <div class="notice err" id="offlineNotice" hidden></div>
   <div class="notice info" id="versionNotice" hidden></div>
   <div class="notice test" id="testNotice" hidden>
@@ -840,7 +861,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
               <label><span>Discord-azonosító</span><input type="text" id="teamId" inputmode="numeric" maxlength="22" placeholder="pl. 312345678901234567" autocomplete="off"></label>
               <label><span>Rang</span><select id="teamRank"></select></label>
               <button type="button" class="btn xs gold" data-action="team-add">Hozzáadás / rang beállítása</button>
-              <small class="dim">Azonosító: Discordon jobb klikk a névre → Azonosító másolása (fejlesztői mód kell hozzá). Aki megnyitja a weboldalt a /kassza linkkel, magától felkerül a listára.</small>
+              <small class="dim">Azonosító: Discordon jobb klikk a névre → Azonosító másolása (fejlesztői mód kell hozzá). Aki egyszer belép a weboldalra (/kassza), magától felkerül a listára.</small>
             </div>
             <div class="tbl-wrap"><table class="team-table" id="teamTable"></table></div>
             <div class="rank-legend" id="rankLegend"></div>
@@ -987,12 +1008,13 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
 'use strict';
 /* ═════════════════════════════════════════════════════════════════════════════
    ZERO // KASSZA — weboldal
-   A bot címe (Tailscale Funnel, fix cím) és kulcsa itt van beégetve. Ha egyszer mégis más címen lenne a bot,
-   nem kell a fájlt szerkeszteni, elég egyszer így megnyitni az oldalt:  …/#api=https://MÁSIK-CÍM
-   (visszaállítás a beégetett címre:  …/#api=reset). Ha a beégetett cím változik, a régi felülírás magától törlődik.
+   A bot címe (Tailscale Funnel, fix cím) itt van beégetve — ez nem titok; az oldalban nincs semmilyen kulcs (a repó nyilvános).
+   Belépés: a Discordon a /kassza egyszer használatos linket ad (a # utáni rész, sosem megy el szerverhez); a weboldal ezt egy
+   eszközönkénti munkamenetre váltja, és azonnal törli a címsorból. A bot címe szándékosan NEM írható felül linkből.
    ═════════════════════════════════════════════════════════════════════════════ */
 const BOT_API_URL = 'https://server.tail99c9d3.ts.net';
-const BOT_API_KEY = 'UbuCfvBxTlv7kjrsfFBXTAhGrXDEizes';
+/* keretbe (iframe) ágyazva nem fut — egy idegen oldal így nem tudja „átkattintatni” a felhasználót a gombokon (clickjacking) */
+if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href.split('#')[0]); } catch { /* */ } document.documentElement.innerHTML = ''; throw new Error('keretben nem nyitható meg'); }
 
 /* ───────────────────────────── 1. segédek ───────────────────────────── */
 const $ = id => document.getElementById(id);
@@ -1017,7 +1039,7 @@ const ls = {
 const lsArr = k => { const v = ls.get(k, []); return Array.isArray(v) ? v : []; };
 const KEYS = { rec: 'zero_rec', profiles: 'zero_recorder_profiles_v1', recent: 'zero_recent_sent_v1',
   inventory: 'zero_inventory_v1', unsent: 'zero_unsent_queue_v1', imported: 'zero_imported_unsent_ids_v1', draft: 'zero_sale_draft_v1',
-  carts: 'zero_saved_carts', today: 'zero_today', lastSale: 'zero_last_sale', identity: 'zero_identity_v1', api: 'zero_api_url_v1', apiFor: 'zero_api_url_for_v1', idNote: 'zero_identity_note_v1', test: 'zero_test_mode_v1',
+  carts: 'zero_saved_carts', today: 'zero_today', lastSale: 'zero_last_sale', session: 'zero_session_v3', test: 'zero_test_mode_v1',
   recentPartners: 'zero_recent_partners_v1' };
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -1223,20 +1245,20 @@ const CFG = {
   rules: { 'red zone': { mode: 'share', pct: 40 } }, ore: null, expCats: ['Alapanyag', 'Gép / szerszám', 'Fizetés / bónusz', 'Szállítás', 'Egyéb'], loaded: false
 };
 const DROCK_RULE = { mode: 'rarity', pct: 0, map: { Mythic: 50, Legendary: 40, Epic: 30 } };
-const params = new URLSearchParams(location.search);
+/* a /kassza link adatai (belépőkód, szerkesztendő tétel) a # után jönnek — a # rész sosem megy el semmilyen szerverhez */
+const params = new URLSearchParams(location.hash.replace(/^#/, ''));
 const S = {
   tab: 'sale', mat: 'bought', cat: 'ammo', cal: CALIBERS.ammo[0][0], rar: 'Uncommon', qty: 1000,
   cart: [], role: 'other', partner: 'Sima vevő', status: 'paid', note: '', ore: 0, orePk: '',
   inv: { cat: 'ammo', cal: CALIBERS.ammo[0][0], rar: 'Mythic', qty: 1000, items: [], note: '' },
   raid: { cat: 'ammo', items: [], cid: '' }, exp: { cat: 'Alapanyag', nonce: Date.now().toString(36), busy: false },
   undo: { sale: null, inv: null }, ddOpen: '', costView: 'bought', xferOpen: false,
-  online: null, keyError: false, sending: false, lastSentAt: 0, sendClientId: '',
-  me: { u: '', usig: '', identified: false, name: '', leader: false }, edit: null, pins: null, ov: null, lastOrder: null
+  online: null, starting: false, sending: false, lastSentAt: 0, sendClientId: '', token: '', pendingCode: '', started: false,
+  me: { id: '', name: '', leader: false, rank: '', rankLabel: '', rankSource: '', perms: [] }, edit: null, pins: null, ov: null, lastOrder: null
 };
-/* A #api= felülírás csak ahhoz a beégetett címhez érvényes, amelyik mellett elmentették — új fájl (új cím) esetén elavult. */
-(() => { const o = ls.raw(KEYS.api); if (o && ls.raw(KEYS.apiFor) !== BOT_API_URL) { ls.del(KEYS.api); ls.del(KEYS.apiFor); } })();
-const apiBase = () => (ls.raw(KEYS.api) || BOT_API_URL || '').trim().replace(/\/+$/, '');
-const MIN_BOT = '2.9.6';   /* a weboldal ennyinél régebbi bottal nem tud mindent (2.9.1: szerkesztéskor partnerhez kötött érc-ár és kedvezményszabály) */
+const apiBase = () => String(BOT_API_URL || '').trim().replace(/\/+$/, '');
+const WEB_VERSION = '3.0.0';   /* a bot szivárgásfigyelője ebből látja, melyik verzió van fent */
+const MIN_BOT = '3.0.0';   /* ennél régebbi bottal a weboldal nem tud belépni (3.0.0: egyszer használatos link + munkamenet) */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 S.rep = { period: 'het', data: null, at: 0, busy: false, from: '', to: '' };
 S.test = ls.raw(KEYS.test) === '1';
@@ -1364,16 +1386,18 @@ function buildEmbed(snap) {
 
 /* ───────────────────────────── 5. kapcsolat a bottal ───────────────────────────── */
 async function api(method, path, body, timeout = 12000) {
-  const base = apiBase();
+  const base = apiBase(), open = path === '/api/auth/login';
   if (!base) return { ok: false, status: 0, data: { error: 'Nincs beállítva a bot címe.' }, network: true };
-  const headers = { 'X-Kassza-Key': BOT_API_KEY };
+  if (!open && !sessionToken()) return { ok: false, status: 401, data: { error: 'Nem vagy belépve.', auth: 'session' } };   /* el sem küldjük */
+  const headers = {};
+  if (sessionToken()) headers.Authorization = 'Bearer ' + sessionToken();
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (S.me.u && S.me.usig) { headers['X-Kassza-User'] = S.me.u; headers['X-Kassza-Sig'] = S.me.usig; }
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), timeout);
   try {
     const res = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctrl.signal });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && /API-kulcs/.test(data.error || '')) { S.keyError = true; setOnline(false); }
+    S.starting = res.status === 503 && !!data.starting;   /* a bot még csatlakozik a Discordhoz (újraindítás után pár mp) */
+    if (!open && (data.auth === 'session' || data.auth === 'denied')) endSession(data.error);   /* lejárt / kiléptettek / kitiltottak */
     else if (S.online === false && res.status < 500) setOnline(true);
     return { ok: res.ok, status: res.status, data };
   } catch (err) {
@@ -1385,17 +1409,15 @@ function setLive(mode, text) {
 }
 function setOnline(on) {
   const was = S.online; S.online = on;
-  if (on) S.keyError = false;
-  setLive(on ? 'ok' : 'off', on ? 'ELÉRHETŐ' : (S.keyError ? 'HIBÁS KULCS' : navigator.onLine === false ? 'NINCS INTERNET' : 'BOT OFFLINE'));
+  setLive(on ? 'ok' : (S.starting ? 'busy' : 'off'), on ? 'ELÉRHETŐ' : S.starting ? 'BOT INDUL…' : navigator.onLine === false ? 'NINCS INTERNET' : 'BOT OFFLINE');
   const n = $('offlineNotice');
   if (on) n.hidden = true;
   else {
     n.hidden = false;
     let host = apiBase(); try { host = new URL(apiBase()).host; } catch { /* */ }
-    n.innerHTML = S.keyError
-      ? '🔑 <b>Hibás API-kulcs:</b> a weboldal kulcsa nem egyezik a bot .env fájljában lévővel (KASSZA_API_KEY).'
+    n.innerHTML = '<span>' + (S.starting ? '⏳ <b>A bot most indul</b> — pár másodperc, és magától újra kapcsolódik. Addig az eladások a várólistára kerülnek.'
       : `⚠️ <b>A bot nem érhető el</b> (${esc(host)}). Az eladások addig a várólistára kerülnek, és magától kimennek, ha a bot újra elérhető.<br>` +
-        `<span class="dim">Fut a bot és a Tailscale a szerveren? Ha a bot más címre költözött: <span class="mono">${esc(location.origin + location.pathname)}#api=https://ÚJ-CÍM</span></span>`;
+        `<span class="dim">Fut a bot és a Tailscale a szerveren?</span>`) + '</span>';
   }
   if (on && was === false) { syncConfig(); loadOverview(); loadMe(); }
   if (was !== on) renderQueue();
@@ -1411,7 +1433,7 @@ async function checkHealth(manual = false) {
     vn.hidden = !old;
     if (old) vn.innerHTML = `🔄 <b>A bot régebbi (v${esc(r.data.version || '?')}), mint a weboldal (legalább v${MIN_BOT} kell).</b> Cseréld le a bot.py-t és indítsd újra a botot — addig egyes funkciók nem működnek, vagy a szerkesztés előnézete eltérhet a bot számításától.`;
   }
-  if (manual) toast(r.ok ? `A bot elérhető (v${r.data.version || '?'}).` : (r.data.error || 'A bot nem érhető el.'), r.ok ? 'ok' : 'err');
+  if (manual) toast(r.ok ? `A bot elérhető (bot v${r.data.version || '?'} · weboldal v${WEB_VERSION}).` : (r.data.error || 'A bot nem érhető el.'), r.ok ? 'ok' : 'err');
   return r.ok;
 }
 async function syncConfig() {
@@ -1437,34 +1459,76 @@ async function syncConfig() {
   renderAll();
 }
 
-/* ───────────────────────────── 6. azonosítás (a /kassza link egyszer, utána a böngésző megjegyzi) ───────────────────────────── */
-function initIdentity() {
-  const u = params.get('u'), usig = params.get('usig');
-  if (u && usig) ls.set(KEYS.identity, { u, usig });
-  const id = ls.get(KEYS.identity, null);
-  if (id && id.u && id.usig) { S.me.u = String(id.u); S.me.usig = String(id.usig); }
-  if (u || usig) { const url = new URL(location.href); url.searchParams.delete('u'); url.searchParams.delete('usig'); url.searchParams.delete('esig'); history.replaceState({}, '', url); }
-  const hash = location.hash.match(/api=([^&]+)/);
-  if (hash) {
-    const v = decodeURIComponent(hash[1]).trim();
-    if (v === 'reset') { ls.del(KEYS.api); toast('A bot címe visszaállítva a beégetettre.', 'ok'); }
-    else if (/^https?:\/\/[^\s]+$/.test(v)) { ls.set(KEYS.api, v.replace(/\/+$/, '')); ls.set(KEYS.apiFor, BOT_API_URL); toast('A bot új címe elmentve ebben a böngészőben.', 'ok'); }
-    history.replaceState({}, '', location.pathname + location.search);
+/* ───────────────────────────── 6. belépés: egyszer használatos /kassza link → munkamenet ezen az eszközön ───────────────────────────── */
+const sessionToken = () => S.token || (ls.raw(KEYS.session, '') || '').trim();
+/* a régi (2.x) belépés maradványai: közös kulcs, aláírt azonosító, linkből mentett bot-cím — mind felesleges, törlődnek */
+const LEGACY_KEYS = ['zero_identity_v1', 'zero_kassza_key_v1', 'zero_api_url_v1', 'zero_api_url_for_v1', 'zero_identity_note_v1', 'zero_pending_orders_v1'];
+function takeLinkParams() {
+  LEGACY_KEYS.forEach(k => ls.del(k));
+  if (location.search || location.hash) history.replaceState({}, '', location.pathname);   /* a belépőkód azonnal ki a címsorból és az előzményből */
+}
+/* ha a lap már nyitva van, és ugyanabban a fülben nyitják meg a /kassza linket, csak a # változik (nincs újratöltés) — ilyenkor újratöltünk */
+window.addEventListener('hashchange', () => { if (/[#&](login|edit)=/.test(location.hash)) location.reload(); });
+function showGate(msg, kind = '') {
+  document.body.classList.add('gated'); $('loginGate').hidden = false;
+  const st = $('gateStatus'); st.textContent = msg; st.className = 'gate-status' + (kind ? ' ' + kind : '');
+  const q = getQueue().length;
+  $('gateQueue').hidden = !q;
+  if (q) $('gateQueue').textContent = `📤 ${q} el nem küldött tétel vár ebben a böngészőben — belépés után magától kimegy.`;
+  $('gateRetry').hidden = !S.pendingCode;
+}
+function hideGate() { document.body.classList.remove('gated'); $('loginGate').hidden = true; }
+function setMe(d) {
+  S.me = { id: String(d.id || ''), name: d.name || '', leader: !!d.leader, rank: d.rank || '', rankLabel: d.rankLabel || '', rankSource: d.rankSource || '',
+    perms: Array.isArray(d.perms) ? d.perms : [] };
+}
+async function login(code) {
+  S.pendingCode = code; showGate('Belépés…', 'busy');
+  const r = await api('POST', '/api/auth/login', { code });
+  if (r.ok && r.data.token) {
+    S.token = String(r.data.token); ls.set(KEYS.session, S.token); S.pendingCode = ''; setMe(r.data);
+    return true;
   }
+  const offline = r.network || r.status >= 500;
+  const msg = offline ? (r.data.starting ? 'A bot most indul — pár másodperc, és magától újrapróbálom.' : 'A bot most nem érhető el. Próbáld újra kicsit később — a linked addig nem vész el.')
+    : r.status === 404 || r.data.auth === 'key' ? 'A bot még a régi verzió, nem ismeri az új belépést — a botot (bot.py) is frissíteni kell.'   /* régi (2.x) bot */
+    : (r.data.error || 'A belépés nem sikerült.');
+  if (sessionToken()) {   /* ezen az eszközön már be van lépve: a link hibája ne zárja ki — megy tovább a meglévő belépéssel */
+    S.pendingCode = ''; hideGate(); setTimeout(() => toast(msg + ' (Ezen az eszközön be vagy lépve, ezzel folytatod.)', 'warn'), 300);
+    return true;
+  }
+  showGate(msg, 'err');
+  if (offline && r.data.starting) setTimeout(() => { if (S.pendingCode === code) login(code).then(ok => ok && startApp()); }, 4000);
+  if (!offline) S.pendingCode = '';
+  $('gateRetry').hidden = !S.pendingCode;
+  return false;
+}
+function endSession(msg) {
+  if (!sessionToken() && !document.body.classList.contains('gated')) return;
+  S.token = ''; ls.del(KEYS.session); setMe({});
+  showGate(msg || 'A belépésed lejárt, vagy kiléptettek. Lépj be újra.', 'err');
+}
+async function logout(all = false) {
+  await api('DELETE', '/api/auth/session' + (all ? '?all=1' : ''));
+  S.token = ''; ls.del(KEYS.session); setMe({});
+  showGate(all ? 'Kiléptél minden eszközödön.' : 'Kiléptél ebben a böngészőben.', 'ok');
+}
+async function showSessions() {
+  const r = await api('GET', '/api/auth/sessions');
+  if (!r.ok) { toast(r.data.error || 'Nem sikerült lekérni.', 'err'); return; }
+  const list = (r.data.sessions || []).map(x => `${x.current ? '▶ ' : ''}${x.device} (${whenTxt(new Date(x.lastSeenAt))})`);
+  toast(`Belépve ${list.length} eszközön: ${list.join(' · ')}. Kilépés mindenhol: Ctrl+K → „Kijelentkezés minden eszközön”.`, 'info');
 }
 async function loadMe() {
-  if (!S.me.u) { renderWho(); return; }
   const r = await api('GET', '/api/me');
   if (r.ok) {
-    Object.assign(S.me, { identified: !!r.data.identified, name: r.data.name || '', leader: !!r.data.leader, rank: r.data.rank || '', rankLabel: r.data.rankLabel || '',
-      rankSource: r.data.rankSource || '', perms: r.data.perms || [] });
-    if (!r.data.identified) { ls.del(KEYS.identity); S.me.u = S.me.usig = ''; toast('A mentett azonosítás már nem érvényes — nyisd meg újra a /kassza linket.', 'warn'); }
-    else if (!$('recorder').value.trim() && S.me.name) { $('recorder').value = S.me.name.toUpperCase().slice(0, 40); ls.set(KEYS.rec, $('recorder').value); renderRecChips(); renderPreview(); }
+    setMe(r.data);
+    if (!$('recorder').value.trim() && S.me.name) { $('recorder').value = S.me.name.toUpperCase().slice(0, 40); ls.set(KEYS.rec, $('recorder').value); renderRecChips(); renderPreview(); }
   }
   renderWho(); renderOverview(); applyPerms();
 }
 /* rang szerinti jogok (a bot dönt — ez csak elrejti, amihez úgysem lenne jogod) */
-const can = p => !!S.me.u && (S.me.perms || []).includes(p);
+const can = p => !!S.me.id && S.me.perms.includes(p);
 function applyPerms() {
   const lead = can('dashboard');
   $$('.lead-tab').forEach(t => { t.hidden = !lead; });
@@ -1476,12 +1540,9 @@ function applyPerms() {
 }
 function renderWho() {
   const w = $('who');
-  w.classList.toggle('anon', !S.me.u);
   const lbl = S.me.rankLabel && S.me.rank !== 'member' ? S.me.rankLabel : S.me.leader ? 'Vezetőség' : '';
-  w.innerHTML = S.me.u ? `👤 ${esc(S.me.name || 'Azonosítva')}${lbl ? ` <small class="rank ${esc(S.me.rank || '')}">${esc(lbl.toUpperCase())}</small>` : ''}` : '👤 Nem azonosított';
-  w.title = S.me.u ? `Discord-azonosító: ${S.me.u} · rang: ${S.me.rankLabel || '?'}${S.me.rankSource ? ` (${S.me.rankSource})` : ''} — kattints a részletekért`
-    : 'Nyisd meg egyszer a /kassza paranccsal kapott linket';
-  $('identityNotice').hidden = !!S.me.u || ls.raw(KEYS.idNote) === '1';
+  w.innerHTML = `👤 ${esc(S.me.name || 'Belépve')}${lbl ? ` <small class="rank ${esc(S.me.rank)}">${esc(lbl.toUpperCase())}</small>` : ''}`;
+  w.title = `Discord-azonosító: ${S.me.id} · rang: ${S.me.rankLabel || '?'}${S.me.rankSource ? ` (${S.me.rankSource})` : ''} — kattints a részletekért`;
 }
 
 /* ───────────────────────────── 7. tárolt adatok (ugyanazok a kulcsok, mint eddig — nincs adatvesztés) ───────────────────────────── */
@@ -1930,7 +1991,6 @@ async function runSearch(more = false) {
   $$('#searchSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.status)));
   const nf = searchFilterCount(s.f); $('btnFilters').textContent = nf ? `Szűrők (${nf})` : 'Szűrők';
   if (!s.q && !s.status && !s.mine && !nf) { s.rows = null; s.more = false; renderSearch(); return; }
-  if (s.mine && !S.me.u) { s.rows = []; renderSearch('A „csak a sajátjaim” szűréshez nyisd meg egyszer a /kassza linket.'); return; }
   s.page = more ? s.page + 1 : 0;
   const seq = ++s.seq, qs = new URLSearchParams({ q: s.q, status: s.status, mine: s.mine ? '1' : '', page: String(s.page) });
   Object.entries(s.f).forEach(([k, v]) => { if (v) qs.set(k, v); });
@@ -2072,7 +2132,7 @@ function renderExec(d) {
     return `<div class="bar ${i === days.length - 1 ? 'today' : ''}" title="${esc(x.d)}: ${money(x.total)} · ${x.count} eladás"><i style="height:${Math.max(2, Math.round(x.total / mx * 100))}%"></i><small>${i % 2 === 1 || i === days.length - 1 ? dt.getDate() : ''}</small></div>`; }).join('');
   $('xTeam').innerHTML = d.team_week.length ? `<table class="team-table"><thead><tr><th>Tag</th><th class="num">Eladás</th><th class="num">Bevétel</th><th class="num">Tartozás</th></tr></thead><tbody>`
     + d.team_week.map(m => `<tr><td>${esc(m.name || m.id)} ${m.rank && m.rank !== 'member' ? rankBadge(m.rank) : ''}</td><td class="num">${m.sales}</td><td class="num">${money(m.total)}</td><td class="num">${m.debt_n ? money(m.debt) : '—'}</td></tr>`).join('')
-    + '</tbody></table>' : '<div class="empty">Ezen a héten még nem rögzített senki (a linkkel azonosított tagok számítanak).</div>';
+    + '</tbody></table>' : '<div class="empty">Ezen a héten még nem rögzített senki.</div>';
   $('xPartners').innerHTML = (d.top_partners.length ? meterRows(d.top_partners, x => x.name, x => x.total, x => money(x.total), true) : '<div class="empty">Ebben a hónapban még nincs eladás.</div>')
     + (d.lost_partners.length ? '<div class="todo-sep">Elmaradt (14+ napja nem vásárolt)</div>' + d.lost_partners.map(p => `<div class="todo-row"><span>💤 ${plink(p.name)}<br><small>utoljára ${ago(p.last)} · ${p.count} rendelés</small></span><b class="mono">${money(p.total)}</b></div>`).join('') : '');
   $('xMoves').innerHTML = d.cash_moves.length ? d.cash_moves.map(x => `<div class="todo-row"><span>${x.kind === 'adjust' ? '🔧 Korrekció' : esc(x.category)}${x.note ? ' · ' + esc(x.note) : ''}<br><small>${esc(x.recorder || '—')} · ${ago(x.at)}</small></span>
@@ -2103,7 +2163,6 @@ async function teamSave(id, fields) {
   if (r.ok) { sfx('ok'); toast('Mentve.', 'ok'); S.lead.team = null; loadLead(true); }
   else { sfx('err'); toast(r.data.error || 'Nem sikerült menteni.', 'err'); renderLead(); }
 }
-const PM_MODES = { normal: 'Szokásos', fix: 'Fix', share: 'Részesedés', rarity: 'Ritkaság szerint' };
 function renderPm(d) {
   const t = $('pmTable');
   if (!d || d.error) { t.innerHTML = `<tbody><tr><td class="empty">${esc(d ? d.error : 'Betöltés…')}</td></tr></tbody>`; $('pmNew').hidden = true; return; }
@@ -2217,7 +2276,7 @@ const entryOf = snap => ({ recorder: snap.recorder, tab: snap.tab, materialMode:
   status: snap.status, saleNote: snap.saleNote, invNote: snap.invNote, oreQty: snap.oreQty,
   cart: (snap.cart || []).filter(validItem).map(x => ({ cat: x.cat, cal: x.cal, rar: x.rar, qty: Math.floor(Number(x.qty)), mode: x.mode || 'bought', ...(x.used ? { used: true } : {}) })) });
 /* test: csak a mostani, kézi küldésnél — a várólistás (valódi) tételek soha nem mennek ki tesztként */
-const sendBody = (snap, clientId, test = false) => ({ entry: { ...entryOf(snap), ...(test ? { test: true } : {}) }, client_id: clientId, discord_user_id: S.me.u, discord_user_sig: S.me.usig });
+const sendBody = (snap, clientId, test = false) => ({ entry: { ...entryOf(snap), ...(test ? { test: true } : {}) }, client_id: clientId });
 
 async function send() {
   if (S.sending) return;
@@ -2234,7 +2293,7 @@ async function send() {
   S.sending = true; renderActionbar(); setLive('busy', S.edit ? 'MENTÉS…' : 'KÜLDÉS…');
   try {
     if (S.edit) {
-      const r = await api('PUT', `/api/entries/${encodeURIComponent(S.edit.id)}`, { entry: entryOf(snap), discord_user_id: S.me.u, discord_user_sig: S.me.usig });
+      const r = await api('PUT', `/api/entries/${encodeURIComponent(S.edit.id)}`, { entry: entryOf(snap) });
       if (r.ok) { feedback(`#${S.edit.short} módosítva — a Discord-üzenet frissült.`, 'ok'); exitEdit(true); loadOverview(); }
       else feedback(r.data.error || `Hiba (${r.status}).`, 'err');
       return;
@@ -2333,7 +2392,6 @@ function loadSnapshot(item) {
   renderAll();
 }
 async function openEdit(id) {
-  if (!S.me.u) { feedback('A szerkesztéshez nyisd meg egyszer a /kassza paranccsal kapott linket.', 'warn'); return; }
   setLive('busy', 'BETÖLTÉS…');
   const r = await api('GET', `/api/entries/${encodeURIComponent(id)}`);
   setLive(S.online === false ? 'off' : 'ok', S.online === false ? 'BOT OFFLINE' : 'ELÉRHETŐ');
@@ -2344,7 +2402,7 @@ async function openEdit(id) {
   feedback(`#${S.edit.short} betöltve szerkesztésre — a régi tételek az eredeti egységáron maradnak.`, 'warn');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function clearEditParam() { const url = new URL(location.href); url.searchParams.delete('edit'); url.searchParams.delete('esig'); history.replaceState({}, '', url); }
+function clearEditParam() { const url = new URL(location.href); url.searchParams.delete('edit'); url.searchParams.delete('esig'); url.hash = ''; history.replaceState({}, '', url.pathname + url.search); }
 function exitEdit(clear = false) {
   const wasInv = S.tab === 'inventory';
   S.edit = null; S.pins = null; clearEditParam();
@@ -2460,7 +2518,7 @@ async function sendExpense() {
   if (amount >= 1000000 && !await dialog({ title: 'Szokatlanul nagy kiadás', text: `${money(amount)} — biztosan rögzíted?`, okText: 'Igen, rögzítem' })) return;
   S.exp.busy = true; $('expSend').disabled = true;
   const cid = `x-${S.exp.nonce}-${hashStr([amount, S.exp.cat, note, rec].join('|'))}`;   /* újrapróbáláskor sem duplázódik */
-  const r = await api('POST', '/api/expenses', { amount, category: S.exp.cat, note, recorder: rec, client_id: cid, discord_user_id: S.me.u, discord_user_sig: S.me.usig, ...(S.test ? { test: true } : {}) });
+  const r = await api('POST', '/api/expenses', { amount, category: S.exp.cat, note, recorder: rec, client_id: cid, ...(S.test ? { test: true } : {}) });
   S.exp.busy = false; $('expSend').disabled = false;
   if (r.ok) sfx('ok'); else sfx('err');
   if (r.ok && r.data.test) { toast(`🧪 Teszt kiadás elküldve (${money(amount)}) — a kasszát nem érinti.`, 'ok'); }
@@ -2524,7 +2582,7 @@ async function quoteImage() {
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   try {
     if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no clipboard');
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
     toast('Árajánlat-kép a vágólapon — Discordon Ctrl+V-vel beillesztheted.', 'ok');
   } catch {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `arajanlat-${(S.partner || 'vevo').replace(/[^\w-]+/g, '_')}.png`;
@@ -2560,7 +2618,7 @@ const ACTIONS = {
   'toggle-prices': () => { const d = $('priceDrawer'); d.hidden = !d.hidden; renderPriceTable(); if (!d.hidden) $('priceFilter').focus(); },
   'price-pick': b => { const scope = S.tab === 'inventory' ? 'inv' : 'sale'; if (scope === 'sale' && S.tab !== 'sale') setTab('sale'); pickCategory(scope, b.dataset.cat);
     if (scope === 'sale') { S.rar = b.dataset.v; renderSalePicker(); } else { S.inv.rar = b.dataset.v; renderInvPicker(); } toast(`Kiválasztva: ${CAT[b.dataset.cat].label} · ${b.dataset.v}`, 'info'); },
-  'dismiss-identity': () => { ls.set(KEYS.idNote, '1'); $('identityNotice').hidden = true; },
+  'gate-retry': async () => { if (S.pendingCode && await login(S.pendingCode)) startApp(); },
   'rec-chip': b => { $('recorder').value = b.dataset.v; $('recorder').classList.remove('invalid'); ls.set(KEYS.rec, b.dataset.v); renderRecChips(); renderPreview(); },
   cat: b => pickCategory('sale', b.dataset.v),
   dd: b => { S.ddOpen = S.ddOpen === b.dataset.v ? '' : b.dataset.v; if (b.dataset.v === 'sale') ddInto($('saleCal'), 'sale', S.cat, S.cal); else ddInto($('invCal'), 'inv', S.inv.cat, S.inv.cal);
@@ -2651,8 +2709,7 @@ const ACTIONS = {
   'toggle-test': () => { if (!can('test')) { toast('A teszt mód csak a Fejlesztőé.', 'warn'); return; } setTest(!S.test); toast(S.test ? '🧪 Tesztmód BE — semmi nem számít bele.' : 'Tesztmód kikapcsolva — újra minden éles.', S.test ? 'warn' : 'ok'); },
   palette: () => openPalette(),
   'who-info': () => {
-    if (!S.me.u) { toast('Nem azonosított: Discordon add ki a /kassza parancsot, és a kapott linkkel nyisd meg az oldalt.', 'warn'); return; }
-    toast(`Discord-azonosító: ${S.me.u} · rang: ${S.me.rankLabel || '?'}${S.me.rankSource ? ` — forrás: ${S.me.rankSource}` : ''}`, 'info');
+    toast(`Discord-azonosító: ${S.me.id} · rang: ${S.me.rankLabel || '?'}${S.me.rankSource ? ` — forrás: ${S.me.rankSource}` : ''} · eszközök és kijelentkezés: Ctrl+K`, 'info');
   },
   'pd-close': () => $('partnerDlg').close(),
   'pd-sell': () => {
@@ -2678,7 +2735,7 @@ const ACTIONS = {
     if (!S.raid.items.length) return;
     if (S.test) { toast('Tesztmódban támadás nem indítható (az a készletet érintené). Kapcsold ki a tesztmódot.', 'warn'); return; }
     S.raid.cid = S.raid.cid || `l-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;   /* időtúllépés utáni újrapróbáláskor sem lesz dupla */
-    const r = await api('POST', '/api/loot', { items: S.raid.items, note: $('raidNote').value.trim(), recorder: $('recorder').value.trim().toUpperCase(), client_id: S.raid.cid, discord_user_id: S.me.u, discord_user_sig: S.me.usig });
+    const r = await api('POST', '/api/loot', { items: S.raid.items, note: $('raidNote').value.trim(), recorder: $('recorder').value.trim().toUpperCase(), client_id: S.raid.cid });
     if (r.ok) { S.raid.items = []; S.raid.cid = ''; $('raidNote').value = ''; toast(r.data.duplicate ? 'Ez a támadás már el van indítva.' : 'Támadás elindítva — a levonás a „Vesztettünk” után történik.', 'ok'); loadOverview(); }
     else toast(r.data.error || 'Nem sikerült elindítani.', 'err');
     renderRaid();
@@ -2734,7 +2791,7 @@ const ACTIONS = {
   }
 };
 async function closeRaid(id, outcome, remaining) {
-  const r = await api('POST', `/api/loot/${encodeURIComponent(id)}/close`, { outcome, remaining, discord_user_id: S.me.u, discord_user_sig: S.me.usig });
+  const r = await api('POST', `/api/loot/${encodeURIComponent(id)}/close`, { outcome, remaining });
   toast(r.ok ? ({ lost: 'Lezárva — a bent hagyott loot levonva a készletből.', kept: 'Lezárva — nyertetek, a készlet nem változik.', partial: 'Lezárva — a nem megmaradt rész levonva.', cancel: 'A támadás törölve.' }[outcome])
     : (r.data.error || 'Nem sikerült lezárni.'), r.ok ? 'ok' : 'err');
   loadOverview();
@@ -2843,6 +2900,9 @@ function paletteItems(q) {
     { icon: '📅', label: 'Napi zárások', run: () => { setTab('dash'); setTimeout(() => $('clBody').closest('.block').scrollIntoView({ behavior: 'smooth' }), 50); } },
     { icon: '⏳', label: 'Függő tételek (tartozások)', run: () => { setTab('dash'); $('searchQ').value = ''; S.search.status = 'pending'; scheduleSearch(0); setTimeout(() => $('searchQ').closest('.block').scrollIntoView({ behavior: 'smooth' }), 50); } },
     { icon: '🔄', label: 'Kapcsolat ellenőrzése', run: () => checkHealth(true) },
+    { icon: '🖥️', label: 'Belépett eszközeim', run: () => showSessions() },
+    { icon: '🚪', label: 'Kijelentkezés ebben a böngészőben', run: () => logout() },
+    { icon: '⛔', label: 'Kijelentkezés minden eszközön', run: () => logout(true) },
     { icon: S.sound ? '🔇' : '🔊', label: S.sound ? 'Hang és rezgés kikapcsolása' : 'Hang és rezgés bekapcsolása', run: () => setSound(!S.sound) },
     { icon: '💹', label: 'Tételenkénti bevétel', run: () => { setTab('dash'); setTimeout(() => $('ipBox').scrollIntoView({ behavior: 'smooth' }), 120); } }];
   const names = ['Sima vevő', ...CFG.partners, 'D-Rock', 'Rustata'];
@@ -2875,12 +2935,11 @@ $('cmdkList').addEventListener('click', e => { const b = e.target.closest('.cmdk
 $('cmdk').addEventListener('click', e => { if (e.target === $('cmdk')) $('cmdk').close(); });   /* kattintás a háttérre: bezár */
 
 (async function boot() {
-  ls.del('zero_pending_orders_v1');   /* a régi helyi „Függők” lista adata — a függők már a szerveren vannak */
-  initIdentity();
+  const code = (params.get('login') || '').trim(), editId = params.get('edit');
+  takeLinkParams();
   setTest(S.test); setSound(S.sound, true);
   $('recorder').value = ls.raw(KEYS.rec, '') || '';
   const inv = ls.get(KEYS.inventory, {}); if (Array.isArray(inv.items)) S.inv.items = inv.items.filter(validItem); if (typeof inv.note === 'string') { S.inv.note = inv.note; $('invNote').value = inv.note; }
-  const editId = params.get('edit');
   const draft = ls.get(KEYS.draft, null);
   if (!editId && draft && Array.isArray(draft.cart)) {
     S.cart = draft.cart.filter(validItem).map(x => ({ cat: x.cat, cal: String(x.cal || ''), rar: x.rar, qty: Math.floor(Number(x.qty)), mode: x.mode === 'own' ? 'own' : 'bought' }));
@@ -2888,15 +2947,25 @@ $('cmdk').addEventListener('click', e => { if (e.target === $('cmdk')) $('cmdk')
     S.orePk = S.role + '|' + S.partner; S.status = draft.status === 'pending' ? 'pending' : 'paid'; S.note = draft.note || ''; $('saleNote').value = S.note; S.ore = Number(draft.ore) || 0;
     if (S.cart.length) toast('Az előző, be nem fejezett kosár visszaállítva.', 'info');
   }
-  renderAll();
-  const online = await checkHealth();
-  if (online) { await syncConfig(); await loadMe(); loadOverview(); if (editId) await openEdit(editId); loadLastOrderInfo(); }
-  else if (editId) feedback('A szerkesztéshez kapcsolat kell a bottal.', 'err');
-  setInterval(() => { if (!document.hidden && !S.sending) checkHealth(); }, 10000);   /* olcsó: ebből jön az élő frissítés jele is */
-  setInterval(() => { if (!document.hidden) { loadOverview(); if (S.tab === 'dash') { loadReport(); loadClosings(); } } }, 60000);
-  setInterval(() => { if (!document.hidden && S.online) syncConfig(); }, 300000);
-  setInterval(() => { renderQueue(); if (S.online && getQueue().length && !S.sending) flushQueue(true); }, 10000);
+  S.editOnStart = editId || '';
+  if (code) { if (await login(code)) startApp(); return; }
+  if (!sessionToken()) { showGate('Ebben a böngészőben még nem léptél be.'); return; }
+  startApp();
 })();
+/* a belépés után (vagy mentett munkamenettel) indul az alkalmazás; csak egyszer */
+async function startApp() {
+  if (S.started) { hideGate(); return; }
+  S.started = true; hideGate(); renderAll();
+  const online = await checkHealth();
+  if (online && sessionToken()) {
+    await syncConfig(); await loadMe(); loadOverview(); loadLastOrderInfo();
+    if (S.editOnStart) { const id = S.editOnStart; S.editOnStart = ''; await openEdit(id); }
+  } else if (S.editOnStart) feedback('A szerkesztéshez kapcsolat kell a bottal.', 'err');
+  setInterval(() => { if (!document.hidden && !S.sending && sessionToken()) checkHealth(); }, 10000);   /* olcsó: ebből jön az élő frissítés jele is */
+  setInterval(() => { if (!document.hidden && sessionToken()) { loadOverview(); if (S.tab === 'dash') { loadReport(); loadClosings(); } } }, 60000);
+  setInterval(() => { if (!document.hidden && S.online && sessionToken()) syncConfig(); }, 300000);
+  setInterval(() => { renderQueue(); if (S.online && sessionToken() && getQueue().length && !S.sending) flushQueue(true); }, 10000);
+}
 </script>
 </body>
 </html>
