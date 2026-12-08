@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YD5MmcpY51S2n3aZGQA25hUon+B+V5D6p89hBU5vTQ8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://server.tail99c9d3.ts.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PTxc4XFycjvn2sYERVg1NeWBzI7ZJYTrEgGKfsZL3mc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://server.tail99c9d3.ts.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
@@ -75,7 +75,8 @@ aside.panel { display: grid; gap: var(--gap); position: sticky; top: 18px; max-h
   background: var(--card); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .who small { color: var(--gold); font: 800 10px/1 var(--mono); letter-spacing: .08em; }
 /* ---------- belépés (amíg nincs érvényes belépés, csak ez látszik) ---------- */
-body.gated .shell { display: none; }
+body.gated .shell, body.maint .shell { display: none; }
+body.gated #maintGate { display: none !important; }
 .gate { min-height: calc(100vh - 36px); display: grid; place-items: center; }
 .gate-card { width: min(470px, 100%); display: grid; gap: 14px; justify-items: start; padding: 28px 28px 24px; border-color: var(--border-hi);
   background: linear-gradient(180deg, rgba(226, 168, 86, .06), rgba(13, 16, 22, .94)); }
@@ -93,6 +94,7 @@ body.gated .shell { display: none; }
 .chip { font: 700 11px/1 var(--mono); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); }
 .chip:hover, .chip.on { border-color: var(--border-hi); color: var(--accent); }
 
+.notice.warn { border-color: var(--warn-bd); background: var(--warn-bg); }
 .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: var(--r);
   border: 1px solid var(--warn-bd); background: var(--warn-bg); color: #fde68a; font-size: 13px; }
 .notice.info { border-color: rgba(96, 165, 250, .35); background: rgba(96, 165, 250, .1); color: #bfdbfe; }
@@ -503,6 +505,8 @@ input[type=date] { color-scheme: dark; font-family: var(--mono); }
 .rank-legend { margin-top: 12px; font-size: 12px; color: var(--text-dim); display: grid; gap: 4px; }
 @media (max-width: 640px) { .pm-rar { grid-template-columns: repeat(3, minmax(0, 1fr)); } .team-table .hide-sm { display: none; } }
 body:not(.can-test) #btnTest { display: none; }
+body:not(.can-maint) #btnMaint { display: none; }
+#btnMaint[aria-pressed=true] { border-color: var(--warn-bd); background: var(--warn-bg); color: var(--warn); }
 .rep-foot { margin-top: 14px; font-size: 12px; color: var(--text-dim); }
 .search-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .search-bar input { flex: 1 1 260px; min-width: 0; width: auto; }
@@ -591,6 +595,19 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
     <button type="button" class="btn" id="gateRetry" data-action="gate-retry" hidden>Újrapróbálom</button>
   </section>
 </main>
+<main class="gate" id="maintGate" hidden>
+  <section class="panel gate-card maint-card" aria-labelledby="maintTitle">
+    <svg class="gate-logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 3L42 13.5V34.5L24 45L6 34.5V13.5L24 3Z" fill="#0d1016" stroke="url(#zg)" stroke-width="2"/>
+      <path d="M15 15H33V20.5L21.5 27.5H33V33H15V27.5L26.5 20.5H15V15Z" fill="#f3f6fa"/>
+    </svg>
+    <h1 id="maintTitle">Karbantartás</h1>
+    <p class="gate-status busy" id="maintMsg" role="status" aria-live="polite">A fejlesztő épp dolgozik a rendszeren.</p>
+    <p class="gate-note">Pár perc, és újra használható. Az oldal magától visszaáll, amint kész — nem kell újratölteni.</p>
+    <p class="gate-note" id="maintSince"></p>
+    <p class="gate-note" id="maintQueue" hidden></p>
+  </section>
+</main>
 <div class="shell">
   <header class="panel topbar">
     <div class="brand">
@@ -611,6 +628,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
     <div class="top-actions">
       <span class="who" id="who" role="button" tabindex="0" data-action="who-info" title="Ki van belépve">👤</span>
       <button type="button" class="btn" id="btnTest" data-action="toggle-test" aria-pressed="false" title="Tesztmód: semmibe nem számít bele (Alt+T)">🧪 Teszt</button>
+      <button type="button" class="btn" id="btnMaint" data-action="maint-toggle" aria-pressed="false" title="Karbantartás: közben csak te használhatod a weboldalt és a botot">🛠️ Karbantartás</button>
       <button type="button" class="btn" data-action="toggle-prices" title="Árlista (Alt+P)">💲 Árlista</button>
       <button type="button" class="btn ghost kbd-btn" data-action="palette" title="Gyorskereső (Ctrl+K)">⌘K</button>
       <div class="rec-box">
@@ -620,6 +638,10 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
     </div>
   </header>
 
+  <div class="notice warn" id="maintNotice" hidden>
+    <span>🛠️ <b>Karbantartás bekapcsolva</b> — rajtad kívül most senki nem használhatja a weboldalt és a bot parancsait. <span class="dim" id="maintNoticeMsg"></span></span>
+    <button type="button" class="btn xs" data-action="maint-toggle">Kikapcsolás</button>
+  </div>
   <div class="notice err" id="offlineNotice" hidden></div>
   <div class="notice info" id="versionNotice" hidden></div>
   <div class="notice test" id="testNotice" hidden>
@@ -986,7 +1008,7 @@ dialog.wide { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <h3 id="dlgTitle"></h3><p id="dlgText"></p>
-  <input type="text" id="dlgInput" maxlength="40" hidden aria-label="Név">
+  <input type="text" id="dlgInput" maxlength="40" hidden aria-label="Szöveg">
   <div class="dlg-btns"><button type="button" class="btn" id="dlgCancel">Mégse</button><button type="button" class="btn gold" id="dlgOk">OK</button></div>
 </dialog>
 <dialog id="cartsDlg" aria-labelledby="cartsTitle">
@@ -1074,12 +1096,12 @@ async function copyText(text, okMsg) {
   }
   toast(okMsg, 'ok');
 }
-function dialog({ title, text = '', okText = 'OK', cancelText = 'Mégse', input = null, danger = false, numeric = false }) {
+function dialog({ title, text = '', okText = 'OK', cancelText = 'Mégse', input = null, danger = false, numeric = false, maxLength = 40 }) {
   return new Promise(resolve => {
     const d = $('dlg'), inp = $('dlgInput');
     $('dlgTitle').textContent = title; $('dlgText').textContent = text; $('dlgOk').textContent = okText; $('dlgCancel').textContent = cancelText;
     $('dlgOk').className = danger ? 'btn danger' : 'btn gold';
-    inp.hidden = input === null; inp.value = input || ''; inp.inputMode = numeric ? 'numeric' : 'text';
+    inp.hidden = input === null; inp.maxLength = maxLength; inp.value = input || ''; inp.inputMode = numeric ? 'numeric' : 'text';
     if (input !== null) setTimeout(() => inp.select(), 0);
     const close = val => { d.close(); $('dlgOk').onclick = $('dlgCancel').onclick = null; d.onclose = null; resolve(val); };
     $('dlgOk').onclick = () => close(input === null ? true : inp.value.trim());
@@ -1253,11 +1275,11 @@ const S = {
   inv: { cat: 'ammo', cal: CALIBERS.ammo[0][0], rar: 'Mythic', qty: 1000, items: [], note: '' },
   raid: { cat: 'ammo', items: [], cid: '' }, exp: { cat: 'Alapanyag', nonce: Date.now().toString(36), busy: false },
   undo: { sale: null, inv: null }, ddOpen: '', costView: 'bought', xferOpen: false,
-  online: null, starting: false, sending: false, lastSentAt: 0, sendClientId: '', token: '', pendingCode: '', started: false,
+  online: null, starting: false, maint: null, sending: false, lastSentAt: 0, sendClientId: '', token: '', pendingCode: '', started: false,
   me: { id: '', name: '', leader: false, rank: '', rankLabel: '', rankSource: '', perms: [] }, edit: null, pins: null, ov: null, lastOrder: null
 };
 const apiBase = () => String(BOT_API_URL || '').trim().replace(/\/+$/, '');
-const WEB_VERSION = '3.0.0';   /* a bot szivárgásfigyelője ebből látja, melyik verzió van fent */
+const WEB_VERSION = '3.1.0';   /* a bot szivárgásfigyelője ebből látja, melyik verzió van fent */
 const MIN_BOT = '3.0.0';   /* ennél régebbi bottal a weboldal nem tud belépni (3.0.0: egyszer használatos link + munkamenet) */
 const verLt = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 S.rep = { period: 'het', data: null, at: 0, busy: false, from: '', to: '' };
@@ -1397,8 +1419,9 @@ async function api(method, path, body, timeout = 12000) {
     const res = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctrl.signal });
     const data = await res.json().catch(() => ({}));
     S.starting = res.status === 503 && !!data.starting;   /* a bot még csatlakozik a Discordhoz (újraindítás után pár mp) */
+    if (!open) { if (res.status === 503 && data.maintenance) showMaint(data.maintenance); else if (res.ok && document.body.classList.contains('maint')) hideMaint(); }
     if (!open && (data.auth === 'session' || data.auth === 'denied')) endSession(data.error);   /* lejárt / kiléptettek / kitiltottak */
-    else if (S.online === false && res.status < 500) setOnline(true);
+    else if (S.online === false && (res.status < 500 || data.maintenance)) setOnline(true);
     return { ok: res.ok, status: res.status, data };
   } catch (err) {
     return { ok: false, status: 0, network: true, data: { error: err.name === 'AbortError' ? 'A bot nem válaszolt időben.' : 'Nincs kapcsolat a bottal.' } };
@@ -1423,11 +1446,47 @@ function setOnline(on) {
   if (was !== on) renderQueue();
   renderActionbar(); renderLastOrder();
 }
+/* ───────────── karbantartás: a többiek karbantartás-képernyőt látnak; a Fejlesztő mindent használhat, és egy sáv jelzi, hogy be van kapcsolva ───────────── */
+function showMaint(m) {
+  S.maint = m; document.body.classList.add('maint'); $('maintGate').hidden = false;
+  $('maintMsg').textContent = m.message || 'A fejlesztő épp dolgozik a rendszeren.';
+  $('maintSince').textContent = m.since ? `Kezdete: ${whenTxt(new Date(m.since))}` : '';
+  const q = getQueue().length; $('maintQueue').hidden = !q;
+  if (q) $('maintQueue').textContent = `📤 ${q} el nem küldött tétel vár ebben a böngészőben — a karbantartás után magától kimegy.`;
+}
+function hideMaint() {
+  document.body.classList.remove('maint'); $('maintGate').hidden = true;
+  syncConfig(); loadOverview(); loadMe();
+  toast('A karbantartás véget ért — minden újra használható.', 'ok');
+}
+function renderMaintDev(m) {   /* a Fejlesztő nézete: gomb állapota + figyelmeztető sáv */
+  S.maint = m || { on: false };
+  const on = !!S.maint.on;
+  $('btnMaint').setAttribute('aria-pressed', String(on)); $('btnMaint').textContent = on ? '🛠️ Karbantartás: BE' : '🛠️ Karbantartás';
+  $('maintNotice').hidden = !(on && can('maintenance'));
+  $('maintNoticeMsg').textContent = on && S.maint.message ? `Üzenet: „${S.maint.message}”` : '';
+}
+async function toggleMaint() {
+  if (!can('maintenance')) return;
+  const on = !(S.maint && S.maint.on);
+  let message = '';
+  if (on) {
+    const v = await dialog({ title: '🛠️ Karbantartás bekapcsolása', okText: 'Bekapcsolás', maxLength: 200, input: 'Fejlesztés miatt pár percre leálltunk.',
+      text: 'Közben rajtad kívül senki nem használhatja a weboldalt és a bot parancsait (a várólistájuk megmarad). Ezt az üzenetet látják:' });
+    if (v === null) return;
+    message = v;
+  } else if (!(await dialog({ title: 'Karbantartás kikapcsolása', text: 'Mindenki újra használhatja a weboldalt és a botot.', okText: 'Kikapcsolás' }))) return;
+  const r = await api('POST', '/api/maintenance', { on, message });
+  if (!r.ok) { toast(r.data.error || 'Nem sikerült.', 'err'); return; }
+  renderMaintDev(r.data.maintenance);
+  toast(on ? 'Karbantartás bekapcsolva — csak te használhatod a rendszert.' : 'Karbantartás kikapcsolva.', on ? 'warn' : 'ok');
+}
 async function checkHealth(manual = false) {
   if (manual) setLive('busy', 'ELLENŐRZÉS…');
   const r = await api('GET', '/api/health', undefined, 4000);
-  setOnline(r.ok);
+  setOnline(r.ok || !!r.data.maintenance);
   if (r.ok) {
+    renderMaintDev(r.data.maintenance);
     if (typeof r.data.seq === 'number') { if (S.seq !== null && r.data.seq !== S.seq) liveRefresh(); S.seq = r.data.seq; }
     const old = verLt(r.data.version, MIN_BOT), vn = $('versionNotice');
     vn.hidden = !old;
@@ -1535,6 +1594,8 @@ function applyPerms() {
   setHtml($('cashWhere'), lead ? 'A kassza egyenlege a <b>Vezetés</b> fülön és Discordon (<code>/penz mutat</code>) látszik.'
     : 'A kassza egyenlege Discordon látszik (<code>/penz mutat</code>).');
   document.body.classList.toggle('can-test', can('test'));
+  document.body.classList.toggle('can-maint', can('maintenance'));
+  renderMaintDev(S.maint);
   if (S.test && !can('test')) setTest(false);
   if (S.tab === 'lead' && !lead) setTab('sale');
 }
@@ -2619,6 +2680,7 @@ const ACTIONS = {
   'price-pick': b => { const scope = S.tab === 'inventory' ? 'inv' : 'sale'; if (scope === 'sale' && S.tab !== 'sale') setTab('sale'); pickCategory(scope, b.dataset.cat);
     if (scope === 'sale') { S.rar = b.dataset.v; renderSalePicker(); } else { S.inv.rar = b.dataset.v; renderInvPicker(); } toast(`Kiválasztva: ${CAT[b.dataset.cat].label} · ${b.dataset.v}`, 'info'); },
   'gate-retry': async () => { if (S.pendingCode && await login(S.pendingCode)) startApp(); },
+  'maint-toggle': () => toggleMaint(),
   'rec-chip': b => { $('recorder').value = b.dataset.v; $('recorder').classList.remove('invalid'); ls.set(KEYS.rec, b.dataset.v); renderRecChips(); renderPreview(); },
   cat: b => pickCategory('sale', b.dataset.v),
   dd: b => { S.ddOpen = S.ddOpen === b.dataset.v ? '' : b.dataset.v; if (b.dataset.v === 'sale') ddInto($('saleCal'), 'sale', S.cat, S.cal); else ddInto($('invCal'), 'inv', S.inv.cat, S.inv.cal);
@@ -2901,6 +2963,7 @@ function paletteItems(q) {
     { icon: '⏳', label: 'Függő tételek (tartozások)', run: () => { setTab('dash'); $('searchQ').value = ''; S.search.status = 'pending'; scheduleSearch(0); setTimeout(() => $('searchQ').closest('.block').scrollIntoView({ behavior: 'smooth' }), 50); } },
     { icon: '🔄', label: 'Kapcsolat ellenőrzése', run: () => checkHealth(true) },
     { icon: '🖥️', label: 'Belépett eszközeim', run: () => showSessions() },
+    ...(can('maintenance') ? [{ icon: '🛠️', label: S.maint && S.maint.on ? 'Karbantartás kikapcsolása' : 'Karbantartás bekapcsolása', run: () => toggleMaint() }] : []),
     { icon: '🚪', label: 'Kijelentkezés ebben a böngészőben', run: () => logout() },
     { icon: '⛔', label: 'Kijelentkezés minden eszközön', run: () => logout(true) },
     { icon: S.sound ? '🔇' : '🔊', label: S.sound ? 'Hang és rezgés kikapcsolása' : 'Hang és rezgés bekapcsolása', run: () => setSound(!S.sound) },
@@ -2964,7 +3027,7 @@ async function startApp() {
   setInterval(() => { if (!document.hidden && !S.sending && sessionToken()) checkHealth(); }, 10000);   /* olcsó: ebből jön az élő frissítés jele is */
   setInterval(() => { if (!document.hidden && sessionToken()) { loadOverview(); if (S.tab === 'dash') { loadReport(); loadClosings(); } } }, 60000);
   setInterval(() => { if (!document.hidden && S.online && sessionToken()) syncConfig(); }, 300000);
-  setInterval(() => { renderQueue(); if (S.online && sessionToken() && getQueue().length && !S.sending) flushQueue(true); }, 10000);
+  setInterval(() => { renderQueue(); if (S.online && sessionToken() && !document.body.classList.contains('maint') && getQueue().length && !S.sending) flushQueue(true); }, 10000);
 }
 </script>
 </body>
